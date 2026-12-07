@@ -1,13 +1,80 @@
 @import "tailwindcss";
 
-html,
-body,
-#root {
+html {
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background-color: #000000;
-  overscroll-behavior: none;
+  min-height: 100%;
+  overflow-x: clip;
+  background-color: #ede6db;
+  overscroll-behavior-y: none;
 }
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background-color: #ede6db;
+  overscroll-behavior-y: none;
+}
+
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+@keyframes prism-orbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gobo-sway-deep {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1.03);
+  }
+  50% {
+    transform: translate3d(-14px, 9px, 0) rotate(-0.85deg) scale(1.045);
+  }
+}
+
+@keyframes gobo-sway-near {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1.03);
+  }
+  50% {
+    transform: translate3d(16px, -11px, 0) rotate(1.1deg) scale(1.05);
+  }
+}
+
+.animate-prism-orbit {
+  animation: prism-orbit 5.2s linear infinite;
+}
+
+.animate-prism-orbit-slow {
+  animation: prism-orbit 8.4s linear infinite reverse;
+}
+
+.animate-gobo-sway-deep {
+  animation: gobo-sway-deep 19s ease-in-out infinite;
+}
+
+.animate-gobo-sway-near {
+  animation: gobo-sway-near 14s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-prism-orbit,
+  .animate-prism-orbit-slow,
+  .animate-gobo-sway-deep,
+  .animate-gobo-sway-near {
+    animation: none;
+  }
+}
+

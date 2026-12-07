@@ -1,0 +1,6 @@
+{
+  "name": "Field Notes — 3D Depth Stack Carousel",
+  "description": "Standalone full-viewport 3D Z-axis depth-stacked photographic card carousel with progressive depth darkening, exit dissolve, and magnetic snap physics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

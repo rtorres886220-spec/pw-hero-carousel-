@@ -2,12 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AVISION_PROJECTS,
-  NAV_LINKS,
-  NAV_MODAL_DATA,
-  type NavModalInfo,
   type PortfolioProject,
 } from '../data/avisionPortfolio';
-import { useDepthStackCarousel } from '../hooks/useDepthStackCarousel';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
   computeDepthStackEntryTransform,
@@ -17,8 +13,10 @@ import {
   formatIndexFraction,
   stepLerpProgress,
 } from '../utils/carouselMath';
+import { getScrollBehavior } from '../utils/scroll';
 import FieldNotesCarousel from './FieldNotesCarousel';
-import PrismaticContactButton from './PrismaticContactButton';
+import { type LightboxBackdropTone } from './FieldNoteLightbox';
+import StudioHeader from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
 
 const HERO_WING_SLOTS = [
@@ -34,39 +32,20 @@ const HERO_WING_SLOTS = [
   { offset: 5, project: AVISION_PROJECTS[3] },
 ] as const;
 
-function CornerDownRightIcon() {
-  return (
-    <svg
-      width="10"
-      height="10"
-      viewBox="0 0 10 10"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <path
-        d="M2 1.5V6.5H8.5M8.5 6.5L6.25 4.25M8.5 6.5L6.25 8.75"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-    </svg>
-  );
-}
-
 interface AvisionHeroProps {
-  onScrollToCarousel: () => void;
+  onNavSelect: (key: string) => void;
+  externalModalOpen?: boolean;
 }
 
-export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
+export default function AvisionHero({
+  onNavSelect,
+  externalModalOpen = false,
+}: AvisionHeroProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [failedVideos, setFailedVideos] = useState<Record<string, boolean>>({});
   const [selectedProject, setSelectedProject] =
     useState<PortfolioProject | null>(null);
-  const [activeNavModal, setActiveNavModal] = useState<NavModalInfo | null>(
-    null
-  );
-  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const goboParallaxRef = useRef<HTMLDivElement | null>(null);
@@ -75,7 +54,6 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
   const camera3DRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const typoGridRef = useRef<HTMLDivElement | null>(null);
-  const scrollCueRef = useRef<HTMLButtonElement | null>(null);
   const returnTopCueRef = useRef<HTMLButtonElement | null>(null);
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
   const depthStackLayerRef = useRef<HTMLDivElement | null>(null);
@@ -86,11 +64,18 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
   const promptworksCapHeightRef = useRef<number>(0);
 
   const caseStudyDialogRef = useRef<HTMLElement | null>(null);
-  const navModalDialogRef = useRef<HTMLDivElement | null>(null);
-  const mobileMenuDialogRef = useRef<HTMLDivElement | null>(null);
 
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const scrimRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+
+  const viewportRef = useRef<{ width: number; height: number }>({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1440,
+    height: typeof window !== 'undefined' ? window.innerHeight : 900,
+  });
+  const headerBottomRef = useRef<number>(76);
+  const lastSurfaceDarkRef = useRef<boolean>(false);
+  const heroVideosPausedRef = useRef<boolean>(false);
 
   const scrollTRef = useRef<number>(0);
   const targetScrollTRef = useRef<number>(0);
@@ -98,25 +83,60 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
   const tiltYRef = useRef<number>(0);
   const targetTiltXRef = useRef<number>(0);
   const targetTiltYRef = useRef<number>(0);
+  const rafIdRef = useRef<number | null>(null);
+  const lastTimeRef = useRef<number>(0);
+  const reducedMotionRef = useRef<boolean>(false);
 
   const hasModalOpen = Boolean(
-    selectedProject || activeNavModal || mobileMenuOpen
+    selectedProject || externalModalOpen || lightboxOpen
+  );
+  const hasModalOpenRef = useRef<boolean>(hasModalOpen);
+  hasModalOpenRef.current = hasModalOpen;
+
+  const getLightboxBackdropTone = useCallback(
+    (): LightboxBackdropTone =>
+      computeUnifiedStagePhases(scrollTRef.current).tExpand < 0.5
+        ? 'daylight'
+        : 'darkroom',
+    []
   );
 
+  const getIsDarkroomSettled = useCallback((): boolean => {
+    const sec = sectionRef.current;
+    if (!sec) return targetScrollTRef.current >= 0.992;
+    const viewportH = viewportRef.current.height || window.innerHeight;
+    const maxScroll = Math.max(0, sec.offsetHeight - viewportH);
+    if (maxScroll <= 0) return true;
+    const scrolled = Math.max(0, -sec.getBoundingClientRect().top);
+    return maxScroll - scrolled <= 2;
+  }, []);
+
   const closeSelectedProject = useCallback(() => setSelectedProject(null), []);
-  const closeNavModal = useCallback(() => setActiveNavModal(null), []);
-  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
 
   useDialogA11y(
     Boolean(selectedProject),
     caseStudyDialogRef,
     closeSelectedProject
   );
-  useDialogA11y(Boolean(activeNavModal), navModalDialogRef, closeNavModal);
-  useDialogA11y(mobileMenuOpen, mobileMenuDialogRef, closeMobileMenu);
 
-  const onRenderFrame = useCallback(
-    (_progress: number, dtMs: number, reducedMotion: boolean) => {
+  const syncHeroVideos = useCallback((shouldPause: boolean) => {
+    if (heroVideosPausedRef.current === shouldPause) return;
+    heroVideosPausedRef.current = shouldPause;
+    for (let i = 0; i < videoRefs.current.length; i += 1) {
+      const vid = videoRefs.current[i];
+      if (!vid) continue;
+      if (shouldPause) {
+        if (!vid.paused) vid.pause();
+      } else if (vid.paused) {
+        vid.play().catch(() => {
+          // Ignore autoplay restriction errors
+        });
+      }
+    }
+  }, []);
+
+  const renderFrame = useCallback(
+    (dtMs: number, reducedMotion: boolean): boolean => {
       if (reducedMotion) {
         scrollTRef.current = targetScrollTRef.current;
         tiltXRef.current = 0;
@@ -142,13 +162,26 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
         );
       }
 
+      const { width: viewW, height: viewH } = viewportRef.current;
       const phases = computeUnifiedStagePhases(scrollTRef.current);
       const layout = computeHeroStageLayout(
-        window.innerWidth,
-        window.innerHeight,
+        viewW,
+        viewH,
         phases.tExpand,
         promptworksCapHeightRef.current
       );
+
+      // Sync outer document/section background once deep in darkroom so no 1px ivory sliver can show
+      const isSurfaceDark = phases.tExpand >= 0.92;
+      if (isSurfaceDark !== lastSurfaceDarkRef.current) {
+        lastSurfaceDarkRef.current = isSurfaceDark;
+        const bg = isSurfaceDark ? '#000000' : '#ede6db';
+        if (sectionRef.current) {
+          sectionRef.current.style.backgroundColor = bg;
+        }
+        document.documentElement.style.backgroundColor = bg;
+        document.body.style.backgroundColor = bg;
+      }
 
       if (goboParallaxRef.current) {
         if (reducedMotion || phases.tExpand >= 0.95) {
@@ -172,20 +205,24 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
         }
       }
 
+      const heroGone = !reducedMotion && phases.eFly >= 0.99;
       if (stageBoxRef.current) {
         stageBoxRef.current.style.width = `${layout.fullW.toFixed(1)}px`;
         stageBoxRef.current.style.transform = `translate3d(0, ${layout.currentY.toFixed(2)}px, 0) scale(${layout.currentScale.toFixed(5)})`;
-        const heroGone = !reducedMotion && phases.eFly >= 0.99;
         stageBoxRef.current.style.visibility = heroGone ? 'hidden' : 'visible';
         stageBoxRef.current.style.pointerEvents = 'none';
         stageBoxRef.current.style.zIndex = phases.eFly >= 0.64 ? '5' : '20';
       }
 
-      if (topBlockWrapperRef.current && headerRef.current) {
-        const headerBottom = headerRef.current.getBoundingClientRect().bottom;
+      syncHeroVideos(heroGone || reducedMotion || hasModalOpenRef.current);
+
+      if (topBlockWrapperRef.current) {
         const compactCardH = layout.fullH * layout.scale0;
-        const carouselTop = window.innerHeight / 2 + layout.y0 - compactCardH / 2;
-        const availableSpace = Math.max(120, carouselTop - headerBottom);
+        const carouselTop = viewH / 2 + layout.y0 - compactCardH / 2;
+        const availableSpace = Math.max(
+          120,
+          carouselTop - headerBottomRef.current
+        );
         topBlockWrapperRef.current.style.height = `${availableSpace.toFixed(1)}px`;
       }
 
@@ -224,9 +261,6 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
 
       syncChromeEl(headerRef.current, 0.5);
       syncChromeEl(typoGridRef.current, 1);
-      if (scrollCueRef.current) {
-        scrollCueRef.current.style.pointerEvents = chromePointer;
-      }
 
       if (returnTopCueRef.current) {
         const backOpacity = Math.max(0, (phases.tExpand - 0.72) / 0.28);
@@ -283,12 +317,11 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
 
       if (depthStackLayerRef.current) {
         const entry = computeDepthStackEntryTransform(
-          window.innerWidth,
+          viewW,
           layout.fullW,
           layout.currentScale,
           layout.currentY,
           phases.eStackSettle,
-          phases.tFly,
           reducedMotion
         );
         if (!entry.visible) {
@@ -308,48 +341,87 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
         Math.abs(tiltYRef.current - targetTiltYRef.current) > 0.01
       );
     },
-    []
+    [syncHeroVideos]
   );
 
-  const isWingInteractionBlocked = useCallback(() => true, []);
-  const isWingKeyboardInView = useCallback(() => false, []);
+  const runLoop = useCallback(
+    (now: number) => {
+      rafIdRef.current = null;
+      const dtMs = lastTimeRef.current > 0 ? now - lastTimeRef.current : 16.67;
+      lastTimeRef.current = now;
+      const busy = renderFrame(dtMs, reducedMotionRef.current);
+      if (busy) {
+        rafIdRef.current = window.requestAnimationFrame(runLoop);
+      }
+    },
+    [renderFrame]
+  );
 
-  const { wakeLoop } = useDepthStackCarousel({
-    cardCount: AVISION_PROJECTS.length,
-    stageRef: stageBoxRef,
-    supportVerticalKeys: false,
-    enableWheel: false,
-    enableHorizontalWheel: false,
-    loop: true,
-    dragAxis: 'x',
-    isInteractionBlocked: isWingInteractionBlocked,
-    isInViewForKeyboard: isWingKeyboardInView,
-    onRenderFrame,
-  });
+  const wakeLoop = useCallback(() => {
+    if (rafIdRef.current === null) {
+      lastTimeRef.current = performance.now();
+      rafIdRef.current = window.requestAnimationFrame(runLoop);
+    }
+  }, [runLoop]);
 
   useEffect(() => {
+    wakeLoop();
+  }, [hasModalOpen, wakeLoop]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedMotionRef.current = mediaQuery.matches;
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      reducedMotionRef.current = e.matches;
+      wakeLoop();
+    };
+    mediaQuery.addEventListener('change', handleMotionChange);
+
+    const measureStaticLayout = () => {
+      viewportRef.current = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+      };
+      if (headerRef.current) {
+        // Use untransformed offsetHeight so chrome scroll fade never shifts top block height
+        headerBottomRef.current = headerRef.current.offsetHeight;
+      }
+    };
+
     const computeRawScrollT = () => {
       const sec = sectionRef.current;
       if (!sec) return 0;
       const rect = sec.getBoundingClientRect();
-      const maxScroll = Math.max(1, sec.offsetHeight - window.innerHeight);
+      const maxScroll = Math.max(
+        1,
+        sec.offsetHeight - viewportRef.current.height
+      );
       const scrolled = Math.max(0, -rect.top);
       return Math.max(0, Math.min(1, scrolled / maxScroll));
     };
 
+    measureStaticLayout();
     targetScrollTRef.current = computeRawScrollT();
     scrollTRef.current = targetScrollTRef.current;
     wakeLoop();
 
-    const handleScrollOrResize = () => {
+    const handleScroll = () => {
+      targetScrollTRef.current = computeRawScrollT();
+      wakeLoop();
+    };
+
+    const handleResize = () => {
+      measureStaticLayout();
       targetScrollTRef.current = computeRawScrollT();
       wakeLoop();
     };
 
     const handleStageMouseMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
-      const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+      if (e.pointerType !== 'mouse' || hasModalOpenRef.current) return;
+      const { width, height } = viewportRef.current;
+      const nx = e.clientX / Math.max(1, width) - 0.5;
+      const ny = e.clientY / Math.max(1, height) - 0.5;
       targetTiltXRef.current = nx * 3.6;
       targetTiltYRef.current = -ny * 3.0;
       wakeLoop();
@@ -361,15 +433,36 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
       wakeLoop();
     };
 
-    window.addEventListener('scroll', handleScrollOrResize, { passive: true });
-    window.addEventListener('resize', handleScrollOrResize, { passive: true });
+    const headerObserver =
+      typeof ResizeObserver !== 'undefined' && headerRef.current
+        ? new ResizeObserver(() => {
+            if (headerRef.current) {
+              headerBottomRef.current = headerRef.current.offsetHeight;
+              wakeLoop();
+            }
+          })
+        : null;
+    if (headerRef.current) {
+      headerObserver?.observe(headerRef.current);
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('pointermove', handleStageMouseMove, { passive: true });
     window.addEventListener('pointerleave', handleStageMouseLeave, { passive: true });
     return () => {
-      window.removeEventListener('scroll', handleScrollOrResize);
-      window.removeEventListener('resize', handleScrollOrResize);
+      mediaQuery.removeEventListener('change', handleMotionChange);
+      headerObserver?.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handleStageMouseMove);
       window.removeEventListener('pointerleave', handleStageMouseLeave);
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+      document.documentElement.style.backgroundColor = '#ede6db';
+      document.body.style.backgroundColor = '#ede6db';
     };
   }, [wakeLoop]);
 
@@ -441,38 +534,6 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
     };
   }, [wakeLoop]);
 
-  const handleNavClick = (key: string) => {
-    const modalInfo = NAV_MODAL_DATA[key];
-    if (modalInfo) {
-      setMobileMenuOpen(false);
-      setActiveNavModal(modalInfo);
-    }
-  };
-
-  const handleNavAction = (modalInfo: NavModalInfo) => {
-    setActiveNavModal(null);
-    if (modalInfo.id === 'BOOK') {
-      setSelectedProject(AVISION_PROJECTS[0]);
-    } else if (modalInfo.id === 'GALLERY') {
-      onScrollToCarousel();
-    }
-  };
-
-  const getScrollBehavior = (): ScrollBehavior =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'auto'
-      : 'smooth';
-
-  const handleExpandScroll = () => {
-    const sec = sectionRef.current;
-    if (!sec) return;
-    const maxScroll = Math.max(0, sec.offsetHeight - window.innerHeight);
-    window.scrollTo({
-      top: Math.round(sec.offsetTop + maxScroll),
-      behavior: getScrollBehavior(),
-    });
-  };
-
   const handleBackToHero = () => {
     window.scrollTo({
       top: 0,
@@ -489,13 +550,13 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
       id="avision-hero"
       ref={sectionRef}
       aria-label="Promptworks Studio Interactive 3D Hero & Archive"
-      className="relative w-full h-[350vh] bg-[#EDE6DB] text-[#111111]"
+      className="relative w-full h-[320vh] bg-[#EDE6DB] text-[#111111]"
       style={{
         fontFamily:
           "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
       }}
     >
-      <div className="sticky top-0 w-full h-screen overflow-hidden flex flex-col justify-between">
+      <div className="sticky top-0 w-full h-dvh overflow-hidden flex flex-col justify-between">
         {/* Sunlit Warm Ivory Cotton-Paper & Botanical Window Gobo Stage */}
         <SunlitStudioBackdrop parallaxRef={goboParallaxRef} />
 
@@ -532,57 +593,12 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
         </button>
 
         {/* Top Navigation Bar */}
-        <header
-          ref={headerRef}
-          className="px-5 md:px-10 lg:px-[64px] py-5 flex items-center justify-between gap-4 md:gap-8 relative z-30"
-        >
-          <a
-            href="#avision-hero"
-            aria-label="PW Home"
-            className="text-[30px] md:text-[34px] font-normal tracking-normal text-[#111111] whitespace-nowrap shrink-0 leading-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#111111]/40"
-            style={{ fontFamily: "'Alex Brush', cursive" }}
-          >
-            PW
-          </a>
-
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden md:flex md:absolute md:left-1/2 md:-translate-x-1/2 md:-translate-y-[4px] items-center gap-8 lg:gap-[62px] text-[11px] font-medium tracking-[0.03em] text-[#111111]"
-          >
-            {NAV_LINKS.map((link) => (
-              <button
-                key={link}
-                type="button"
-                onClick={() => handleNavClick(link)}
-                className="uppercase whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-150 hover:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#111111]/40"
-              >
-                {link}
-              </button>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-3 md:gap-5 md:-translate-y-[4px] text-[11px] font-medium tracking-[0.03em] text-[#111111] shrink-0">
-            <button
-              type="button"
-              onClick={() => handleNavClick('JOIN US')}
-              className="flex items-center gap-1.5 uppercase whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-150 hover:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#111111]/40"
-            >
-              <CornerDownRightIcon />
-              <span>JOIN US</span>
-            </button>
-            <PrismaticContactButton onClick={() => handleNavClick('CONTACT')} />
-            <button
-              type="button"
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label="Open navigation menu"
-              onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden uppercase whitespace-nowrap shrink-0 cursor-pointer px-2 py-1 border border-[#111111]/20 rounded text-[10px] tracking-[0.06em] hover:bg-[#111111]/5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#111111]/40"
-            >
-              MENU
-            </button>
-          </div>
-        </header>
+        <StudioHeader
+          headerRef={headerRef}
+          activeView="hero"
+          onHomeClick={handleBackToHero}
+          onNavSelect={onNavSelect}
+        />
 
         {/* Hero Typography Overlay */}
         <div
@@ -620,15 +636,6 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
                   AGENCY; WE&apos;RE A DYNAMIC PLATFORM DEDICATED TO EMPOWERING
                   TALENTS.
                 </p>
-
-                <button
-                  ref={scrollCueRef}
-                  type="button"
-                  onClick={handleExpandScroll}
-                  className="self-start sm:self-end text-[10px] font-medium tracking-[0.06em] uppercase text-[#111111]/80 hover:text-[#111111] transition-colors cursor-pointer whitespace-nowrap pointer-events-auto focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#111111]/40"
-                >
-                  SCROLL
-                </button>
               </div>
             </div>
           </div>
@@ -675,6 +682,9 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
               embedded
               isActive={!hasModalOpen}
               layerRef={depthStackLayerRef}
+              onLightboxChange={setLightboxOpen}
+              getBackdropTone={getLightboxBackdropTone}
+              getIsDarkroomSettled={getIsDarkroomSettled}
             />
 
             <div
@@ -729,14 +739,25 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
                       background: project.fallbackGradient,
                     }}
                   >
-                    {project.video ? (
+                    {project.video && !failedVideos[project.id] ? (
                       <video
+                        ref={(el) => {
+                          videoRefs.current[index] = el;
+                        }}
                         src={project.video}
                         aria-label={project.title}
+                        preload="metadata"
                         autoPlay
                         loop
                         muted
                         playsInline
+                        onError={() =>
+                          setFailedVideos((prev) =>
+                            prev[project.id]
+                              ? prev
+                              : { ...prev, [project.id]: true }
+                          )
+                        }
                         style={{
                           width: '100%',
                           height: '100%',
@@ -790,82 +811,6 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-xs flex justify-end md:hidden"
-            onClick={closeMobileMenu}
-          >
-            <motion.div
-              id="mobile-nav-drawer"
-              ref={mobileMenuDialogRef}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Mobile Navigation"
-              tabIndex={-1}
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', stiffness: 280, damping: 32 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[320px] h-full bg-[#EDE6DB] text-[#111111] p-6 flex flex-col justify-between shadow-2xl"
-            >
-              <div>
-                <div className="flex items-center justify-between pb-5 border-b border-[#111111]/10">
-                  <span className="text-[11px] font-medium tracking-[0.08em] uppercase text-[#111111]/60">
-                    Navigation
-                  </span>
-                  <button
-                    type="button"
-                    onClick={closeMobileMenu}
-                    className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#111111] hover:opacity-55 cursor-pointer px-2 py-1"
-                  >
-                    Close
-                  </button>
-                </div>
-
-                <nav aria-label="Mobile Primary Navigation" className="mt-6 flex flex-col gap-4">
-                  {NAV_LINKS.map((link) => (
-                    <button
-                      key={link}
-                      type="button"
-                      onClick={() => handleNavClick(link)}
-                      className="text-left text-[20px] font-light tracking-[0.02em] uppercase text-[#111111] hover:opacity-55 transition-opacity cursor-pointer py-1"
-                    >
-                      {link}
-                    </button>
-                  ))}
-                </nav>
-              </div>
-
-              <div className="pt-5 border-t border-[#111111]/10 flex items-center gap-6 text-[11px] font-medium tracking-[0.04em] uppercase">
-                <button
-                  type="button"
-                  onClick={() => handleNavClick('JOIN US')}
-                  className="flex items-center gap-1.5 cursor-pointer hover:opacity-55"
-                >
-                  <CornerDownRightIcon />
-                  <span>JOIN US</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNavClick('CONTACT')}
-                  className="flex items-center gap-1.5 cursor-pointer hover:opacity-55"
-                >
-                  <CornerDownRightIcon />
-                  <span>CONTACT</span>
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Case-Study Drawer / Modal */}
       <AnimatePresence>
         {selectedProject && (
@@ -909,14 +854,22 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
                 </div>
 
                 <div className="mt-6 rounded-[12px] overflow-hidden aspect-[16/10] bg-[#0a0a0c]">
-                  {selectedProject.video ? (
+                  {selectedProject.video && !failedVideos[selectedProject.id] ? (
                     <video
                       src={selectedProject.video}
                       aria-label={selectedProject.title}
+                      preload="metadata"
                       autoPlay
                       loop
                       muted
                       playsInline
+                      onError={() =>
+                        setFailedVideos((prev) =>
+                          prev[selectedProject.id]
+                            ? prev
+                            : { ...prev, [selectedProject.id]: true }
+                        )
+                      }
                       className="w-full h-full object-cover block"
                     />
                   ) : selectedProject.image && !failedImages[selectedProject.id] ? (
@@ -924,6 +877,13 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
                       src={selectedProject.image}
                       alt={selectedProject.title}
                       referrerPolicy="no-referrer"
+                      onError={() =>
+                        setFailedImages((prev) =>
+                          prev[selectedProject.id]
+                            ? prev
+                            : { ...prev, [selectedProject.id]: true }
+                        )
+                      }
                       className="w-full h-full object-cover block"
                     />
                   ) : (
@@ -1011,83 +971,6 @@ export default function AvisionHero({ onScrollToCarousel }: AvisionHeroProps) {
         )}
       </AnimatePresence>
 
-      {/* Navigation Preview Modal */}
-      <AnimatePresence>
-        {activeNavModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 bg-[#111111]/40 backdrop-blur-xs flex items-center justify-center p-6"
-            onClick={closeNavModal}
-          >
-            <motion.div
-              ref={navModalDialogRef}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="nav-modal-title"
-              tabIndex={-1}
-              initial={{ opacity: 0, y: 14, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.98 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[480px] bg-[#EDE6DB] text-[#111111] p-7 md:p-9 rounded-[16px] shadow-2xl border border-[#111111]/10"
-            >
-              <div className="flex items-center justify-between pb-4 border-b border-[#111111]/10">
-                <span className="text-[10.5px] font-medium tracking-[0.08em] uppercase text-[#111111]/60">
-                  {activeNavModal.label}
-                </span>
-                <button
-                  type="button"
-                  onClick={closeNavModal}
-                  className="text-[11px] font-medium tracking-[0.05em] uppercase text-[#111111]/75 hover:text-[#111111] cursor-pointer whitespace-nowrap"
-                >
-                  Close
-                </button>
-              </div>
-
-              <h2
-                id="nav-modal-title"
-                className="mt-5 text-[22px] font-normal leading-[1.25] tracking-tight text-[#111111]"
-              >
-                {activeNavModal.headline}
-              </h2>
-
-              <p className="mt-3 text-[13px] leading-[1.6] text-[#111111]/75">
-                {activeNavModal.description}
-              </p>
-
-              <dl className="mt-6 divide-y divide-[#111111]/10 border-t border-b border-[#111111]/10">
-                {activeNavModal.highlights.map((item) => (
-                  <div
-                    key={item.label}
-                    className="py-2.5 flex items-center justify-between text-[12px] gap-4"
-                  >
-                    <dt className="text-[#111111]/55 uppercase tracking-[0.04em] text-[10.5px]">
-                      {item.label}
-                    </dt>
-                    <dd className="font-medium text-[#111111] text-right">
-                      {item.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-
-              <div className="mt-6 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => handleNavAction(activeNavModal)}
-                  className="px-5 py-2 rounded-full bg-[#111111] hover:bg-[#111111]/85 text-[#F3F3F2] text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {activeNavModal.actionLabel}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }

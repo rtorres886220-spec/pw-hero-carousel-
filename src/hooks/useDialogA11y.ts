@@ -16,7 +16,15 @@ export function useDialogA11y(
         ? document.activeElement
         : null;
     const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      const computedPad =
+        parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+      document.body.style.paddingRight = `${computedPad + scrollbarWidth}px`;
+    }
 
     const focusDialog = window.requestAnimationFrame(() => {
       const container = dialogRef.current;
@@ -71,8 +79,9 @@ export function useDialogA11y(
       window.cancelAnimationFrame(focusDialog);
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
       if (previouslyFocused && previouslyFocused.isConnected) {
-        previouslyFocused.focus();
+        previouslyFocused.focus({ preventScroll: true });
       }
     };
   }, [dialogRef, isOpen, onClose]);

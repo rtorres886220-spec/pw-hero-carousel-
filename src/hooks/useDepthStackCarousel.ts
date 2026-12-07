@@ -18,6 +18,8 @@ export interface UseDepthStackCarouselOptions {
   supportVerticalKeys?: boolean;
   enableWheel?: boolean;
   enableHorizontalWheel?: boolean;
+  enableWindowWheelWhen?: () => boolean;
+  lockTouchToHorizontal?: boolean;
   loop?: boolean;
   dragAxis?: 'both' | 'x';
   isInteractionBlocked?: () => boolean;
@@ -35,6 +37,8 @@ export function useDepthStackCarousel({
   supportVerticalKeys = false,
   enableWheel = false,
   enableHorizontalWheel = false,
+  enableWindowWheelWhen,
+  lockTouchToHorizontal = false,
   loop = false,
   dragAxis = 'both',
   isInteractionBlocked,
@@ -62,9 +66,16 @@ export function useDepthStackCarousel({
   const isInViewForKeyboardRef = useRef(isInViewForKeyboard);
   isInViewForKeyboardRef.current = isInViewForKeyboard;
 
+  const enableWindowWheelWhenRef = useRef(enableWindowWheelWhen);
+  enableWindowWheelWhenRef.current = enableWindowWheelWhen;
+
   const dragStateRef = useRef<{
     active: boolean;
     pointerId: number | null;
+    pointerType: string;
+    axisLocked: 'none' | 'x' | 'y';
+    startX: number;
+    startY: number;
     lastX: number;
     lastY: number;
     totalMove: number;
@@ -72,6 +83,10 @@ export function useDepthStackCarousel({
   }>({
     active: false,
     pointerId: null,
+    pointerType: 'mouse',
+    axisLocked: 'none',
+    startX: 0,
+    startY: 0,
     lastX: 0,
     lastY: 0,
     totalMove: 0,
@@ -258,6 +273,43 @@ export function useDepthStackCarousel({
     wakeLoop,
   ]);
 
+  const hasWindowWheel = Boolean(enableWindowWheelWhen);
+
+  // Seamless window-level vertical wheel handoff when embedded at darkroom bottom
+  useEffect(() => {
+    if (!hasWindowWheel) return;
+
+    const handleWindowWheel = (e: WheelEvent) => {
+      if (isInteractionBlockedRef.current?.()) return;
+      if (!enableWindowWheelWhenRef.current?.()) return;
+      if (e.deltaY === 0 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+
+      if (
+        shouldReleaseWheelToPage(
+          e.deltaX,
+          e.deltaY,
+          targetProgressRef.current,
+          cardCount
+        )
+      ) {
+        return;
+      }
+
+      e.preventDefault();
+      const delta = normalizeWheelDelta(e.deltaX, e.deltaY, e.deltaMode);
+      targetProgressRef.current = applyBounds(
+        targetProgressRef.current - delta
+      );
+      wakeLoop();
+      scheduleSnap();
+    };
+
+    window.addEventListener('wheel', handleWindowWheel, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', handleWindowWheel);
+    };
+  }, [applyBounds, cardCount, hasWindowWheel, scheduleSnap, wakeLoop]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isInteractionBlockedRef.current?.()) return;
@@ -338,6 +390,7 @@ export function useDepthStackCarousel({
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
+      if (isInteractionBlockedRef.current?.()) return;
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       clearSnapTimer();
       suppressClickRef.current = false;
@@ -359,6 +412,10 @@ export function useDepthStackCarousel({
       dragStateRef.current = {
         active: true,
         pointerId: pid,
+        pointerType: e.pointerType,
+        axisLocked: 'none',
+        startX: e.clientX,
+        startY: e.clientY,
         lastX: e.clientX,
         lastY: e.clientY,
         totalMove: 0,
@@ -382,6 +439,22 @@ export function useDepthStackCarousel({
       drag.lastY = e.clientY;
       drag.totalMove += Math.hypot(dx, dy);
 
+      // Disambiguate touch drags when touchAction is pan-y so vertical page scroll stays native & smooth
+      if (lockTouchToHorizontal && drag.pointerType === 'touch') {
+        if (drag.axisLocked === 'none') {
+          if (drag.totalMove <= 5) return;
+          const absTotalX = Math.abs(e.clientX - drag.startX);
+          const absTotalY = Math.abs(e.clientY - drag.startY);
+          if (absTotalY > absTotalX * 1.1) {
+            drag.axisLocked = 'y';
+            finishDragById(e.pointerId);
+            return;
+          }
+          drag.axisLocked = 'x';
+        }
+        if (drag.axisLocked === 'y') return;
+      }
+
       if (drag.totalMove > 4) {
         setIsDragging((prev) => (prev ? prev : true));
         const el = stageRef.current;
@@ -394,14 +467,20 @@ export function useDepthStackCarousel({
         }
       }
 
-      const dominantDelta =
-        dragAxis === 'x' ? dx : Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+      const useHorizontalOnly =
+        dragAxis === 'x' ||
+        (lockTouchToHorizontal && drag.pointerType === 'touch');
+      const dominantDelta = useHorizontalOnly
+        ? dx
+        : Math.abs(dy) >= Math.abs(dx)
+          ? dy
+          : dx;
       targetProgressRef.current = applyBounds(
         targetProgressRef.current - dominantDelta / DRAG_PX_PER_CARD
       );
       wakeLoop();
     },
-    [applyBounds, dragAxis, stageRef, wakeLoop]
+    [applyBounds, dragAxis, finishDragById, lockTouchToHorizontal, stageRef, wakeLoop]
   );
 
   const finishPointerDrag = useCallback(
@@ -412,8 +491,16 @@ export function useDepthStackCarousel({
   );
 
   const handleCardClick = useCallback(
-    (index: number, onFrontCardActivate?: () => void) => {
+    (
+      index: number,
+      onFrontCardActivate?: () => void,
+      options?: { activateImmediately?: boolean }
+    ) => {
       if (suppressClickRef.current) return;
+      if (options?.activateImmediately) {
+        onFrontCardActivate?.();
+        return;
+      }
       const activeIdx = loop
         ? wrapIndex(Math.round(targetProgressRef.current), cardCount)
         : Math.round(targetProgressRef.current);

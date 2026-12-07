@@ -1,6 +1,13 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDepthStackCarousel } from '../hooks/useDepthStackCarousel';
-import { computeCardTransform } from '../utils/carouselMath';
+import {
+  clamp01,
+  computeCardTransform,
+  type CardRectSnapshot,
+} from '../utils/carouselMath';
+import FieldNoteLightbox, {
+  type LightboxBackdropTone,
+} from './FieldNoteLightbox';
 
 export interface FieldNoteCardItem {
   id: string;
@@ -85,6 +92,16 @@ interface FieldNotesCarouselProps {
   embedded?: boolean;
   isActive?: boolean;
   layerRef?: React.RefObject<HTMLDivElement | null>;
+  onLightboxChange?: (open: boolean) => void;
+  getBackdropTone?: () => LightboxBackdropTone;
+  getIsDarkroomSettled?: () => boolean;
+}
+
+interface LightboxSession {
+  activeIndex: number;
+  direction: -1 | 0 | 1;
+  originSnapshot: CardRectSnapshot | null;
+  backdropTone: LightboxBackdropTone;
 }
 
 export default function FieldNotesCarousel({
@@ -92,8 +109,13 @@ export default function FieldNotesCarousel({
   embedded = false,
   isActive = true,
   layerRef,
+  onLightboxChange,
+  getBackdropTone,
+  getIsDarkroomSettled,
 }: FieldNotesCarouselProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [lightboxSession, setLightboxSession] =
+    useState<LightboxSession | null>(null);
 
   const stageRef = useRef<HTMLElement | null>(null);
   const deckWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -101,6 +123,17 @@ export default function FieldNotesCarousel({
   const scrimRefs = useRef<(HTMLDivElement | null)[]>([]);
   const isActiveRef = useRef<boolean>(isActive);
   isActiveRef.current = isActive;
+  const hiddenCardIndexRef = useRef<number | null>(null);
+  const onLightboxChangeRef = useRef(onLightboxChange);
+  onLightboxChangeRef.current = onLightboxChange;
+
+  useEffect(() => {
+    return () => {
+      if (hiddenCardIndexRef.current !== null) {
+        onLightboxChangeRef.current?.(false);
+      }
+    };
+  }, []);
 
   const setDeckRef = useCallback(
     (el: HTMLDivElement | null) => {
@@ -112,6 +145,31 @@ export default function FieldNotesCarousel({
     [layerRef]
   );
 
+  const handleImageError = useCallback((id: string) => {
+    setFailedImages((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  }, []);
+
+  const captureCardSnapshot = useCallback(
+    (index: number): CardRectSnapshot | null => {
+      const cardEl = cardRefs.current[index];
+      if (!cardEl || cardEl.style.display === 'none') return null;
+      const rect = cardEl.getBoundingClientRect();
+      if (rect.width <= 1 || rect.height <= 1) return null;
+      const scrimEl = scrimRefs.current[index];
+      const rawScrim = scrimEl ? parseFloat(scrimEl.style.opacity) : 0;
+      const scrimAlpha = Number.isFinite(rawScrim) ? clamp01(rawScrim) : 0;
+      return {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        scrimAlpha,
+        borderRadius: 12,
+      };
+    },
+    []
+  );
+
   const onRenderFrame = useCallback((progress: number) => {
     for (let i = 0; i < FIELD_NOTE_CARDS.length; i += 1) {
       const cardEl = cardRefs.current[i];
@@ -121,19 +179,27 @@ export default function FieldNotesCarousel({
       const t = computeCardTransform(i, progress);
       if (!t.visible) {
         cardEl.style.display = 'none';
+        cardEl.style.visibility = 'hidden';
         cardEl.tabIndex = -1;
         cardEl.setAttribute('aria-hidden', 'true');
         continue;
       }
 
+      const isMorphedOut = hiddenCardIndexRef.current === i;
+      const interactive =
+        isActiveRef.current && hiddenCardIndexRef.current === null;
+
       cardEl.style.display = 'block';
+      cardEl.style.visibility = isMorphedOut ? 'hidden' : 'visible';
       cardEl.style.transform = `translate3d(0, ${t.translateY.toFixed(3)}px, 0) scale(${t.scale.toFixed(5)})`;
       cardEl.style.opacity = t.opacity.toFixed(4);
       cardEl.style.filter =
         t.blurPx > 0.05 ? `blur(${t.blurPx.toFixed(2)}px)` : 'none';
-      cardEl.style.pointerEvents = isActiveRef.current ? t.pointerEvents : 'none';
-      cardEl.tabIndex = isActiveRef.current && t.depth >= -0.05 ? 0 : -1;
-      if (isActiveRef.current) {
+      cardEl.style.pointerEvents =
+        interactive && !isMorphedOut ? t.pointerEvents : 'none';
+      cardEl.tabIndex =
+        interactive && !isMorphedOut && t.depth >= -0.05 ? 0 : -1;
+      if (interactive && !isMorphedOut) {
         cardEl.removeAttribute('aria-hidden');
       } else {
         cardEl.setAttribute('aria-hidden', 'true');
@@ -146,12 +212,16 @@ export default function FieldNotesCarousel({
   }, []);
 
   const isInteractionBlocked = useCallback(
-    () => (embedded ? !isActiveRef.current : false),
+    () =>
+      hiddenCardIndexRef.current !== null ||
+      (embedded ? !isActiveRef.current : false),
     [embedded]
   );
 
   const isInViewForKeyboard = useCallback(
-    () => (embedded ? isActiveRef.current : true),
+    () =>
+      hiddenCardIndexRef.current === null &&
+      (embedded ? isActiveRef.current : true),
     [embedded]
   );
 
@@ -159,6 +229,7 @@ export default function FieldNotesCarousel({
     captionIndex,
     isDragging,
     wakeLoop,
+    jumpTo,
     handlePointerDown,
     handlePointerMove,
     finishPointerDrag,
@@ -169,15 +240,85 @@ export default function FieldNotesCarousel({
     supportVerticalKeys: true,
     enableWheel: !embedded,
     enableHorizontalWheel: embedded,
+    enableWindowWheelWhen: embedded ? getIsDarkroomSettled : undefined,
+    lockTouchToHorizontal: embedded,
     dragAxis: 'both',
     isInteractionBlocked,
     isInViewForKeyboard: embedded ? isInViewForKeyboard : undefined,
     onRenderFrame,
   });
 
-  React.useEffect(() => {
+  useEffect(() => {
     wakeLoop();
   }, [isActive, wakeLoop]);
+
+  const openCardLightbox = useCallback(
+    (index: number) => {
+      if (embedded && !isActiveRef.current) return;
+      if (hiddenCardIndexRef.current !== null) return;
+
+      const originSnapshot = captureCardSnapshot(index);
+      hiddenCardIndexRef.current = index;
+      const cardEl = cardRefs.current[index];
+      if (cardEl) {
+        cardEl.style.visibility = 'hidden';
+        cardEl.style.pointerEvents = 'none';
+      }
+
+      setLightboxSession({
+        activeIndex: index,
+        direction: 0,
+        originSnapshot,
+        backdropTone: getBackdropTone ? getBackdropTone() : 'darkroom',
+      });
+      onLightboxChange?.(true);
+      jumpTo(index);
+      wakeLoop();
+    },
+    [captureCardSnapshot, embedded, getBackdropTone, jumpTo, onLightboxChange, wakeLoop]
+  );
+
+  const handleLightboxStep = useCallback(
+    (delta: -1 | 1) => {
+      setLightboxSession((prev) => {
+        if (!prev) return prev;
+        const nextIndex = Math.max(
+          0,
+          Math.min(FIELD_NOTE_CARDS.length - 1, prev.activeIndex + delta)
+        );
+        if (nextIndex === prev.activeIndex) return prev;
+        hiddenCardIndexRef.current = nextIndex;
+        jumpTo(nextIndex);
+        wakeLoop();
+        return {
+          ...prev,
+          activeIndex: nextIndex,
+          direction: delta,
+        };
+      });
+    },
+    [jumpTo, wakeLoop]
+  );
+
+  const handleLightboxCloseComplete = useCallback(
+    (closedIndex: number) => {
+      hiddenCardIndexRef.current = null;
+      const cardEl = cardRefs.current[closedIndex];
+      if (cardEl && cardEl.style.display !== 'none') {
+        cardEl.style.visibility = 'visible';
+      }
+      setLightboxSession(null);
+      onLightboxChange?.(false);
+      wakeLoop();
+      window.requestAnimationFrame(() => {
+        const target = cardRefs.current[closedIndex];
+        if (target && target.isConnected && target.style.display !== 'none') {
+          target.focus({ preventScroll: true });
+        }
+      });
+    },
+    [onLightboxChange, wakeLoop]
+  );
 
   const deckContent = (
     <div
@@ -219,7 +360,11 @@ export default function FieldNotesCarousel({
             }}
             aria-label={`${card.tag} — ${card.title}`}
             tabIndex={embedded && !isActive ? -1 : initial.depth < -0.05 ? -1 : 0}
-            onClick={() => handleCardClick(index)}
+            onClick={() =>
+              handleCardClick(index, () => openCardLightbox(index), {
+                activateImmediately: true,
+              })
+            }
             className="absolute inset-0 m-0 p-0 border-0 bg-transparent text-left outline-none focus-visible:ring-1 focus-visible:ring-white/40"
             style={{
               borderRadius: '12px',
@@ -227,7 +372,7 @@ export default function FieldNotesCarousel({
               transformOrigin: 'center top',
               zIndex: index,
               boxShadow: '0 18px 42px rgba(0, 0, 0, 0.48)',
-              cursor: isDragging ? 'grabbing' : 'grab',
+              cursor: isDragging ? 'grabbing' : 'pointer',
               display: initial.visible ? 'block' : 'none',
               transform: `translate3d(0, ${initial.translateY.toFixed(3)}px, 0) scale(${initial.scale.toFixed(5)})`,
               opacity: initial.opacity,
@@ -255,12 +400,7 @@ export default function FieldNotesCarousel({
                   alt={card.title}
                   draggable={false}
                   referrerPolicy="no-referrer"
-                  onError={() =>
-                    setFailedImages((prev) => ({
-                      ...prev,
-                      [card.id]: true,
-                    }))
-                  }
+                  onError={() => handleImageError(card.id)}
                   style={{
                     width: '100%',
                     height: '100%',
@@ -290,45 +430,66 @@ export default function FieldNotesCarousel({
     </div>
   );
 
+  const lightboxPortal = lightboxSession ? (
+    <FieldNoteLightbox
+      items={FIELD_NOTE_CARDS}
+      activeIndex={lightboxSession.activeIndex}
+      direction={lightboxSession.direction}
+      originSnapshot={lightboxSession.originSnapshot}
+      backdropTone={lightboxSession.backdropTone}
+      failedImages={failedImages}
+      onImageError={handleImageError}
+      onStep={handleLightboxStep}
+      getReturnSnapshot={captureCardSnapshot}
+      onCloseComplete={handleLightboxCloseComplete}
+    />
+  ) : null;
+
   if (embedded) {
     return (
-      <div
-        id="field-notes-carousel"
-        className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-10"
-        style={{ transformStyle: 'preserve-3d' }}
-      >
-        {deckContent}
-      </div>
+      <>
+        <div
+          id="field-notes-carousel"
+          className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-10"
+          style={{ transformStyle: 'preserve-3d' }}
+        >
+          {deckContent}
+        </div>
+        {lightboxPortal}
+      </>
     );
   }
 
   return (
-    <section
-      id="field-notes-carousel"
-      ref={stageRef}
-      aria-label="Field Notes 3D Depth Stack Carousel"
-      data-active-index={captionIndex}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={finishPointerDrag}
-      onPointerCancel={finishPointerDrag}
-      className="relative w-full h-screen overflow-hidden bg-black text-white flex items-center justify-center select-none"
-      style={{
-        touchAction: 'none',
-        cursor: isDragging ? 'grabbing' : undefined,
-      }}
-    >
-      {onReturnTop && (
-        <button
-          type="button"
-          onClick={onReturnTop}
-          className="absolute top-6 left-6 md:left-10 z-30 text-[10.5px] font-medium tracking-[0.08em] uppercase text-white/60 hover:text-white transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
-        >
-          ↑ PW
-        </button>
-      )}
+    <>
+      <section
+        id="field-notes-carousel"
+        ref={stageRef}
+        aria-label="Field Notes 3D Depth Stack Carousel"
+        data-active-index={captionIndex}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishPointerDrag}
+        onPointerCancel={finishPointerDrag}
+        className="relative w-full h-dvh overflow-hidden bg-black text-white flex items-center justify-center select-none"
+        style={{
+          touchAction: 'none',
+          cursor: isDragging ? 'grabbing' : undefined,
+        }}
+      >
+        {onReturnTop && (
+          <button
+            type="button"
+            onClick={onReturnTop}
+            className="absolute top-6 left-6 md:left-10 z-30 text-[10.5px] font-medium tracking-[0.08em] uppercase text-white/60 hover:text-white transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+          >
+            ↑ PW
+          </button>
+        )}
 
-      {deckContent}
-    </section>
+        {deckContent}
+      </section>
+      {lightboxPortal}
+    </>
   );
 }

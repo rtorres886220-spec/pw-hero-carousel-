@@ -5,21 +5,7 @@ export interface CardTransformState {
   translateY: number;
   opacity: number;
   scrimAlpha: number;
-  tagOpacity: number;
   blurPx: number;
-  pointerEvents: 'auto' | 'none';
-}
-
-export interface SidewaysCardTransformState {
-  visible: boolean;
-  offset: number;
-  scale: number;
-  translateX: number;
-  opacity: number;
-  scrimAlpha: number;
-  tagOpacity: number;
-  blurPx: number;
-  zIndex: number;
   pointerEvents: 'auto' | 'none';
 }
 
@@ -38,7 +24,6 @@ export interface HeroStageLayout {
   y0: number;
   y1: number;
   currentY: number;
-  textCounterScale: number;
 }
 
 export interface UnifiedStagePhases {
@@ -95,10 +80,12 @@ export function computeUnifiedStagePhases(
   unifiedProgress: number
 ): UnifiedStagePhases {
   const raw = clamp01(unifiedProgress);
-  const tExpand = clamp01(raw / 0.36);
-  const tFly = clamp01((raw - 0.34) / 0.52);
+  // Continuous overlapping ramps spanning the full 0.00 -> 1.00 scroll range
+  // so there is neither a mid-scroll pause nor a dead tail at the bottom.
+  const tExpand = clamp01(raw / 0.38);
+  const tFly = clamp01((raw - 0.3) / 0.56);
   const eFly = smoothstep01(tFly);
-  const tStackSettle = clamp01((raw - 0.42) / 0.5);
+  const tStackSettle = clamp01((raw - 0.34) / (1 - 0.34));
   const eStackSettle = easeOutCubic01(tStackSettle);
   const vignetteAlpha = smoothstep01(tExpand) * 0.65;
 
@@ -110,118 +97,6 @@ export function computeUnifiedStagePhases(
     tStackSettle,
     eStackSettle,
     vignetteAlpha,
-  };
-}
-
-export function computeHeroFlyCardTransform(
-  index: number,
-  progress: number,
-  cardCount: number,
-  cardWidth: number,
-  eFly: number,
-  reducedMotion: boolean
-): HeroFlyCardState {
-  const base = computeSidewaysCardTransform(
-    index,
-    progress,
-    cardCount,
-    cardWidth
-  );
-
-  if (!base.visible) {
-    return {
-      visible: false,
-      offset: base.offset,
-      translateX: base.translateX,
-      translateY: 0,
-      translateZ: 0,
-      rotateX: 0,
-      rotateY: 0,
-      scale: 1,
-      opacity: 0,
-      scrimAlpha: base.scrimAlpha,
-      zIndex: 0,
-      pointerEvents: 'none',
-    };
-  }
-
-  if (eFly <= 0.001) {
-    return {
-      visible: true,
-      offset: base.offset,
-      translateX: base.translateX,
-      translateY: 0,
-      translateZ: 0,
-      rotateX: 0,
-      rotateY: 0,
-      scale: base.scale,
-      opacity: base.opacity,
-      scrimAlpha: base.scrimAlpha,
-      zIndex: base.zIndex,
-      pointerEvents: eFly < 0.48 ? base.pointerEvents : 'none',
-    };
-  }
-
-  if (reducedMotion) {
-    const opacity = Math.max(0, 1 - eFly * 1.45);
-    return {
-      visible: opacity > 0.01,
-      offset: base.offset,
-      translateX: base.translateX,
-      translateY: 0,
-      translateZ: 0,
-      rotateX: 0,
-      rotateY: 0,
-      scale: base.scale,
-      opacity,
-      scrimAlpha: base.scrimAlpha,
-      zIndex: base.zIndex,
-      pointerEvents: eFly < 0.48 ? base.pointerEvents : 'none',
-    };
-  }
-
-  const absOffset = Math.abs(base.offset);
-  const sign = base.offset === 0 ? 0 : Math.sign(base.offset);
-
-  // Center hero plate lifts and surges forward past the camera along +Z;
-  // flanking plates part left/right and swing outward like opening gallery doors.
-  const isCenterLane = absOffset < 0.5;
-  const spreadFactor = 1 + eFly * (0.72 + absOffset * 0.16);
-  const lanePush = sign * eFly * 88;
-  const translateX = base.translateX * spreadFactor + lanePush;
-  const translateY = isCenterLane
-    ? -26 * eFly
-    : -absOffset * 12 * eFly;
-  const translateZ = isCenterLane
-    ? 440 * Math.pow(eFly, 1.12)
-    : -absOffset * 185 * eFly;
-  const rotateY = isCenterLane
-    ? 0
-    : -sign * Math.min(54, absOffset * 20) * eFly;
-  const rotateX = isCenterLane ? 9 * eFly : -10 * eFly;
-  const scale = isCenterLane
-    ? base.scale * (1 + 0.32 * eFly)
-    : base.scale * Math.max(0.66, 1 - 0.1 * eFly);
-
-  const fadeCurve = isCenterLane
-    ? Math.max(0, 1 - eFly / 0.64)
-    : Math.max(0, 1 - Math.max(0, eFly - 0.1) / 0.72);
-  const opacity = base.opacity * fadeCurve;
-  const scrimAlpha = Math.min(0.85, base.scrimAlpha + eFly * 0.4);
-
-  return {
-    visible: opacity > 0.01,
-    offset: base.offset,
-    translateX,
-    translateY,
-    translateZ,
-    rotateX,
-    rotateY,
-    scale,
-    opacity,
-    scrimAlpha,
-    zIndex: base.zIndex,
-    pointerEvents: eFly < 0.48 ? base.pointerEvents : 'none',
   };
 }
 
@@ -309,7 +184,6 @@ export function computeDepthStackEntryTransform(
   heroCurrentScale: number,
   heroCurrentY: number,
   eStackSettle: number,
-  tFly: number,
   reducedMotion: boolean
 ): DepthStackEntryState {
   const perspectivePx = 1400;
@@ -380,53 +254,6 @@ export function clampProgress(value: number, cardCount: number): number {
   return Math.max(0, Math.min(cardCount - 1, value));
 }
 
-export function computeSidewaysCardTransform(
-  index: number,
-  progress: number,
-  cardCount: number,
-  cardWidth: number
-): SidewaysCardTransformState {
-  const offset = wrapSignedDelta(index - progress, cardCount);
-  const absOffset = Math.abs(offset);
-
-  if (absOffset >= 5.5) {
-    return {
-      visible: false,
-      offset,
-      scale: 1,
-      translateX: offset * cardWidth,
-      opacity: 0,
-      scrimAlpha: 0.48,
-      tagOpacity: 0,
-      blurPx: 0,
-      zIndex: 0,
-      pointerEvents: 'none',
-    };
-  }
-
-  const scale = 1;
-  const stepWidth = Math.max(1, cardWidth - 0.5);
-  const translateX = offset * stepWidth;
-  const opacity = 1;
-  const scrimAlpha = absOffset < 0.01 ? 0 : Math.min(0.46, absOffset * 0.16);
-  const tagOpacity = Math.max(0, 1 - absOffset * 0.45);
-  const blurPx = 0;
-  const zIndex = Math.max(1, Math.round((8 - absOffset) * 10));
-
-  return {
-    visible: true,
-    offset,
-    scale,
-    translateX,
-    opacity,
-    scrimAlpha,
-    tagOpacity,
-    blurPx,
-    zIndex,
-    pointerEvents: 'auto',
-  };
-}
-
 export function computeCardTransform(
   index: number,
   progress: number
@@ -441,7 +268,6 @@ export function computeCardTransform(
       translateY: 0,
       opacity: 0,
       scrimAlpha: 0,
-      tagOpacity: 0,
       blurPx: 0,
       pointerEvents: 'none',
     };
@@ -453,7 +279,6 @@ export function computeCardTransform(
     const translateY = rawTranslateY === 0 ? 0 : rawTranslateY;
     const opacity = d <= 4.5 ? 1 : Math.max(0, 1 - (d - 4.5) / 2);
     const scrimAlpha = Math.min(0.88, d * 0.145);
-    const tagOpacity = Math.max(0, 1 - d * 0.15);
 
     return {
       visible: true,
@@ -462,7 +287,6 @@ export function computeCardTransform(
       translateY,
       opacity,
       scrimAlpha,
-      tagOpacity,
       blurPx: 0,
       pointerEvents: 'auto',
     };
@@ -481,7 +305,6 @@ export function computeCardTransform(
     translateY,
     opacity,
     scrimAlpha: 0,
-    tagOpacity: 1,
     blurPx,
     pointerEvents: d < -0.05 ? 'none' : 'auto',
   };
@@ -586,7 +409,6 @@ export function computeHeroStageLayout(
   const t = Math.max(0, Math.min(1, scrollT));
   const currentScale = scale0 + (1 - scale0) * t;
   const currentY = y0 + (y1 - y0) * t;
-  const textCounterScale = 1 / Math.pow(Math.max(0.45, currentScale), 0.72);
 
   return {
     fullW,
@@ -596,7 +418,6 @@ export function computeHeroStageLayout(
     y0,
     y1,
     currentY,
-    textCounterScale,
   };
 }
 
@@ -608,3 +429,88 @@ export function formatIndexFraction(index: number, total: number): string {
     safeTotal
   ).padStart(padWidth, '0')}`;
 }
+
+export interface CardRectSnapshot {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  scrimAlpha: number;
+  borderRadius: number;
+}
+
+export interface LightboxTargetFrame {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  borderRadius: number;
+}
+
+export interface LightboxFlipDelta {
+  translateX: number;
+  translateY: number;
+  scaleX: number;
+  scaleY: number;
+}
+
+export function computeLightboxTargetFrame(
+  viewportWidth: number,
+  viewportHeight: number,
+  aspectRatio = 16 / 10,
+  borderRadius = 12
+): LightboxTargetFrame {
+  const safeW = Math.max(1, viewportWidth);
+  const safeH = Math.max(1, viewportHeight);
+  const safeRatio = aspectRatio > 0 ? aspectRatio : 16 / 10;
+
+  // Match the site's horizontal editorial margin hierarchy: px-5 / md:px-10 / lg:px-[64px]
+  const marginX = safeW >= 1024 ? 64 : safeW >= 768 ? 40 : 20;
+  const marginY = safeH >= 700 ? Math.max(48, safeH * 0.11) : 24;
+
+  const maxW = Math.max(1, Math.min(1040, safeW - marginX * 2));
+  const maxH = Math.max(1, Math.min(safeH * 0.78, safeH - marginY * 2));
+
+  let width = maxW;
+  let height = width / safeRatio;
+  if (height > maxH) {
+    height = maxH;
+    width = height * safeRatio;
+  }
+
+  return {
+    left: (safeW - width) / 2,
+    top: (safeH - height) / 2,
+    width,
+    height,
+    borderRadius,
+  };
+}
+
+export function computeLightboxFlipDelta(
+  source: Pick<CardRectSnapshot, 'left' | 'top' | 'width' | 'height'> | null,
+  target: Pick<LightboxTargetFrame, 'left' | 'top' | 'width' | 'height'>
+): LightboxFlipDelta | null {
+  if (
+    !source ||
+    source.width <= 1 ||
+    source.height <= 1 ||
+    target.width <= 1 ||
+    target.height <= 1
+  ) {
+    return null;
+  }
+
+  const sourceCenterX = source.left + source.width / 2;
+  const sourceCenterY = source.top + source.height / 2;
+  const targetCenterX = target.left + target.width / 2;
+  const targetCenterY = target.top + target.height / 2;
+
+  return {
+    translateX: sourceCenterX - targetCenterX,
+    translateY: sourceCenterY - targetCenterY,
+    scaleX: source.width / target.width,
+    scaleY: source.height / target.height,
+  };
+}
+

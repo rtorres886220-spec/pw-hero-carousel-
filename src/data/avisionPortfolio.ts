@@ -29,6 +29,18 @@ export interface NavModalInfo {
   actionLabel: string;
 }
 
+export interface PricingTier {
+  id: string;
+  kicker: string;
+  title: string;
+  priceDisplay: string;
+  priceIsNumeric: boolean;
+  priceNote: string;
+  description: string;
+  deliverables: readonly string[];
+  featured?: boolean;
+}
+
 export const AVISION_PROJECTS: PortfolioProject[] = [
   {
     id: 'gdi-marmores',
@@ -120,7 +132,61 @@ export const AVISION_PROJECTS: PortfolioProject[] = [
   },
 ];
 
-export const NAV_LINKS = ['STUDIO', 'BOOK', 'TALENTS', 'SERVICES', 'GALLERY'] as const;
+export const NAV_LINKS = ['STUDIO', 'PRICES', 'TALENTS', 'SERVICES', 'GALLERY'] as const;
+
+export type NavLinkKey = (typeof NAV_LINKS)[number];
+
+export const PRICING_TIERS: readonly PricingTier[] = [
+  {
+    id: 'launch-special',
+    kicker: '01 · Special',
+    title: 'Launch Special',
+    priceDisplay: '$150',
+    priceIsNumeric: true,
+    priceNote: 'Limited special · One-time',
+    description:
+      'A focused single-page digital presence crafted to establish immediate editorial clarity.',
+    deliverables: [
+      'Single-page hero showcase',
+      'Curated typography & warm palette',
+      'Mobile-responsive layout',
+      'Fast turnaround delivery',
+    ],
+  },
+  {
+    id: 'studio-website',
+    kicker: '02 · Starting',
+    title: 'Studio Website',
+    priceDisplay: '$397.00',
+    priceIsNumeric: true,
+    priceNote: 'Starting at · Project scope',
+    description:
+      'A multi-section editorial website engineered with refined motion and balanced hierarchy.',
+    deliverables: [
+      'Multi-section bespoke layout',
+      'Custom motion & smooth transitions',
+      'Responsive grid engineering',
+      'Launch-ready optimization',
+    ],
+    featured: true,
+  },
+  {
+    id: 'custom-flagship',
+    kicker: '03 · Bespoke',
+    title: 'Custom Flagship',
+    priceDisplay: 'Contact Us',
+    priceIsNumeric: false,
+    priceNote: 'Tailored quote · Full scope',
+    description:
+      'End-to-end interactive architecture, art direction, and tailored creative production.',
+    deliverables: [
+      'Full-scale digital flagship',
+      'Interactive 3D & art direction',
+      'Dedicated studio partnership',
+      'Custom scope & timeline',
+    ],
+  },
+] as const;
 
 export const NAV_MODAL_DATA: Record<string, NavModalInfo> = {
   STUDIO: {
@@ -128,26 +194,13 @@ export const NAV_MODAL_DATA: Record<string, NavModalInfo> = {
     label: '01 / Studio',
     headline: 'A multi-disciplinary creative house built around independent voices.',
     description:
-      'AVISION operates across Paris, Milan, and London, uniting web design, editorial photography, movement direction, and interactive architecture under one roof.',
+      'Promptworks Studio operates across Paris, Milan, and London, uniting web design, editorial photography, movement direction, and interactive architecture under one roof.',
     highlights: [
       { label: 'Founded', value: '2021 — Paris & Milan' },
       { label: 'Disciplines', value: 'Web Design · Direction · Production' },
       { label: 'Roster', value: '34 Represented Creatives' },
     ],
     actionLabel: 'Explore Active Works',
-  },
-  BOOK: {
-    id: 'BOOK',
-    label: '02 / Commission & Booking',
-    headline: 'Reserve production windows, design teams, or campaign direction.',
-    description:
-      'Our executive producers assemble bespoke crews—from interactive web directors to global multi-market film units—within 48 hours.',
-    highlights: [
-      { label: 'Turnaround', value: '48h Treatment & Crew Hold' },
-      { label: 'Availability', value: 'Q2 / Q3 Campaign Windows' },
-      { label: 'Desk', value: 'bookings@avision.studio' },
-    ],
-    actionLabel: 'View Featured Case Study',
   },
   TALENTS: {
     id: 'TALENTS',
@@ -188,19 +241,6 @@ export const NAV_MODAL_DATA: Record<string, NavModalInfo> = {
     ],
     actionLabel: 'Scroll to Field Notes',
   },
-  'JOIN US': {
-    id: 'JOIN US',
-    label: 'Careers & Representation',
-    headline: 'Open portfolio review for emerging web directors and producers.',
-    description:
-      'AVISION reviews submissions monthly across interactive web design, photography, spatial design, and creative production.',
-    highlights: [
-      { label: 'Open Roles', value: 'Design Engineer · Art Assistant' },
-      { label: 'Representation', value: 'Rolling Portfolio Review' },
-      { label: 'Submissions', value: 'roster@avision.studio' },
-    ],
-    actionLabel: 'Close Notice',
-  },
   CONTACT: {
     id: 'CONTACT',
     label: 'New Business & Press',
@@ -210,7 +250,7 @@ export const NAV_MODAL_DATA: Record<string, NavModalInfo> = {
     highlights: [
       { label: 'Paris Studio', value: '14 Rue de Turenne, 75004' },
       { label: 'Milan Studio', value: 'Via Solferino 18, 20121' },
-      { label: 'General', value: 'hello@avision.studio' },
+      { label: 'General', value: 'hello@promptworks.studio' },
     ],
     actionLabel: 'Close Notice',
   },

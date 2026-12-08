@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
+@import "@fontsource/cormorant-garamond/latin-500-italic.css";
 
 @theme {
   --color-daylight: #ede6db;
@@ -6,8 +9,8 @@
   --color-darkroom: #000000;
   --color-charcoal-face: #252421;
   --color-charcoal-extrude: #1f1e1c;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Archivo', sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Archivo Variable', sans-serif;
   --font-serif: 'Cormorant Garamond', Georgia, serif;
 }
 

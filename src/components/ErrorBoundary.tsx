@@ -26,7 +26,6 @@ export default class ErrorBoundary extends Component<
   }
 
   private handleReload = () => {
-    this.setState({ hasError: false });
     window.location.reload();
   };
 

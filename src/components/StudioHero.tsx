@@ -67,20 +67,30 @@ interface HeroWingSlot {
   project: PortfolioProject;
   /** Only decode live looping video on visible inner slot (+1), never on far off-screen duplicate (-4) */
   allowVideo: boolean;
+  /**
+   * The strip repeats projects to fill the wings; only the innermost copy of each
+   * project is a keyboard / screen-reader stop, so each project is announced once.
+   */
+  primary: boolean;
 }
 
 const HERO_WING_SLOTS: readonly HeroWingSlot[] = [
-  { offset: -5, project: STUDIO_PROJECTS[2], allowVideo: false },
-  { offset: -4, project: STUDIO_PROJECTS[1], allowVideo: false },
-  { offset: -3, project: STUDIO_PROJECTS[3], allowVideo: false },
-  { offset: -2, project: STUDIO_PROJECTS[0], allowVideo: false },
-  { offset: -1, project: STUDIO_PROJECTS[2], allowVideo: false },
-  { offset: 1, project: STUDIO_PROJECTS[1], allowVideo: true },
-  { offset: 2, project: STUDIO_PROJECTS[3], allowVideo: false },
-  { offset: 3, project: STUDIO_PROJECTS[0], allowVideo: false },
-  { offset: 4, project: STUDIO_PROJECTS[2], allowVideo: false },
-  { offset: 5, project: STUDIO_PROJECTS[3], allowVideo: false },
+  { offset: -5, project: STUDIO_PROJECTS[2], allowVideo: false, primary: false },
+  { offset: -4, project: STUDIO_PROJECTS[1], allowVideo: false, primary: false },
+  { offset: -3, project: STUDIO_PROJECTS[3], allowVideo: false, primary: false },
+  { offset: -2, project: STUDIO_PROJECTS[0], allowVideo: false, primary: true },
+  { offset: -1, project: STUDIO_PROJECTS[2], allowVideo: false, primary: true },
+  { offset: 1, project: STUDIO_PROJECTS[1], allowVideo: true, primary: true },
+  { offset: 2, project: STUDIO_PROJECTS[3], allowVideo: false, primary: true },
+  { offset: 3, project: STUDIO_PROJECTS[0], allowVideo: false, primary: false },
+  { offset: 4, project: STUDIO_PROJECTS[2], allowVideo: false, primary: false },
+  { offset: 5, project: STUDIO_PROJECTS[3], allowVideo: false, primary: false },
 ];
+
+// Phone address bars resize the viewport height constantly while scrolling.
+// Height-only changes below this share of the track's viewport height keep the
+// scroll track as-is, so the page length (and the animation) never jumps.
+const ADDRESS_BAR_RESIZE_RATIO = 0.25;
 
 interface StudioHeroProps {
   onNavSelect: (key: NavActionKey) => void;
@@ -97,6 +107,8 @@ export default function StudioHero({
     useState<PortfolioProject | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  // Mirrors the per-frame chrome fade so StudioHeader alone owns `chrome-paused`
+  const [chromeFaded, setChromeFaded] = useState<boolean>(false);
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const backdropContainerRef = useRef<HTMLDivElement | null>(null);
@@ -136,6 +148,7 @@ export default function StudioHero({
     height: initialHeight,
   });
   const sectionTopRef = useRef<number>(0);
+  const trackViewportHeightRef = useRef<number>(initialHeight);
   const scrollMetricsRef = useRef<UnifiedScrollMetrics>(
     computeUnifiedScrollMetrics(initialHeight, FIELD_NOTE_CARDS.length)
   );
@@ -407,9 +420,12 @@ export default function StudioHero({
       const chromePointerChanged =
         chromePointer !== lastChromePointerRef.current;
 
+      // Only the header holds controls; the typography overlay keeps its
+      // pointer-events-none class so it never intercepts clicks.
       const syncChromeEl = (
         el: HTMLElement | null,
-        translateFactor: number
+        translateFactor: number,
+        managePointer: boolean
       ) => {
         if (!el) return;
         if (!chromeHidden || chromeHiddenChanged) {
@@ -420,7 +436,7 @@ export default function StudioHero({
             ).toFixed(2)}px, 0)`;
           }
         }
-        if (chromePointerChanged) {
+        if (managePointer && chromePointerChanged) {
           el.style.pointerEvents = chromePointer;
         }
         if (chromeHiddenChanged) {
@@ -433,13 +449,10 @@ export default function StudioHero({
         }
       };
 
-      syncChromeEl(headerRef.current, 0.5);
-      syncChromeEl(typoGridRef.current, 1);
-      if (headerRef.current && chromeHiddenChanged) {
-        headerRef.current.classList.toggle(
-          'chrome-paused',
-          chromeHidden || hasModalOpenRef.current
-        );
+      syncChromeEl(headerRef.current, 0.5, true);
+      syncChromeEl(typoGridRef.current, 1, false);
+      if (chromeHiddenChanged) {
+        setChromeFaded(chromeHidden);
       }
       lastChromeHiddenRef.current = chromeHidden;
       lastChromePointerRef.current = chromePointer;
@@ -521,9 +534,8 @@ export default function StudioHero({
 
         const nextZ = String(t.zIndex);
         const nextPointer = heroInteractive ? t.pointerEvents : 'none';
-        const nextTabIndex =
-          heroInteractive && Math.abs(slot.offset) <= 3 ? 0 : -1;
-        const nextAriaHidden = !heroInteractive;
+        const nextTabIndex = heroInteractive && slot.primary ? 0 : -1;
+        const nextAriaHidden = !heroInteractive || !slot.primary;
 
         if (cache.display !== 'block') {
           cardEl.style.display = 'block';
@@ -611,13 +623,13 @@ export default function StudioHero({
   );
 
   const runLoop = useCallback(
-    (now: number) => {
+    function runLoopTick(now: number) {
       rafIdRef.current = null;
       const dtMs = lastTimeRef.current > 0 ? now - lastTimeRef.current : 16.67;
       lastTimeRef.current = now;
       const busy = renderFrame(dtMs, reducedMotionRef.current);
       if (busy) {
-        rafIdRef.current = window.requestAnimationFrame(runLoop);
+        rafIdRef.current = window.requestAnimationFrame(runLoopTick);
       }
     },
     [reducedMotionRef, renderFrame]
@@ -644,12 +656,6 @@ export default function StudioHero({
       backdropContainerRef.current.classList.toggle(
         'gobo-paused',
         Boolean(lastBackdropOccludedRef.current) || hasModalOpen
-      );
-    }
-    if (headerRef.current) {
-      headerRef.current.classList.toggle(
-        'chrome-paused',
-        Boolean(lastChromeHiddenRef.current) || hasModalOpen
       );
     }
     wakeLoop();
@@ -702,6 +708,7 @@ export default function StudioHero({
         FIELD_NOTE_CARDS.length
       );
       scrollMetricsRef.current = metrics;
+      trackViewportHeightRef.current = viewH;
       if (sectionRef.current) {
         sectionRef.current.style.height = `${metrics.totalTrackHeightPx}px`;
         sectionTopRef.current = sectionRef.current.offsetTop;
@@ -736,8 +743,23 @@ export default function StudioHero({
       runLoopRef.current?.(performance.now());
     });
 
+
+    const coarsePointerQuery = window.matchMedia?.('(pointer: coarse)');
+
     const handleResize = () => {
-      measureStaticLayout();
+      const viewW = window.innerWidth;
+      const viewH = window.innerHeight;
+      const trackH = trackViewportHeightRef.current;
+      const isAddressBarResize =
+        Boolean(coarsePointerQuery?.matches) &&
+        viewW === viewportRef.current.width &&
+        Math.abs(viewH - trackH) < trackH * ADDRESS_BAR_RESIZE_RATIO;
+      if (isAddressBarResize) {
+        viewportRef.current = { width: viewW, height: viewH };
+        applyStaticStageDimensions();
+      } else {
+        measureStaticLayout();
+      }
       targetScrollYRef.current = getScrollY();
       wakeLoop();
     };
@@ -852,7 +874,7 @@ export default function StudioHero({
           onHomeClick={handleBackToHero}
           onNavSelect={onNavSelect}
           onMobileMenuChange={setMobileMenuOpen}
-          paused={hasModalOpen}
+          paused={hasModalOpen || chromeFaded}
         />
 
         {/* Hero Typography Overlay */}
@@ -864,7 +886,6 @@ export default function StudioHero({
             <div className="w-full flex flex-col sm:flex-row sm:items-stretch justify-between gap-4">
               <h1 className="font-display display-hero-axis text-[clamp(2.4rem,6.98vw,7.9375rem)] leading-[0.88] tracking-[-0.048em] -ml-[0.03em] uppercase select-none">
                 <Matte3DText
-                  display="inline-block"
                   extrudeXEm={0.028}
                   extrudeYEm={0.033}
                 >
@@ -893,7 +914,6 @@ export default function StudioHero({
               className="font-display display-hero-axis inline-block text-[clamp(1.6rem,9vw,10.25rem)] leading-[0.91] tracking-[-0.048em] [word-spacing:0.30em] uppercase select-none whitespace-nowrap"
             >
               <Matte3DText
-                display="inline-block"
                 extrudeXEm={0.023}
                 extrudeYEm={0.027}
                 trailing={
@@ -977,6 +997,7 @@ export default function StudioHero({
                             videoRefs.current[index] = el;
                           }}
                           src={project.video}
+                          poster={project.poster}
                           aria-label={project.title}
                           preload="metadata"
                           autoPlay

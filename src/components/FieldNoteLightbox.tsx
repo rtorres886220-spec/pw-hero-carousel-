@@ -3,13 +3,14 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { EDITORIAL_EASE } from '../data/studioData';
 import { useDialogA11y } from '../hooks/useDialogA11y';
+import { hasModifierKey } from '../utils/keyboard';
 import {
   computeLightboxFlipDelta,
   computeLightboxTargetFrame,
   type CardRectSnapshot,
 } from '../utils/carouselMath';
 
-export interface LightboxImageItem {
+interface LightboxImageItem {
   id: string;
   title: string;
   image: string;
@@ -34,6 +35,10 @@ interface FieldNoteLightboxProps {
 const OPEN_DURATION_S = 0.46;
 const CLOSE_DURATION_S = 0.38;
 const REDUCED_DURATION_S = 0.16;
+
+// Hidden until keyboard-focused, then shown as a small pill so focus is never invisible
+const SR_ONLY_FOCUS_REVEAL =
+  'sr-only focus:not-sr-only focus:fixed focus:z-[110] focus:px-3 focus:py-1.5 focus:rounded focus:bg-black/80 focus:text-white focus:text-xs focus:outline-none focus:ring-1 focus:ring-white/60';
 
 export default function FieldNoteLightbox({
   items,
@@ -113,12 +118,13 @@ export default function FieldNoteLightbox({
   useDialogA11y(true, dialogRef, requestClose);
 
   useEffect(() => {
+    // Same mapping as the depth-stack carousel: Right/Up step toward the front card
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (phase === 'closing') return;
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      if (phase === 'closing' || hasModifierKey(e)) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
         e.preventDefault();
         onStep(-1);
-      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
         e.preventDefault();
         onStep(1);
       }
@@ -209,29 +215,29 @@ export default function FieldNoteLightbox({
           e.stopPropagation();
           requestClose();
         }}
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:right-4 focus:z-[110] focus:px-3 focus:py-1.5 focus:rounded focus:bg-black/80 focus:text-white focus:text-xs"
+        className={`${SR_ONLY_FOCUS_REVEAL} focus:top-4 focus:right-4`}
       >
         Close lightbox
       </button>
       <button
         type="button"
-        disabled={activeIndex <= 0}
+        aria-disabled={activeIndex <= 0}
         onClick={(e) => {
           e.stopPropagation();
           onStep(-1);
         }}
-        className="sr-only"
+        className={`${SR_ONLY_FOCUS_REVEAL} focus:bottom-4 focus:left-4`}
       >
         Previous plate
       </button>
       <button
         type="button"
-        disabled={activeIndex >= items.length - 1}
+        aria-disabled={activeIndex >= items.length - 1}
         onClick={(e) => {
           e.stopPropagation();
           onStep(1);
         }}
-        className="sr-only"
+        className={`${SR_ONLY_FOCUS_REVEAL} focus:bottom-4 focus:right-4`}
       >
         Next plate
       </button>

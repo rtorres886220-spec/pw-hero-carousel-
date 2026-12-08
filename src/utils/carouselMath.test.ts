@@ -14,7 +14,6 @@ import {
   computeUnifiedScrollMetrics,
   computeUnifiedStagePhases,
   formatIndexFraction,
-  getNearestCardIndex,
   mapCardIndexToScrollY,
   mapScrollYToTimeline,
   normalizeWheelDelta,
@@ -26,14 +25,6 @@ test('clampProgress keeps progress within [0, cardCount - 1]', () => {
   assert.equal(clampProgress(3.4, 8), 3.4);
   assert.equal(clampProgress(10, 8), 7);
   assert.equal(clampProgress(3, 0), 0);
-});
-
-test('getNearestCardIndex rounds and clamps cleanly', () => {
-  assert.equal(getNearestCardIndex(5.4, 8), 5);
-  assert.equal(getNearestCardIndex(5.6, 8), 6);
-  assert.equal(getNearestCardIndex(-3, 8), 0);
-  assert.equal(getNearestCardIndex(12, 8), 7);
-  assert.equal(getNearestCardIndex(2, 0), 0);
 });
 
 test('computeInitialTrackHeightVh derives height dynamically from card count', () => {

@@ -8,16 +8,16 @@ import {
 } from 'react';
 import {
   clampProgress,
-  getNearestCardIndex,
   normalizeWheelDelta,
   stepLerpProgress,
 } from '../utils/carouselMath';
+import { hasModifierKey } from '../utils/keyboard';
 import { useReducedMotionRef } from './useReducedMotionRef';
 
 const DRAG_PX_PER_CARD = 210;
 const SNAP_DELAY_MS = 180;
 
-export interface UseDepthStackCarouselOptions {
+interface UseDepthStackCarouselOptions {
   cardCount: number;
   stageRef: RefObject<HTMLElement | null>;
   isVerticalKeysActive?: () => boolean;
@@ -42,7 +42,6 @@ export function useDepthStackCarousel({
 
   const progressRef = useRef<number>(initialIndex);
   const targetProgressRef = useRef<number>(initialIndex);
-  const lastActiveIndexRef = useRef<number>(initialIndex);
   const snapTimerRef = useRef<number | null>(null);
   const suppressClickRef = useRef<boolean>(false);
   const rafIdRef = useRef<number | null>(null);
@@ -93,19 +92,6 @@ export function useDepthStackCarousel({
     cleanupWindow: null,
   });
 
-  const syncActiveIndexAttr = useCallback(
-    (progress: number) => {
-      const nearest = getNearestCardIndex(progress, cardCount);
-      if (nearest !== lastActiveIndexRef.current) {
-        lastActiveIndexRef.current = nearest;
-        if (stageRef.current) {
-          stageRef.current.dataset.activeIndex = String(nearest);
-        }
-      }
-    },
-    [cardCount, stageRef]
-  );
-
   const clearSnapTimer = useCallback(() => {
     if (snapTimerRef.current !== null) {
       window.clearTimeout(snapTimerRef.current);
@@ -116,7 +102,7 @@ export function useDepthStackCarousel({
   const reducedMotionRef = useReducedMotionRef();
 
   const runFrame = useCallback(
-    (now: number) => {
+    function runFrameTick(now: number) {
       rafIdRef.current = null;
       const dtMs = lastTimeRef.current > 0 ? now - lastTimeRef.current : 16.67;
       lastTimeRef.current = now;
@@ -131,14 +117,13 @@ export function useDepthStackCarousel({
         );
       }
 
-      syncActiveIndexAttr(progressRef.current);
       onRenderFrameRef.current(progressRef.current);
 
       if (Math.abs(progressRef.current - targetProgressRef.current) > 0) {
-        rafIdRef.current = window.requestAnimationFrame(runFrame);
+        rafIdRef.current = window.requestAnimationFrame(runFrameTick);
       }
     },
-    [reducedMotionRef, syncActiveIndexAttr]
+    [reducedMotionRef]
   );
 
   const wakeLoop = useCallback(() => {
@@ -158,11 +143,9 @@ export function useDepthStackCarousel({
       const bounded = clampProgress(value, cardCount);
       progressRef.current = bounded;
       targetProgressRef.current = bounded;
-
-      syncActiveIndexAttr(bounded);
       onRenderFrameRef.current(bounded);
     },
-    [cardCount, clearSnapTimer, syncActiveIndexAttr]
+    [cardCount, clearSnapTimer]
   );
 
   const getTargetProgress = useCallback(() => targetProgressRef.current, []);
@@ -246,6 +229,7 @@ export function useDepthStackCarousel({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || hasModifierKey(e)) return;
       if (isInteractionBlockedRef.current?.()) return;
       const target = e.target as HTMLElement | null;
       if (

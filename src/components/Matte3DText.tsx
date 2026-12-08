@@ -1,16 +1,15 @@
 import { useMemo, type ReactNode } from 'react';
 
+// Sub-pixel stepped text-shadow count for smooth continuous extrusion walls
+const EXTRUSION_STEPS = 9;
+
 interface Matte3DTextProps {
   children: ReactNode;
   trailing?: ReactNode;
-  display?: 'block' | 'inline-block';
-  className?: string;
   /** Uniform oblique horizontal extrusion behind the flat 2D face (in em, positive = right) */
   extrudeXEm: number;
   /** Uniform oblique vertical extrusion behind the flat 2D face (in em, positive = down) */
   extrudeYEm: number;
-  /** Sub-pixel stepped text-shadow count for smooth continuous extrusion walls */
-  steps?: number;
 }
 
 function lerpChannel(a: number, b: number, t: number): number {
@@ -43,24 +42,19 @@ function sampleObliqueWallColor(t: number): string {
 export default function Matte3DText({
   children,
   trailing,
-  display = 'inline-block',
-  className = '',
   extrudeXEm,
   extrudeYEm,
-  steps = 9,
 }: Matte3DTextProps) {
-  const displayClass = display === 'block' ? 'block' : 'inline-block';
-
   const extrusionShadow = useMemo(() => {
     const parts: string[] = [];
-    for (let i = 1; i <= steps; i += 1) {
-      const t = i / steps;
+    for (let i = 1; i <= EXTRUSION_STEPS; i += 1) {
+      const t = i / EXTRUSION_STEPS;
       const ox = (extrudeXEm * t).toFixed(4);
       const oy = (extrudeYEm * t).toFixed(4);
       parts.push(`${ox}em ${oy}em 0 ${sampleObliqueWallColor(t)}`);
     }
     return parts.join(', ');
-  }, [extrudeXEm, extrudeYEm, steps]);
+  }, [extrudeXEm, extrudeYEm]);
 
   const wallShadow = useMemo(() => {
     const bx = extrudeXEm;
@@ -73,10 +67,10 @@ export default function Matte3DText({
   }, [extrudeXEm, extrudeYEm]);
 
   return (
-    <span className={`relative ${displayClass} ${className}`}>
+    <span className="relative inline-block">
       <span
         aria-hidden="true"
-        className={`matte-3d-wall-shadow pointer-events-none select-none absolute inset-0 ${displayClass}`}
+        className="matte-3d-wall-shadow pointer-events-none select-none absolute inset-0 inline-block"
         style={{ textShadow: wallShadow }}
       >
         {children}
@@ -84,13 +78,13 @@ export default function Matte3DText({
 
       <span
         aria-hidden="true"
-        className={`matte-3d-extrude pointer-events-none select-none absolute inset-0 ${displayClass}`}
+        className="matte-3d-extrude pointer-events-none select-none absolute inset-0 inline-block"
         style={{ textShadow: extrusionShadow }}
       >
         {children}
       </span>
 
-      <span className={`matte-3d-face relative ${displayClass}`}>
+      <span className="matte-3d-face relative inline-block">
         {children}
         {trailing}
       </span>

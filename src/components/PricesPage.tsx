@@ -10,6 +10,12 @@ import { useGoboParallax } from '../hooks/useGoboParallax';
 import StudioHeader from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
 
+function buildTierMailto(tier: (typeof PRICING_TIERS)[number]): string {
+  const price = tier.priceIsNumeric ? ` (${tier.priceDisplay})` : '';
+  const subject = `${tier.title}${price} — project inquiry`;
+  return `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(subject)}`;
+}
+
 interface PricesPageProps {
   onBackHome: () => void;
   onNavSelect: (key: NavActionKey) => void;
@@ -74,7 +80,7 @@ export default function PricesPage({
             <button
               type="button"
               onClick={onBackHome}
-              className="self-start sm:self-end text-[10.5px] font-medium tracking-[0.06em] uppercase text-ink/65 hover:text-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+              className="self-start sm:self-end text-[10.5px] font-medium tracking-[0.06em] uppercase text-ink/70 hover:text-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
             >
               ← Back to Showcase
             </button>
@@ -111,7 +117,7 @@ export default function PricesPage({
               }`}
             >
               <div>
-                <div className="flex items-center justify-between gap-4 text-[10.5px] font-medium tracking-[0.07em] uppercase text-ink/60">
+                <div className="flex items-center justify-between gap-4 text-[10.5px] font-medium tracking-[0.07em] uppercase text-ink/70">
                   <span>{tier.kicker}</span>
                   <span>{tier.title}</span>
                 </div>
@@ -124,7 +130,7 @@ export default function PricesPage({
                   >
                     {tier.priceDisplay}
                   </p>
-                  <p className="mt-3 text-[10.5px] font-medium tracking-[0.05em] uppercase text-ink/55">
+                  <p className="mt-3 text-[10.5px] font-medium tracking-[0.05em] uppercase text-ink/70">
                     {tier.priceNote}
                   </p>
                 </div>
@@ -134,16 +140,30 @@ export default function PricesPage({
                 </p>
               </div>
 
-              <ul className="mt-8 pt-2 border-t border-ink/10 divide-y divide-ink/8">
-                {tier.deliverables.map((item) => (
-                  <li
-                    key={item}
-                    className="py-2.5 text-[11.5px] tracking-[0.01em] text-ink/82"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              <div>
+                <ul className="mt-8 pt-2 border-t border-ink/10 divide-y divide-ink/8">
+                  {tier.deliverables.map((item) => (
+                    <li
+                      key={item}
+                      className="py-2.5 text-[11.5px] tracking-[0.01em] text-ink/82"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+
+                <a
+                  href={buildTierMailto(tier)}
+                  className={`mt-6 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-[11.5px] font-medium tracking-[0.02em] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/45 focus-visible:ring-offset-2 focus-visible:ring-offset-daylight ${
+                    tier.featured
+                      ? 'bg-ink text-daylight hover:bg-ink/85'
+                      : 'border border-ink/70 text-ink hover:bg-ink hover:text-daylight'
+                  }`}
+                >
+                  {tier.ctaLabel}
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
             </motion.article>
           ))}
         </div>
@@ -157,7 +177,7 @@ export default function PricesPage({
             delay: prefersReducedMotion ? 0 : 0.2,
             ease: EDITORIAL_EASE,
           }}
-          className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10.5px] font-medium tracking-[0.04em] uppercase text-ink/60"
+          className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10.5px] font-medium tracking-[0.04em] uppercase text-ink/70"
         >
           <span>
             Custom Inquiry · Bespoke builds, motion direction &amp; ongoing

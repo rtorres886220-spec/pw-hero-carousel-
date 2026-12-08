@@ -4,16 +4,21 @@ const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 let activeScrollLocks = 0;
-let savedBodyOverflow = '';
+let savedRootOverflow = '';
 let savedBodyPaddingRight = '';
 
+// The lock goes on <html>, not <body>: index.css gives <html> a non-visible
+// overflow (overflow-x: clip), which stops <body> overflow from propagating to
+// the viewport, so `body { overflow: hidden }` alone never stops page scroll.
+// Programmatic window.scrollTo still works while locked, which the lightbox
+// relies on to keep the carousel in sync.
 function acquireScrollLock(): void {
   if (activeScrollLocks === 0) {
-    savedBodyOverflow = document.body.style.overflow;
+    const root = document.documentElement;
+    savedRootOverflow = root.style.overflow;
     savedBodyPaddingRight = document.body.style.paddingRight;
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-    document.body.style.overflow = 'hidden';
+    const scrollbarWidth = window.innerWidth - root.clientWidth;
+    root.style.overflow = 'hidden';
     if (scrollbarWidth > 0) {
       const computedPad =
         parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
@@ -26,7 +31,7 @@ function acquireScrollLock(): void {
 function releaseScrollLock(): void {
   activeScrollLocks = Math.max(0, activeScrollLocks - 1);
   if (activeScrollLocks === 0) {
-    document.body.style.overflow = savedBodyOverflow;
+    document.documentElement.style.overflow = savedRootOverflow;
     document.body.style.paddingRight = savedBodyPaddingRight;
   }
 }

@@ -3,6 +3,11 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { type PortfolioProject } from '../data/studioData';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { formatIndexFraction } from '../utils/carouselMath';
+import { hasModifierKey } from '../utils/keyboard';
+
+// aria-disabled (not disabled) keeps focus on the button when it reaches an end
+const STEP_BUTTON_CLASS =
+  'text-[11px] font-medium tracking-[0.04em] uppercase text-ink/70 hover:text-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40 aria-disabled:opacity-35 aria-disabled:cursor-default aria-disabled:hover:text-ink/70';
 
 interface CaseStudyDrawerProps {
   projects: readonly PortfolioProject[];
@@ -38,9 +43,9 @@ export default function CaseStudyDrawer({
 
   const stepProject = useCallback(
     (delta: -1 | 1) => {
-      if (!selectedProject || projects.length === 0) return;
-      const nextIdx =
-        (selectedIndex + delta + projects.length) % projects.length;
+      if (!selectedProject) return;
+      const nextIdx = selectedIndex + delta;
+      if (nextIdx < 0 || nextIdx >= projects.length) return;
       onSelectProject(projects[nextIdx]);
     },
     [onSelectProject, projects, selectedIndex, selectedProject]
@@ -50,6 +55,7 @@ export default function CaseStudyDrawer({
   useEffect(() => {
     if (!selectedProject) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (hasModifierKey(e)) return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         stepProject(-1);
@@ -101,7 +107,7 @@ export default function CaseStudyDrawer({
           >
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-ink/10">
-                <span className="text-[10.5px] font-medium tracking-[0.08em] uppercase text-ink/60">
+                <span className="text-[10.5px] font-medium tracking-[0.08em] uppercase text-ink/70">
                   Case Study —{' '}
                   {formatIndexFraction(selectedIndex, projects.length)}
                 </span>
@@ -119,6 +125,7 @@ export default function CaseStudyDrawer({
                   <video
                     ref={videoRef}
                     src={selectedProject.video}
+                    poster={selectedProject.poster}
                     aria-label={selectedProject.title}
                     preload="metadata"
                     autoPlay={!prefersReducedMotion}
@@ -147,7 +154,7 @@ export default function CaseStudyDrawer({
               </div>
 
               <div className="mt-6">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.04em] text-ink/60">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.04em] text-ink/70">
                   <span>{selectedProject.client}</span>
                   <span aria-hidden="true">·</span>
                   <span>{selectedProject.location}</span>
@@ -168,12 +175,12 @@ export default function CaseStudyDrawer({
               </div>
 
               <div className="mt-7 pt-5 border-t border-ink/10">
-                <div className="text-[10px] font-medium tracking-[0.08em] uppercase text-ink/55 mb-3">
+                <div className="text-[10px] font-medium tracking-[0.08em] uppercase text-ink/70 mb-3">
                   Talent &amp; Production Credits
                 </div>
                 <dl className="divide-y divide-ink/10">
                   <div className="py-2.5 flex items-center justify-between text-[12px]">
-                    <dt className="text-ink/60">Discipline</dt>
+                    <dt className="text-ink/70">Discipline</dt>
                     <dd className="font-medium text-ink">
                       {selectedProject.discipline}
                     </dd>
@@ -183,7 +190,7 @@ export default function CaseStudyDrawer({
                       key={credit.role}
                       className="py-2.5 flex items-center justify-between text-[12px]"
                     >
-                      <dt className="text-ink/60">{credit.role}</dt>
+                      <dt className="text-ink/70">{credit.role}</dt>
                       <dd className="font-medium text-ink">{credit.name}</dd>
                     </div>
                   ))}
@@ -195,14 +202,16 @@ export default function CaseStudyDrawer({
               <button
                 type="button"
                 onClick={() => stepProject(-1)}
-                className="text-[11px] font-medium tracking-[0.04em] uppercase text-ink/70 hover:text-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+                aria-disabled={selectedIndex <= 0}
+                className={STEP_BUTTON_CLASS}
               >
                 ← Previous Plate
               </button>
               <button
                 type="button"
                 onClick={() => stepProject(1)}
-                className="text-[11px] font-medium tracking-[0.04em] uppercase text-ink/70 hover:text-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+                aria-disabled={selectedIndex >= projects.length - 1}
+                className={STEP_BUTTON_CLASS}
               >
                 Next Plate →
               </button>

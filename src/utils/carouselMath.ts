@@ -1,7 +1,7 @@
 export const HERO_TRANSITION_VIEWPORTS = 1.95;
 export const CARD_SCROLL_VIEWPORTS = 0.46;
 
-export interface CardTransformState {
+interface CardTransformState {
   visible: boolean;
   depth: number;
   scale: number;
@@ -12,7 +12,7 @@ export interface CardTransformState {
   pointerEvents: 'auto' | 'none';
 }
 
-export interface HeroStageLayout {
+interface HeroStageLayout {
   fullW: number;
   fullH: number;
   scale0: number;
@@ -22,7 +22,7 @@ export interface HeroStageLayout {
   currentY: number;
 }
 
-export interface UnifiedStagePhases {
+interface UnifiedStagePhases {
   raw: number;
   tExpand: number;
   tFly: number;
@@ -32,7 +32,7 @@ export interface UnifiedStagePhases {
   vignetteAlpha: number;
 }
 
-export interface HeroFlyCardState {
+interface HeroFlyCardState {
   visible: boolean;
   offset: number;
   translateX: number;
@@ -47,7 +47,7 @@ export interface HeroFlyCardState {
   pointerEvents: 'auto' | 'none';
 }
 
-export interface DepthStackEntryState {
+interface DepthStackEntryState {
   visible: boolean;
   translateY: number;
   translateZ: number;
@@ -66,7 +66,7 @@ export interface UnifiedScrollMetrics {
   totalTrackHeightPx: number;
 }
 
-export interface UnifiedTimelineState {
+interface UnifiedTimelineState {
   scrolledPx: number;
   heroT: number;
   stackT: number;
@@ -83,7 +83,7 @@ export interface CardRectSnapshot {
   borderRadius: number;
 }
 
-export interface LightboxTargetFrame {
+interface LightboxTargetFrame {
   left: number;
   top: number;
   width: number;
@@ -91,7 +91,7 @@ export interface LightboxTargetFrame {
   borderRadius: number;
 }
 
-export interface LightboxFlipDelta {
+interface LightboxFlipDelta {
   translateX: number;
   translateY: number;
   scaleX: number;
@@ -109,14 +109,6 @@ export function clamp01(value: number): number {
 export function clampProgress(value: number, cardCount: number): number {
   if (cardCount <= 0) return 0;
   return Math.max(0, Math.min(cardCount - 1, value));
-}
-
-export function getNearestCardIndex(
-  progress: number,
-  cardCount: number
-): number {
-  if (cardCount <= 0) return 0;
-  return Math.max(0, Math.min(cardCount - 1, Math.round(progress)));
 }
 
 export function stepLerpProgress(

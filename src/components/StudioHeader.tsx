@@ -11,6 +11,9 @@ import PrismaticContactButton from './PrismaticContactButton';
 
 export type StudioView = 'hero' | 'prices';
 
+// Matches Tailwind's `md` breakpoint (48rem), where the mobile overlay is hidden
+const DESKTOP_MEDIA_QUERY = '(min-width: 48rem)';
+
 interface StudioHeaderProps {
   headerRef?: RefObject<HTMLElement | null>;
   activeView: StudioView;
@@ -44,6 +47,19 @@ export default function StudioHeader({
       onMobileMenuChange?.(false);
     };
   }, [onMobileMenuChange]);
+
+  // The overlay is md:hidden, so a resize into the desktop layout would leave an
+  // invisible dialog holding the focus trap and scroll lock. Close it instead.
+  // (It can only be opened below md, where its toggle button is visible.)
+  useEffect(() => {
+    if (!mobileMenuOpen || !window.matchMedia) return;
+    const desktopQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    const handleChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMobileMenuOpen(false);
+    };
+    desktopQuery.addEventListener('change', handleChange);
+    return () => desktopQuery.removeEventListener('change', handleChange);
+  }, [mobileMenuOpen]);
 
   useDialogA11y(mobileMenuOpen, mobileDialogRef, closeMobileMenu);
 
@@ -170,7 +186,7 @@ export default function StudioHeader({
                             onClick={() => handleMobileNavSelect(link)}
                             className="py-4 flex items-center justify-between text-left uppercase cursor-pointer transition-opacity hover:opacity-55 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
                           >
-                            <span className="text-[10px] tracking-[0.08em] text-ink/50 tabular-nums">
+                            <span className="text-[10px] tracking-[0.08em] text-ink/70 tabular-nums">
                               0{idx + 1}
                             </span>
                             <span
@@ -189,7 +205,7 @@ export default function StudioHeader({
                   </div>
 
                   <div className="pt-5 border-t border-ink/10 flex items-center justify-between">
-                    <span className="text-[10px] uppercase tracking-[0.06em] text-ink/55">
+                    <span className="text-[10px] uppercase tracking-[0.06em] text-ink/70">
                       Inquiries
                     </span>
                     <button

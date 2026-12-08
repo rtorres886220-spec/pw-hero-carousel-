@@ -7,7 +7,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium, type Browser, type Page } from 'playwright';
-import { FIELD_NOTE_CARDS } from '../src/data/studioData';
+import { FIELD_NOTE_CARDS, WORK_PROJECTS } from '../src/data/studioData';
 import {
   computeUnifiedScrollMetrics,
   mapCardIndexToScrollY,
@@ -179,5 +179,36 @@ test('each hero project is a single keyboard stop', async () => {
   );
   assert.ok(labels.length > 0);
   assert.equal(new Set(labels).size, labels.length, `duplicate stops: ${labels.join(', ')}`);
+  await page.context().close();
+});
+
+test('every project card in the carousel opens its own case study', async () => {
+  const page = await openPage();
+  const sectionTop = await page.evaluate(
+    () => document.getElementById('studio-hero')!.offsetTop
+  );
+  const metrics = computeUnifiedScrollMetrics(DESKTOP.height, FIELD_NOTE_CARDS.length);
+
+  for (const project of WORK_PROJECTS) {
+    const cardIndex = FIELD_NOTE_CARDS.findIndex((c) => c.projectId === project.id);
+    assert.ok(cardIndex >= 0, `${project.title} is missing from the carousel`);
+    const top = mapCardIndexToScrollY(cardIndex, sectionTop, metrics, FIELD_NOTE_CARDS.length);
+    await page.evaluate((y) => window.scrollTo(0, y), top);
+    await page.waitForTimeout(700);
+
+    await page
+      .locator(`#field-notes-carousel button[aria-label$="${project.title}"]`)
+      .dispatchEvent('click');
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor();
+    assert.equal(await dialog.locator('h2').innerText(), project.title);
+    assert.equal(
+      await dialog.locator('a[target="_blank"]').getAttribute('href'),
+      project.link?.href
+    );
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    await page.waitForTimeout(300);
+  }
   await page.context().close();
 });

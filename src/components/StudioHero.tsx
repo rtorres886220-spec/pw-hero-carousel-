@@ -4,6 +4,7 @@ import {
   DAYLIGHT_BG,
   FIELD_NOTE_CARDS,
   STUDIO_PROJECTS,
+  WORK_PROJECTS,
   type NavActionKey,
   type PortfolioProject,
 } from '../data/studioData';
@@ -244,6 +245,15 @@ export default function StudioHero({
   }, []);
 
   const closeSelectedProject = useCallback(() => setSelectedProject(null), []);
+  const handleOpenWorkProject = useCallback((projectId: string) => {
+    const project = WORK_PROJECTS.find((p) => p.id === projectId);
+    if (project) setSelectedProject(project);
+  }, []);
+  // Prev/Next in the drawer steps through the list the open project belongs to
+  const drawerProjects =
+    selectedProject && WORK_PROJECTS.some((p) => p.id === selectedProject.id)
+      ? WORK_PROJECTS
+      : STUDIO_PROJECTS;
 
   const syncHeroVideos = useCallback((shouldPause: boolean) => {
     if (heroVideosPausedRef.current === shouldPause) return;
@@ -944,6 +954,7 @@ export default function StudioHero({
               layerRef={depthStackLayerRef}
               controllerRef={deckControllerRef}
               onLightboxChange={setLightboxOpen}
+              onOpenProject={handleOpenWorkProject}
               getBackdropTone={getLightboxBackdropTone}
               getIsDarkroomSettled={getIsDarkroomSettled}
               onRequestCardScroll={handleRequestCardScroll}
@@ -1036,7 +1047,7 @@ export default function StudioHero({
       </div>
 
       <CaseStudyDrawer
-        projects={STUDIO_PROJECTS}
+        projects={drawerProjects}
         selectedProject={selectedProject}
         failedImages={failedImages}
         failedVideos={failedVideos}

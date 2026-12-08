@@ -41,6 +41,7 @@ interface FieldNotesCarouselProps {
   onLightboxChange?: (open: boolean) => void;
   getBackdropTone?: () => LightboxBackdropTone;
   getIsDarkroomSettled?: () => boolean;
+  onOpenProject?: (projectId: string) => void;
   onRequestCardScroll?: (
     targetProgress: number,
     behavior: ScrollBehavior
@@ -61,6 +62,7 @@ export default function FieldNotesCarousel({
   onLightboxChange,
   getBackdropTone,
   getIsDarkroomSettled,
+  onOpenProject,
   onRequestCardScroll,
 }: FieldNotesCarouselProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -445,7 +447,13 @@ export default function FieldNotesCarousel({
                 aria-label={`${card.tag} — ${card.title}`}
                 tabIndex={initial.depth < -0.05 ? -1 : 0}
                 onClick={() =>
-                  handleCardActivate(() => openCardLightbox(index))
+                  handleCardActivate(() => {
+                    if (card.projectId && onOpenProject) {
+                      if (isActiveRef.current) onOpenProject(card.projectId);
+                    } else {
+                      openCardLightbox(index);
+                    }
+                  })
                 }
                 className={`absolute inset-0 m-0 p-0 border-0 rounded-[12px] overflow-visible origin-top bg-transparent text-left outline-none shadow-[0_18px_42px_rgba(0,0,0,0.48)] focus-visible:ring-1 focus-visible:ring-white/40 ${
                   isDragging ? 'cursor-grabbing' : 'cursor-pointer'

@@ -1,3 +1,45 @@
+# Status — projects in the Field Notes carousel (2026-12-08)
+
+Branch `claude/quirky-albattani-uorubx`. Locks: DECISIONS.md and DESIGN_SPEC.md do not exist in this repo, so none were loaded or touched. The earlier `#work` page and the hero-band swap from this session were both removed; the hero band shows its original 4 projects again.
+
+## PROVEN
+
+| Claim | Evidence |
+| --- | --- |
+| Typecheck and lint clean | `bun run typecheck`, `bun run lint`: exit 0 |
+| E2E passes, including the new test | `bun run test:e2e`: 6/6. New test: for each of the 6 projects, scroll that card to the front, activate it, check the drawer title and showcase link, close with Escape |
+| A real mouse click on the front card opens its case study | Playwright, 1440x900: click on the front card (Sidekick) opened the drawer "Sidekick", "06 / 06"; screenshot viewed |
+| Depth-stack look unchanged | Screenshots of the stack at rest and mid-scroll show the same card shape, blur and scrim; the cards are the 16:10 posters |
+
+## Changed
+
+- `FIELD_NOTE_CARDS` (`src/data/studioData.ts`): the 7 picsum placeholder cards are replaced by the 6 projects from repo `PW` (Libra, Agentworks, Material, Osmolality, VidioAi, Sidekick). Window Modes stays as the front card. The cards are built from `WORK_PROJECTS`.
+- Clicking a project card opens the existing case-study drawer (picture, description, details, "View showcase" button, Previous/Next across the six). Window Modes still opens the image lightbox.
+- `FieldNotesCarousel.tsx`: new `onOpenProject` prop. `StudioHero.tsx`: opens the drawer from it; the drawer steps through whichever list the project belongs to.
+- `CaseStudyDrawer.tsx`: year and location optional; optional "View showcase" pill and credits heading.
+- Assets: 6 posters in `public/assets/work/*-poster.webp`; 5 showcase pages and fonts in `public/assets/aistudio/`.
+- GALLERY modal's count now reads "6 Case Studies".
+
+## UNPROVEN
+
+- Each project has one picture (its poster) plus its showcase page. `PW` has no other images. Showcase pages were copied, not opened or audited.
+- Window Modes was kept as the front card because it looks like real work, but it is not in `PW`. Say if it should go.
+- Scroll order, going down: Window Modes, Libra, Agentworks, Material, Osmolality, VidioAi, Sidekick. Not tested on a touch device.
+- Osmolality's link comes from `PW` and was not fetched. Year and location are left blank, not invented. Descriptions and client labels are copied as written and unverified.
+- The 4 hero-band projects (GDI, Atelier reel, Marysabell, La Flou) are unchanged and not in `PW`.
+
+## FAKE / BLOCKED
+
+- The 7 picsum placeholders are gone from the carousel. No new fakes.
+
+## Next action
+
+Confirm Window Modes stays, and whether the hero band's 4 projects should also become these six.
+
+---
+
+
+
 # Status — audit fixes (2026-12-08)
 
 Branch `claude/festive-mendel-ddq6dv`. Locks: DECISIONS.md and DESIGN_SPEC.md do not exist, so no locks were loaded or touched.

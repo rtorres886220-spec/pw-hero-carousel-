@@ -1,0 +1,80 @@
+# Status — audit fixes (2026-12-08)
+
+Branch `claude/festive-mendel-ddq6dv`. Locks: DECISIONS.md and DESIGN_SPEC.md do not exist, so no locks were loaded or touched.
+
+## PROVEN
+
+Each item is backed by a command and its output, run on this branch.
+
+| Claim | Evidence |
+| --- | --- |
+| Typecheck clean | `bun run typecheck`: exit 0 |
+| Lint clean, including React hooks rules | `bun run lint` (oxlint, `--deny-warnings`): exit 0. A throwaway file with a missing dependency and a conditional hook was flagged as 2 errors |
+| Unit tests pass | `bun run test`: 15/15 pass. Was 16; the `getNearestCardIndex` test was removed with the dead function |
+| Browser regression tests pass | `bun run test:e2e`: 5/5 pass |
+| The new e2e tests catch the original bugs | The same `e2e/regressions.test.ts`, run against commit `ebcc210`, fails 5/5. Scroll lock test: `expected: 0, actual: 800` |
+| Lockfile fixed | `bun install --frozen-lockfile`: "no changes" (previously failed: "@types/express was removed") |
+| First-load media plus fonts: 5.69 MB → 0.56 MB | Playwright byte count, desktop 1440×900, original vs new `vite preview` (JS/CSS excluded) |
+| No Google Fonts request; same font files | Network log shows `/assets/*.woff2` only. Archivo is the same 90,104-byte file |
+| No visual regressions in hero or prices (desktop and 390px mobile) | Side-by-side screenshots of original vs new; only intended changes differ (pricing buttons) |
+| `chrome-paused` on header follows scroll and dialogs; typography overlay stays `pointer-events: none` | Playwright read at top / scrolled / back / modal |
+
+## Fixed
+
+- **Bugs**
+  - Dialog scroll lock now locks `<html>` (`useDialogA11y.ts`).
+  - Arrow keys with a modifier are ignored (`utils/keyboard.ts` and all 3 handlers).
+  - Carousel React props no longer overwrite the per-frame state (`FieldNotesCarousel.tsx`).
+  - The mobile menu closes at the `md` breakpoint (`StudioHeader.tsx`).
+- **Accessibility**
+  - Small secondary text raised to ink/70, at least 5.47:1 even on the darkest backdrop edge.
+  - The lightbox's hidden buttons show a pill when focused.
+  - One tab stop per hero project.
+  - ArrowUp/ArrowDown now move the same way in the lightbox as in the carousel.
+  - The drawer stops at the first and last project (it used to wrap), using `aria-disabled` so focus is kept.
+- **Performance**
+  - PNGs converted to WebP.
+  - Video re-encoded without its audio track, with faststart and a poster frame (2.08 MB → 219 KB).
+  - Fonts self-hosted.
+- **Code quality**
+  - A single popstate listener.
+  - `chrome-paused` owned only by StudioHeader.
+  - Typography overlay pointer-events no longer overridden.
+- **Dead code removed**
+  - AI Studio `metadata.json` and `.env.example`.
+  - The vite copy-assets plugin, the `@` alias and HMR env flags.
+  - `getNearestCardIndex` and the `data-active-index` sync.
+  - Unused Matte3DText props.
+  - ErrorBoundary's `setState` before a reload.
+  - Type exports nothing imports.
+- **Tooling**
+  - Build tools moved to devDependencies.
+  - oxlint config added.
+  - CI workflow added.
+  - README added.
+  - Dev server now listens on localhost only.
+- **SEO**
+  - Favicon, `og:image` (1200×630, rendered from the real hero), canonical URL, robots.txt and sitemap.xml.
+- **Content**
+  - "London" removed from copy, since no London address is listed.
+  - Window Modes tag changed to `DEC 07`, the screenshot's capture date.
+  - A mailto call-to-action button on each pricing tier.
+
+## UNPROVEN
+
+- Address-bar resize fix (`StudioHero.tsx`, `ADDRESS_BAR_RESIZE_RATIO`): this sandbox can't reproduce a mobile browser's address bar. Needs a real phone test.
+- Domain `https://promptworks.studio/` in canonical, `og:url`, `og:image`, robots.txt and sitemap.xml is an assumption taken from the contact email's domain.
+- CI workflow has not run yet. It runs on the first push to GitHub.
+- Studio claims (founding year, roster counts, addresses) and the four client case studies are still unverified.
+
+## BLOCKED
+
+- picsum.photos can't be reached from this sandbox, so the 7 Field Notes photos can't be downloaded and self-hosted here. A machine with normal internet access can.
+
+## FAKE
+
+- The 7 picsum.photos Field Notes images are stock placeholders. They are labeled with a comment in `src/data/studioData.ts`.
+
+## Next action
+
+Confirm whether the studio claims and clients are real, and confirm the domain. Then replace the placeholder photos.

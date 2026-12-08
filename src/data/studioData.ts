@@ -3,7 +3,7 @@ export const DARKROOM_BG = '#000000';
 export const STUDIO_EMAIL = 'hello@promptworks.studio';
 export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-export interface PortfolioCredit {
+interface PortfolioCredit {
   role: string;
   name: string;
 }
@@ -14,6 +14,7 @@ export interface PortfolioProject {
   title: string;
   image?: string;
   video?: string;
+  poster?: string;
   fallbackGradient: string;
   year: string;
   client: string;
@@ -23,7 +24,7 @@ export interface PortfolioProject {
   credits: readonly PortfolioCredit[];
 }
 
-export interface FieldNoteCardItem {
+interface FieldNoteCardItem {
   id: string;
   tag: string;
   title: string;
@@ -39,11 +40,11 @@ export const NAV_LINKS = [
   'GALLERY',
 ] as const;
 
-export type NavLinkKey = (typeof NAV_LINKS)[number];
+type NavLinkKey = (typeof NAV_LINKS)[number];
 export type NavActionKey = NavLinkKey | 'CONTACT';
-export type NavModalKey = Exclude<NavActionKey, 'PRICES'>;
+type NavModalKey = Exclude<NavActionKey, 'PRICES'>;
 
-export interface NavModalHighlight {
+interface NavModalHighlight {
   label: string;
   value: string;
   href?: string;
@@ -58,7 +59,7 @@ export interface NavModalInfo {
   actionLabel: string;
 }
 
-export interface PricingTier {
+interface PricingTier {
   id: string;
   kicker: string;
   title: string;
@@ -67,6 +68,7 @@ export interface PricingTier {
   priceNote: string;
   description: string;
   deliverables: readonly string[];
+  ctaLabel: string;
   featured?: boolean;
 }
 
@@ -75,7 +77,7 @@ export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
     id: 'gdi-marmores',
     tag: '01 · MADRID',
     title: 'GDI Mármores & Granitos',
-    image: '/assets/aistudio/Screenshot_2026-12-07_1.00.15_AM_276afe83.png',
+    image: '/assets/work/gdi-marmores.webp',
     fallbackGradient:
       'linear-gradient(145deg, #8b745d 0%, #4d3e30 58%, #1d1712 100%)',
     year: '2026',
@@ -95,8 +97,8 @@ export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
     id: 'luxury-montage',
     tag: '02 · MOTION',
     title: 'Atelier Brand Reel',
-    video:
-      '/assets/aistudio/Luxury_brand_design_video_montage_e2666f9d_20742093.mp4',
+    video: '/assets/work/atelier-brand-reel.mp4',
+    poster: '/assets/work/atelier-brand-reel-poster.jpg',
     fallbackGradient:
       'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
     year: '2026',
@@ -116,7 +118,7 @@ export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
     id: 'marysabell-joyeria',
     tag: '03 · VALENCIA',
     title: 'Marysabell Joyería',
-    image: '/assets/aistudio/Screenshot_2026-12-07_12.59.10_AM_aa539bc2.png',
+    image: '/assets/work/marysabell-joyeria.webp',
     fallbackGradient:
       'linear-gradient(145deg, #c2bbb1 0%, #867e73 58%, #34302b 100%)',
     year: '2026',
@@ -136,7 +138,7 @@ export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
     id: 'la-flou-skincare',
     tag: '04 · WARSAW',
     title: 'La Flou Face Cream',
-    image: '/assets/aistudio/Screenshot_2026-12-07_12.57.37_AM_0bcc5fc2.png',
+    image: '/assets/work/la-flou-skincare.webp',
     fallbackGradient:
       'linear-gradient(145deg, #dfd6cb 0%, #9b8772 58%, #3f352b 100%)',
     year: '2026',
@@ -154,6 +156,9 @@ export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
   },
 ];
 
+// FAKE: the seven picsum.photos entries are third-party stock placeholders, not
+// studio work. Swap them for self-hosted images before launch; each card falls
+// back to its gradient if the remote image fails to load.
 export const FIELD_NOTE_CARDS: readonly FieldNoteCardItem[] = [
   {
     id: 'jan-11',
@@ -206,9 +211,10 @@ export const FIELD_NOTE_CARDS: readonly FieldNoteCardItem[] = [
   },
   {
     id: 'window-modes',
-    tag: '01 · WEB',
+    // Date taken from the screenshot's capture date (2026-12-07)
+    tag: 'DEC 07',
     title: 'Window Modes',
-    image: '/assets/aistudio/Screenshot_2026-12-07_11.44.06_AM_4a1917b7.png',
+    image: '/assets/work/window-modes.webp',
     fallbackGradient:
       'linear-gradient(145deg, #c7b6a1 0%, #6f5f4d 58%, #211c17 100%)',
   },
@@ -230,6 +236,7 @@ export const PRICING_TIERS: readonly PricingTier[] = [
       'Mobile-responsive layout',
       'Fast turnaround delivery',
     ],
+    ctaLabel: 'Claim the launch special',
   },
   {
     id: 'studio-website',
@@ -246,6 +253,7 @@ export const PRICING_TIERS: readonly PricingTier[] = [
       'Responsive grid engineering',
       'Launch-ready optimization',
     ],
+    ctaLabel: 'Start a project',
     featured: true,
   },
   {
@@ -263,6 +271,7 @@ export const PRICING_TIERS: readonly PricingTier[] = [
       'Dedicated studio partnership',
       'Custom scope & timeline',
     ],
+    ctaLabel: 'Request a quote',
   },
 ];
 
@@ -273,7 +282,7 @@ export const NAV_MODAL_DATA: Record<NavModalKey, NavModalInfo> = {
     headline:
       'A multi-disciplinary creative house built around independent voices.',
     description:
-      'Promptworks Studio operates across Paris, Milan, and London, uniting web design, editorial photography, movement direction, and interactive architecture under one roof.',
+      'Promptworks Studio operates across Paris and Milan, uniting web design, editorial photography, movement direction, and interactive architecture under one roof.',
     highlights: [
       { label: 'Founded', value: '2021 — Paris & Milan' },
       { label: 'Disciplines', value: 'Web Design · Direction · Production' },
@@ -324,7 +333,7 @@ export const NAV_MODAL_DATA: Record<NavModalKey, NavModalInfo> = {
   CONTACT: {
     id: 'CONTACT',
     label: 'New Business & Press',
-    headline: 'Direct lines to our Paris, Milan, and London desks.',
+    headline: 'Direct lines to our Paris and Milan desks.',
     description:
       'Reach out for web design commissions, cultural partnerships, print licensing, or press inquiries.',
     highlights: [

@@ -55,7 +55,9 @@ export default function App() {
     });
   }, []);
 
-  // Sync browser Back/Forward navigation across both pushState and hash transitions
+  // popstate fires for Back/Forward over pushState entries and for hash-only
+  // navigations (it precedes hashchange), so it alone covers every case; also
+  // listening to hashchange ran this sync twice per navigation.
   useEffect(() => {
     const syncViewFromLocation = () => {
       const nextView = readViewFromHash();
@@ -67,10 +69,8 @@ export default function App() {
     };
 
     window.addEventListener('popstate', syncViewFromLocation);
-    window.addEventListener('hashchange', syncViewFromLocation);
     return () => {
       window.removeEventListener('popstate', syncViewFromLocation);
-      window.removeEventListener('hashchange', syncViewFromLocation);
     };
   }, []);
 

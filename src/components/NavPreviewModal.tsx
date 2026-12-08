@@ -42,7 +42,7 @@ export default function NavPreviewModal({
             className="w-full max-w-[480px] bg-daylight text-ink p-7 md:p-9 rounded-[16px] shadow-2xl border border-ink/10 focus:outline-none"
           >
             <div className="flex items-center justify-between pb-4 border-b border-ink/10">
-              <span className="text-[10.5px] font-medium tracking-[0.08em] uppercase text-ink/60">
+              <span className="text-[10.5px] font-medium tracking-[0.08em] uppercase text-ink/70">
                 {modalInfo.label}
               </span>
               <button
@@ -71,7 +71,7 @@ export default function NavPreviewModal({
                   key={item.label}
                   className="py-2.5 flex items-center justify-between text-[12px] gap-4"
                 >
-                  <dt className="text-ink/55 uppercase tracking-[0.04em] text-[10.5px]">
+                  <dt className="text-ink/70 uppercase tracking-[0.04em] text-[10.5px]">
                     {item.label}
                   </dt>
                   <dd className="font-medium text-ink text-right">

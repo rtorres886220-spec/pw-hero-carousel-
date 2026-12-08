@@ -420,16 +420,18 @@ export default function FieldNotesCarousel({
           aria-roledescription="carousel"
           aria-label="Field Notes 3D Depth Stack Carousel"
           aria-hidden={!isActive ? true : undefined}
-          data-active-index={INITIAL_INDEX}
           className={`relative block aspect-[16/10] w-[clamp(280px,50vw,560px)] origin-center touch-pan-y [transform-style:preserve-3d] ${
-            !isActive ? 'pointer-events-none' : 'pointer-events-auto'
-          } ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
           style={{
             transform: 'translate3d(0, 160px, -60px) scale(0.38)',
             opacity: 1,
           }}
         >
           {FIELD_NOTE_CARDS.map((card, index) => {
+            // Mount-time values only. These props never change between renders,
+            // so React never rewrites them; onRenderFrame owns every per-frame
+            // style, tabIndex and pointer-events update after mount.
             const initial = computeCardTransform(index, INITIAL_INDEX);
             const imageFailed = Boolean(failedImages[card.id]);
             const isExternal = card.image.startsWith('http');
@@ -441,7 +443,7 @@ export default function FieldNotesCarousel({
                   cardRefs.current[index] = el;
                 }}
                 aria-label={`${card.tag} — ${card.title}`}
-                tabIndex={!isActive || initial.depth < -0.05 ? -1 : 0}
+                tabIndex={initial.depth < -0.05 ? -1 : 0}
                 onClick={() =>
                   handleCardActivate(() => openCardLightbox(index))
                 }
@@ -457,7 +459,7 @@ export default function FieldNotesCarousel({
                     initial.blurPx > 0.05
                       ? `blur(${initial.blurPx.toFixed(2)}px)`
                       : 'none',
-                  pointerEvents: !isActive ? 'none' : initial.pointerEvents,
+                  pointerEvents: initial.pointerEvents,
                 }}
               >
                 <div

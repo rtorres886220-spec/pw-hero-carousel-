@@ -106,6 +106,14 @@ html {
   will-change: auto;
 }
 
+/* Ambient sway is imperceptible mid-scroll; pausing it frees the compositor for the scroll itself */
+.is-scrolling .animate-gobo-sway-deep,
+.is-scrolling .animate-gobo-sway-near,
+.is-scrolling .animate-prism-orbit,
+.is-scrolling .animate-prism-orbit-slow {
+  animation-play-state: paused;
+}
+
 /* Halt all ambient GPU keyframes when the browser tab is backgrounded */
 .page-hidden .animate-prism-orbit,
 .page-hidden .animate-prism-orbit-slow,

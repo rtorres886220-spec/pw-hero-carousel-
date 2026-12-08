@@ -34,6 +34,12 @@ import {
   setRootSurfaceBackground,
   subscribeViewportPointerLeave,
 } from '../utils/scroll';
+import {
+  getScrollY,
+  isSmoothScrolling,
+  scrollToY,
+  subscribeScrollFrames,
+} from '../utils/smoothScroll';
 import CaseStudyDrawer from './CaseStudyDrawer';
 import { type LightboxBackdropTone } from './FieldNoteLightbox';
 import FieldNotesCarousel, {
@@ -176,6 +182,7 @@ export default function StudioHero({
   const rafIdRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number>(0);
   const wakeLoopRef = useRef<(() => void) | null>(null);
+  const runLoopRef = useRef<((now: number) => void) | null>(null);
 
   const hasModalOpen = Boolean(
     selectedProject || externalModalOpen || lightboxOpen || mobileMenuOpen
@@ -206,7 +213,7 @@ export default function StudioHero({
 
   const getIsDarkroomSettled = useCallback((): boolean => {
     const timeline = mapScrollYToTimeline(
-      window.scrollY,
+      getScrollY(),
       sectionTopRef.current,
       scrollMetricsRef.current,
       FIELD_NOTE_CARDS.length
@@ -636,6 +643,10 @@ export default function StudioHero({
   }, [runLoop]);
 
   useEffect(() => {
+    runLoopRef.current = runLoop;
+  }, [runLoop]);
+
+  useEffect(() => {
     wakeLoopRef.current = wakeLoop;
   }, [wakeLoop]);
 
@@ -659,7 +670,7 @@ export default function StudioHero({
         scrollMetricsRef.current,
         FIELD_NOTE_CARDS.length
       );
-      window.scrollTo({ top, behavior });
+      scrollToY(top, behavior === 'smooth');
       if (behavior === 'auto') {
         targetScrollYRef.current = top;
         scrollYRef.current = top;
@@ -715,9 +726,23 @@ export default function StudioHero({
 
     // Pure passive zero-reflow scroll read
     const handleScroll = () => {
+      // While the glide loop runs it feeds exact values in the same tick.
+      if (isSmoothScrolling()) return;
       targetScrollYRef.current = window.scrollY;
       wakeLoop();
     };
+
+    // Same-tick path: the scroller writes scrollTop, then we paint that exact value
+    // inside the same rAF, instead of one frame later.
+    const unsubscribeFrames = subscribeScrollFrames((y) => {
+      targetScrollYRef.current = y;
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+      runLoopRef.current?.(performance.now());
+    });
+
 
     const coarsePointerQuery = window.matchMedia?.('(pointer: coarse)');
 
@@ -735,7 +760,7 @@ export default function StudioHero({
       } else {
         measureStaticLayout();
       }
-      targetScrollYRef.current = window.scrollY;
+      targetScrollYRef.current = getScrollY();
       wakeLoop();
     };
 
@@ -786,6 +811,7 @@ export default function StudioHero({
 
     return () => {
       headerObserver?.disconnect();
+      unsubscribeFrames();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handleStageMouseMove);
@@ -800,10 +826,7 @@ export default function StudioHero({
   }, [applyStaticStageDimensions, wakeLoop]);
 
   const handleBackToHero = useCallback(() => {
-    window.scrollTo({
-      top: 0,
-      behavior: getScrollBehavior(),
-    });
+    scrollToY(0, getScrollBehavior() === 'smooth');
   }, []);
 
   return (

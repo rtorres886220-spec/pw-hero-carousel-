@@ -1,43 +1,43 @@
-# Status — Selected Work page (2026-12-08)
+# Status — projects in the hero carousel (2026-12-08)
 
-Branch `claude/quirky-albattani-uorubx`. Locks: DECISIONS.md and DESIGN_SPEC.md do not exist in this repo, so no locks were loaded or touched. (The source repo `PW` has its own; they were not applied here.) The Prices page and the case-study drawer were used as the visual reference.
+Branch `claude/quirky-albattani-uorubx`. Locks: DECISIONS.md and DESIGN_SPEC.md do not exist in this repo, so none were loaded or touched. A separate `#work` page built earlier in this session was removed, because the projects were meant for the carousel.
 
 ## PROVEN
 
 | Claim | Evidence |
 | --- | --- |
 | Typecheck and lint clean | `bun run typecheck`, `bun run lint`: exit 0 |
-| Unit tests pass | `bun run test`: 15/15 |
-| E2E passes, including the new Work test | `bun run test:e2e`: 6/6. The new test opens all 6 cards, checks each drawer title and showcase link, closes with Escape |
-| `#work` page renders 6 cards, no broken images, no console errors | Playwright, 1440x900 and 390x844 |
-| WORK nav item routes to `#work` and highlights as current | Playwright click on the header button |
-| Layout matches Prices (header, nav, title block, hairline grid, footer band) | Side-by-side screenshots at 1440x900 and 390x844 |
+| Unit tests pass | `bun run test`: 15/15 (run before the final data edit; the edit touched no tested module) |
+| E2E passes, including the new test | `bun run test:e2e`: 6/6. New test: 6 keyboard stops; clicking each opens a drawer with the right title and showcase link; Escape closes it |
+| 6 projects render in the hero band, no console errors | Playwright at 1440x900 and 390x844 (card positions read from the DOM, hero screenshot viewed) |
 
 ## Changed
 
-- `WORK_PROJECTS` in `src/data/studioData.ts`: 6 case studies transferred from repo `PW` (`src/data/portfolio.ts`).
-- `src/components/WorkPage.tsx` (new), wired into `App.tsx` (hash `#work`, title, nav).
-- `StudioHeader.tsx`: new WORK link between SERVICES and GALLERY; `StudioView` gains `work`.
-- `CaseStudyDrawer.tsx`: year and location are optional; optional "View showcase" pill and credits heading. The 4 hero projects render as before.
-- Assets: 6 posters in `public/assets/work/*-poster.webp`; 5 showcase pages and fonts in `public/assets/aistudio/` (copied byte for byte).
+- `STUDIO_PROJECTS` (`src/data/studioData.ts`) now holds 6 case studies transferred from repo `PW` (`src/data/portfolio.ts`): Libra, Agentworks, Material, Osmolality, VidioAi, Sidekick. They replace the 4 old hero projects.
+- `StudioHero.tsx`: wing slots rearranged so the 6 projects sit at offsets -3..3 (all keyboard stops); offsets -5, -4, 4, 5 repeat projects as filler.
+- `CaseStudyDrawer.tsx`: year and location optional; optional "View showcase" pill and credits heading.
+- GALLERY modal count "4 Featured Editions" is now "6 Featured Projects".
+- Assets: 6 posters in `public/assets/work/*-poster.webp`; 5 showcase pages and fonts in `public/assets/aistudio/`.
+- The old hero assets (GDI, Atelier reel, Marysabell, La Flou) are still in `public/assets/work/` but unused.
 
 ## UNPROVEN
 
-- Each project has one picture (its poster). `PW` has no other images, so there is no gallery. Full detail is in the showcase page behind the "View showcase" link; those pages were copied and not opened or audited here.
-- Osmolality's link points to `https://osmolality.promptworkstudio.com/`, taken from `PW`. Not fetched from this sandbox.
-- Year and location are not in the source and are left blank on these cards instead of invented.
-- The six project descriptions, "A Promptworks studio" client labels and the `PW` awards list are copied as written. Their truth is unverified.
-- Six nav items on tablet width (768 to 1000px) not screenshot-checked.
+- Each project has one picture (its poster) plus its showcase page. `PW` has no other images. Showcase pages were copied, not opened or audited.
+- Posters are website screenshots shown in square cards, so headlines are cropped at the sides. The drawer shows the full 16:10 poster.
+- At 1440px the cards at offsets -3 and 3 are partly off-screen; on a 390px phone only about 3 cards are visible. The rest are reached with the drawer's Previous/Next buttons. Not checked on a real phone.
+- Osmolality's link (`https://osmolality.promptworkstudio.com/`) comes from `PW` and was not fetched.
+- Year and location are left blank, not invented. Descriptions and client labels are copied as written and unverified.
 
 ## FAKE / BLOCKED
 
-- None added. The existing picsum Field Notes placeholders are unchanged.
+- None added. The 7 picsum Field Notes photos (the second carousel) are unchanged placeholders.
 
 ## Next action
 
-Decide whether the hero's 4 older projects (GDI, Atelier reel, Marysabell, La Flou) stay or are replaced by these 6, and confirm the Osmolality URL and the nav placement.
+Confirm this is the right carousel. If you meant the lower Field Notes depth-stack, say so and I'll move the six there instead.
 
 ---
+
 
 # Status — audit fixes (2026-12-08)
 

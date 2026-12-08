@@ -74,17 +74,19 @@ interface HeroWingSlot {
   primary: boolean;
 }
 
+// Six distinct projects fill the nearest slots (-3..3), so every project is a
+// keyboard stop; the outer four repeat projects as visual filler only.
 const HERO_WING_SLOTS: readonly HeroWingSlot[] = [
-  { offset: -5, project: STUDIO_PROJECTS[2], allowVideo: false, primary: false },
-  { offset: -4, project: STUDIO_PROJECTS[1], allowVideo: false, primary: false },
-  { offset: -3, project: STUDIO_PROJECTS[3], allowVideo: false, primary: false },
-  { offset: -2, project: STUDIO_PROJECTS[0], allowVideo: false, primary: true },
+  { offset: -5, project: STUDIO_PROJECTS[4], allowVideo: false, primary: false },
+  { offset: -4, project: STUDIO_PROJECTS[5], allowVideo: false, primary: false },
+  { offset: -3, project: STUDIO_PROJECTS[0], allowVideo: false, primary: true },
+  { offset: -2, project: STUDIO_PROJECTS[1], allowVideo: false, primary: true },
   { offset: -1, project: STUDIO_PROJECTS[2], allowVideo: false, primary: true },
-  { offset: 1, project: STUDIO_PROJECTS[1], allowVideo: true, primary: true },
-  { offset: 2, project: STUDIO_PROJECTS[3], allowVideo: false, primary: true },
-  { offset: 3, project: STUDIO_PROJECTS[0], allowVideo: false, primary: false },
-  { offset: 4, project: STUDIO_PROJECTS[2], allowVideo: false, primary: false },
-  { offset: 5, project: STUDIO_PROJECTS[3], allowVideo: false, primary: false },
+  { offset: 1, project: STUDIO_PROJECTS[3], allowVideo: false, primary: true },
+  { offset: 2, project: STUDIO_PROJECTS[4], allowVideo: false, primary: true },
+  { offset: 3, project: STUDIO_PROJECTS[5], allowVideo: false, primary: true },
+  { offset: 4, project: STUDIO_PROJECTS[0], allowVideo: false, primary: false },
+  { offset: 5, project: STUDIO_PROJECTS[1], allowVideo: false, primary: false },
 ];
 
 // Phone address bars resize the viewport height constantly while scrolling.

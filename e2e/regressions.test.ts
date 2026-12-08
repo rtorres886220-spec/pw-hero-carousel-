@@ -7,7 +7,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium, type Browser, type Page } from 'playwright';
-import { FIELD_NOTE_CARDS, WORK_PROJECTS } from '../src/data/studioData';
+import { FIELD_NOTE_CARDS, STUDIO_PROJECTS } from '../src/data/studioData';
 import {
   computeUnifiedScrollMetrics,
   mapCardIndexToScrollY,
@@ -182,17 +182,19 @@ test('each hero project is a single keyboard stop', async () => {
   await page.context().close();
 });
 
-test('Work page lists every project and each card opens its case study', async () => {
-  const context = await browser.newContext({ viewport: DESKTOP });
-  const page = await context.newPage();
-  await page.goto(`${BASE_URL}#work`, { waitUntil: 'load' });
-  await page.waitForSelector('#work-page');
+test('every hero project card opens its own case study', async () => {
+  const page = await openPage();
+  await page.waitForTimeout(300);
+  const stops = page.locator(
+    '[aria-label="Featured Creative Agency Works"] button[tabindex="0"]'
+  );
+  assert.equal(await stops.count(), STUDIO_PROJECTS.length);
 
-  const cards = page.locator('#work-page [role="listitem"] button');
-  assert.equal(await cards.count(), WORK_PROJECTS.length);
-
-  for (const project of WORK_PROJECTS) {
-    await page.getByRole('button', { name: project.title }).first().click();
+  for (const project of STUDIO_PROJECTS) {
+    await page
+      .locator(`[aria-label="Featured Creative Agency Works"] button[tabindex="0"][aria-label$="${project.title}"]`)
+      .first()
+      .click();
     const dialog = page.getByRole('dialog');
     await dialog.waitFor();
     assert.equal(await dialog.locator('h2').innerText(), project.title);
@@ -203,5 +205,5 @@ test('Work page lists every project and each card opens its case study', async (
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'detached' });
   }
-  await context.close();
+  await page.context().close();
 });

@@ -22,8 +22,6 @@ export interface PortfolioProject {
   location?: string;
   story: string;
   credits: readonly PortfolioCredit[];
-  /** Short card blurb for the Work grid. */
-  summary?: string;
   /** Overrides the drawer's credits heading. */
   detailsHeading?: string;
   /** Outbound link shown under the story in the drawer. */
@@ -43,14 +41,12 @@ export const NAV_LINKS = [
   'PRICES',
   'TALENTS',
   'SERVICES',
-  'WORK',
   'GALLERY',
 ] as const;
 
 type NavLinkKey = (typeof NAV_LINKS)[number];
 export type NavActionKey = NavLinkKey | 'CONTACT';
-// PRICES and WORK are full views, not preview modals
-type NavModalKey = Exclude<NavActionKey, 'PRICES' | 'WORK'>;
+type NavModalKey = Exclude<NavActionKey, 'PRICES'>;
 
 interface NavModalHighlight {
   label: string;
@@ -80,105 +76,18 @@ interface PricingTier {
   featured?: boolean;
 }
 
+// Six case studies transferred from the PW portfolio repo (src/data/portfolio.ts).
+// Year and location are not in the source, so they are left unset rather than invented.
 export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
-  {
-    id: 'gdi-marmores',
-    tag: '01 · MADRID',
-    title: 'GDI Mármores & Granitos',
-    image: '/assets/work/gdi-marmores.webp',
-    fallbackGradient:
-      'linear-gradient(145deg, #8b745d 0%, #4d3e30 58%, #1d1712 100%)',
-    year: '2026',
-    client: 'GDI Mármores & Granitos',
-    discipline: 'Brand Identity & Print Craft',
-    location: 'Madrid',
-    story:
-      'Tactile architectural stone identity pairing hot-foil gilded serif typography with woven mineral-taupe linen packaging and sculpted directional shadow.',
-    credits: [
-      { role: 'Creative Direction', name: 'Promptworks Studio' },
-      { role: 'Brand Identity', name: 'GDI Design Unit' },
-      { role: 'Print Craft', name: 'Atelier Papel' },
-      { role: 'Art Direction', name: 'Madrid Studio' },
-    ],
-  },
-  {
-    id: 'luxury-montage',
-    tag: '02 · MOTION',
-    title: 'Atelier Brand Reel',
-    video: '/assets/work/atelier-brand-reel.mp4',
-    poster: '/assets/work/atelier-brand-reel-poster.jpg',
-    fallbackGradient:
-      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
-    year: '2026',
-    client: 'Promptworks Archive',
-    discipline: 'Motion Direction & Brand Film',
-    location: 'Paris / Milan',
-    story:
-      'A continuous motion showcase capturing warm natural studio light sweeping across embossed stationery, gilded monograms, and architectural cosmetic packaging.',
-    credits: [
-      { role: 'Motion Direction', name: 'Promptworks Studio' },
-      { role: 'Cinematography', name: 'Studio Light' },
-      { role: 'Color Grading', name: 'Tone Lab' },
-      { role: 'Production', name: 'Promptworks Film' },
-    ],
-  },
-  {
-    id: 'marysabell-joyeria',
-    tag: '03 · VALENCIA',
-    title: 'Marysabell Joyería',
-    image: '/assets/work/marysabell-joyeria.webp',
-    fallbackGradient:
-      'linear-gradient(145deg, #c2bbb1 0%, #867e73 58%, #34302b 100%)',
-    year: '2026',
-    client: 'Marysabell Joyería y Bisutería',
-    discipline: 'Typography & Packaging Identity',
-    location: 'Valencia',
-    story:
-      'Fine jewelry identity built around razor-thin geometric letterforms impressed into raw cotton stock and anchored by a bespoke metallic ornamental flourish.',
-    credits: [
-      { role: 'Brand Identity', name: 'Promptworks Studio' },
-      { role: 'Custom Type', name: 'Type Foundry' },
-      { role: 'Foil & Paper', name: 'Impresiones Sur' },
-      { role: 'Creative Tech', name: 'Valencia Desk' },
-    ],
-  },
-  {
-    id: 'la-flou-skincare',
-    tag: '04 · WARSAW',
-    title: 'La Flou Face Cream',
-    image: '/assets/work/la-flou-skincare.webp',
-    fallbackGradient:
-      'linear-gradient(145deg, #dfd6cb 0%, #9b8772 58%, #3f352b 100%)',
-    year: '2026',
-    client: 'La Flou Cosmetics',
-    discipline: 'Packaging & Digital Flagship',
-    location: 'Warsaw',
-    story:
-      'Warm alabaster and roasted taupe carton architecture designed with restrained serif typography, crisp wave monogramming, and sunlit botanical shadows.',
-    credits: [
-      { role: 'Packaging Design', name: 'Promptworks Studio' },
-      { role: 'Art Direction', name: 'La Flou Paris' },
-      { role: 'Still Life', name: 'North Light' },
-      { role: 'Production', name: 'Warsaw Lab' },
-    ],
-  },
-];
-
-// Selected Work: six case studies transferred from the PW portfolio repo
-// (src/data/portfolio.ts). Year and location are not in the source, so they
-// are left unset rather than invented.
-export const WORK_PROJECTS: readonly PortfolioProject[] = [
   {
     id: 'libra-design-system',
     tag: '01 · DESIGN SYSTEMS',
     title: 'Promptworks Libra',
     image: '/assets/work/libra-poster.webp',
     fallbackGradient:
-      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+      'linear-gradient(145deg, #dfe6f2 0%, #9aa7c0 58%, #2d3446 100%)',
     client: 'Libra · A Promptworks studio',
     discipline: 'Design Systems · Typography · Token Architecture',
-    summary:
-      'Hand-set design system architecture, optical type scales, and dual-polarity tokens.',
     story:
       'Promptworks Libra — the hand-set design system practice of Promptworks Studio: optical type scales, dual-polarity tokens, measured components, and 1:1 Figma-to-code parity shown across six colour systems drawn from one moodboard.',
     detailsHeading: 'Project Details',
@@ -194,11 +103,9 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
     title: 'Agentworks',
     image: '/assets/work/agentworks-poster.webp',
     fallbackGradient:
-      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+      'linear-gradient(145deg, #e6eaf2 0%, #a3adc2 58%, #343b4d 100%)',
     client: 'Agentworks · A Promptworks studio',
     discipline: 'Agentic Systems · Web Design · Product UI',
-    summary:
-      'Bespoke AI agent teams built around how your operation actually runs.',
     story:
       'Promptworks’ agentic systems studio—designing, building, and operating bespoke multi-agent teams wired to your tools, grounded in your knowledge, tested against your real cases, and shipped with the full 10-layer production stack.',
     detailsHeading: 'Project Details',
@@ -214,11 +121,9 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
     title: 'Material',
     image: '/assets/work/material-poster.webp',
     fallbackGradient:
-      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+      'linear-gradient(145deg, #eeeeea 0%, #a9a79f 58%, #36342f 100%)',
     client: 'Material',
     discipline: 'Product UI · Web Design · Design System',
-    summary:
-      'Automated SEC filing monitor and disclosure drift platform.',
     story:
       'Product flagship and interactive specification dossier for Material—an SEC filing monitor that checks 9 EDGAR form types every 6 hours, flags 16 categories of disclosure change, and links every claim back to the exact verbatim passage.',
     detailsHeading: 'Project Details',
@@ -234,11 +139,9 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
     title: 'Osmolality',
     image: '/assets/work/osmolality-poster.webp',
     fallbackGradient:
-      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+      'linear-gradient(145deg, #2a2d33 0%, #121418 58%, #050607 100%)',
     client: 'Osmolality⁺',
     discipline: 'Product Launch · Web Design · Real-Time 3D',
-    summary:
-      'Precision athlete hydration. Measure what you lose, match what you drink.',
     story:
       'Launch site for Osmolality⁺, a precision athlete-hydration bottle designed to analyze what’s in your drink, sample sweat salt, check two-hand hydration telemetry, and estimate gut load—all inside a double-wall steel and titanium design, shown on a live 3D model of the bottle.',
     detailsHeading: 'Project Details',
@@ -254,11 +157,9 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
     title: 'VidioAi',
     image: '/assets/work/vidioai-poster.webp',
     fallbackGradient:
-      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+      'linear-gradient(145deg, #2a2c31 0%, #131418 58%, #060607 100%)',
     client: 'VidioAi · A Promptworks Studio',
     discipline: 'Video Production · Web Design · Creative Tooling',
-    summary:
-      'Studio-grade video production for brands that can’t afford second best.',
     story:
       'Promptworks’ end-to-end video production practice—structured to deliver product launches, ads, explainers, social campaigns, training, investor films, and sales content at a polished, client-ready standard as fast as 24 hours.',
     detailsHeading: 'Project Details',
@@ -274,11 +175,9 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
     title: 'Sidekick',
     image: '/assets/work/sidekick-poster.webp',
     fallbackGradient:
-      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+      'linear-gradient(145deg, #1f2c40 0%, #0f1622 58%, #05080d 100%)',
     client: 'PROMPTWORKS',
     discipline: 'Product UI · Browser Agent UX · Web Design',
-    summary:
-      'A Chrome side-panel browser companion that proves what it does.',
     story:
       'Product architecture and overview dossier for Sidekick—a Chrome side-panel companion built by PROMPTWORKS that reads alongside you, acts only within user-grouped tabs, and verifies answers against the live page before they count.',
     detailsHeading: 'Project Details',
@@ -458,7 +357,7 @@ export const NAV_MODAL_DATA: Record<NavModalKey, NavModalInfo> = {
     description:
       'Step through the centered portfolio band or continue downward to the Field Notes 3D depth-stacked photographic archive.',
     highlights: [
-      { label: 'Curated Works', value: '4 Featured Editions' },
+      { label: 'Curated Works', value: '6 Featured Projects' },
       { label: 'Below Fold', value: 'Field Notes 3D Stack' },
       { label: 'Format', value: 'Optical Still Life & Web' },
     ],

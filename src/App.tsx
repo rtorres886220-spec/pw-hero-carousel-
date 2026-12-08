@@ -18,6 +18,7 @@ import {
   mapCardIndexToScrollY,
 } from './utils/carouselMath';
 import { getScrollBehavior, setRootSurfaceBackground } from './utils/scroll';
+import { installSmoothScroll, scrollToY } from './utils/smoothScroll';
 
 function readViewFromHash(): StudioView {
   if (typeof window === 'undefined') return 'hero';
@@ -36,6 +37,8 @@ export default function App() {
       : 'Promptworks Studio'
   );
 
+  useEffect(() => installSmoothScroll(), []);
+
   const scrollToFieldNotes = useCallback(() => {
     const el = document.getElementById('studio-hero');
     if (!el) return;
@@ -49,10 +52,7 @@ export default function App() {
       metrics,
       FIELD_NOTE_CARDS.length
     );
-    window.scrollTo({
-      top: targetTop,
-      behavior: getScrollBehavior(),
-    });
+    scrollToY(targetTop, getScrollBehavior() === 'smooth');
   }, []);
 
   // Sync browser Back/Forward navigation across both pushState and hash transitions
@@ -63,7 +63,7 @@ export default function App() {
       setActiveNavModal(null);
       setRootSurfaceBackground(DAYLIGHT_BG);
       setActiveView(nextView);
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      scrollToY(0, false);
     };
 
     window.addEventListener('popstate', syncViewFromLocation);
@@ -103,7 +103,7 @@ export default function App() {
     setRootSurfaceBackground(DAYLIGHT_BG);
 
     if (activeView === 'prices') {
-      window.scrollTo({ top: 0, behavior: getScrollBehavior() });
+      scrollToY(0, getScrollBehavior() === 'smooth');
       return;
     }
 
@@ -111,7 +111,7 @@ export default function App() {
       window.history.pushState(null, '', '#prices');
     }
     setActiveView('prices');
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    scrollToY(0, false);
   }, [activeView]);
 
   const openHero = useCallback(
@@ -124,7 +124,7 @@ export default function App() {
           pendingScrollToCarouselRef.current = false;
           scrollToFieldNotes();
         } else {
-          window.scrollTo({ top: 0, behavior: getScrollBehavior() });
+          scrollToY(0, getScrollBehavior() === 'smooth');
         }
         return;
       }
@@ -138,7 +138,7 @@ export default function App() {
         );
       }
       setActiveView('hero');
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      scrollToY(0, false);
     },
     [activeView, scrollToFieldNotes]
   );

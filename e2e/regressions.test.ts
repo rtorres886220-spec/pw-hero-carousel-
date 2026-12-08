@@ -7,7 +7,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium, type Browser, type Page } from 'playwright';
-import { FIELD_NOTE_CARDS, STUDIO_PROJECTS } from '../src/data/studioData';
+import { FIELD_NOTE_CARDS, WORK_PROJECTS } from '../src/data/studioData';
 import {
   computeUnifiedScrollMetrics,
   mapCardIndexToScrollY,
@@ -182,19 +182,23 @@ test('each hero project is a single keyboard stop', async () => {
   await page.context().close();
 });
 
-test('every hero project card opens its own case study', async () => {
+test('every project card in the carousel opens its own case study', async () => {
   const page = await openPage();
-  await page.waitForTimeout(300);
-  const stops = page.locator(
-    '[aria-label="Featured Creative Agency Works"] button[tabindex="0"]'
+  const sectionTop = await page.evaluate(
+    () => document.getElementById('studio-hero')!.offsetTop
   );
-  assert.equal(await stops.count(), STUDIO_PROJECTS.length);
+  const metrics = computeUnifiedScrollMetrics(DESKTOP.height, FIELD_NOTE_CARDS.length);
 
-  for (const project of STUDIO_PROJECTS) {
+  for (const project of WORK_PROJECTS) {
+    const cardIndex = FIELD_NOTE_CARDS.findIndex((c) => c.projectId === project.id);
+    assert.ok(cardIndex >= 0, `${project.title} is missing from the carousel`);
+    const top = mapCardIndexToScrollY(cardIndex, sectionTop, metrics, FIELD_NOTE_CARDS.length);
+    await page.evaluate((y) => window.scrollTo(0, y), top);
+    await page.waitForTimeout(700);
+
     await page
-      .locator(`[aria-label="Featured Creative Agency Works"] button[tabindex="0"][aria-label$="${project.title}"]`)
-      .first()
-      .click();
+      .locator(`#field-notes-carousel button[aria-label$="${project.title}"]`)
+      .dispatchEvent('click');
     const dialog = page.getByRole('dialog');
     await dialog.waitFor();
     assert.equal(await dialog.locator('h2').innerText(), project.title);
@@ -204,6 +208,7 @@ test('every hero project card opens its own case study', async () => {
     );
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'detached' });
+    await page.waitForTimeout(300);
   }
   await page.context().close();
 });

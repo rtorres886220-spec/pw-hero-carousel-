@@ -30,6 +30,8 @@ export interface PortfolioProject {
 
 interface FieldNoteCardItem {
   id: string;
+  /** Set when the card is a project: a click opens its case study. */
+  projectId?: string;
   tag: string;
   title: string;
   image: string;
@@ -76,9 +78,94 @@ interface PricingTier {
   featured?: boolean;
 }
 
-// Six case studies transferred from the PW portfolio repo (src/data/portfolio.ts).
-// Year and location are not in the source, so they are left unset rather than invented.
 export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
+  {
+    id: 'gdi-marmores',
+    tag: '01 · MADRID',
+    title: 'GDI Mármores & Granitos',
+    image: '/assets/work/gdi-marmores.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #8b745d 0%, #4d3e30 58%, #1d1712 100%)',
+    year: '2026',
+    client: 'GDI Mármores & Granitos',
+    discipline: 'Brand Identity & Print Craft',
+    location: 'Madrid',
+    story:
+      'Tactile architectural stone identity pairing hot-foil gilded serif typography with woven mineral-taupe linen packaging and sculpted directional shadow.',
+    credits: [
+      { role: 'Creative Direction', name: 'Promptworks Studio' },
+      { role: 'Brand Identity', name: 'GDI Design Unit' },
+      { role: 'Print Craft', name: 'Atelier Papel' },
+      { role: 'Art Direction', name: 'Madrid Studio' },
+    ],
+  },
+  {
+    id: 'luxury-montage',
+    tag: '02 · MOTION',
+    title: 'Atelier Brand Reel',
+    video: '/assets/work/atelier-brand-reel.mp4',
+    poster: '/assets/work/atelier-brand-reel-poster.jpg',
+    fallbackGradient:
+      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+    year: '2026',
+    client: 'Promptworks Archive',
+    discipline: 'Motion Direction & Brand Film',
+    location: 'Paris / Milan',
+    story:
+      'A continuous motion showcase capturing warm natural studio light sweeping across embossed stationery, gilded monograms, and architectural cosmetic packaging.',
+    credits: [
+      { role: 'Motion Direction', name: 'Promptworks Studio' },
+      { role: 'Cinematography', name: 'Studio Light' },
+      { role: 'Color Grading', name: 'Tone Lab' },
+      { role: 'Production', name: 'Promptworks Film' },
+    ],
+  },
+  {
+    id: 'marysabell-joyeria',
+    tag: '03 · VALENCIA',
+    title: 'Marysabell Joyería',
+    image: '/assets/work/marysabell-joyeria.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #c2bbb1 0%, #867e73 58%, #34302b 100%)',
+    year: '2026',
+    client: 'Marysabell Joyería y Bisutería',
+    discipline: 'Typography & Packaging Identity',
+    location: 'Valencia',
+    story:
+      'Fine jewelry identity built around razor-thin geometric letterforms impressed into raw cotton stock and anchored by a bespoke metallic ornamental flourish.',
+    credits: [
+      { role: 'Brand Identity', name: 'Promptworks Studio' },
+      { role: 'Custom Type', name: 'Type Foundry' },
+      { role: 'Foil & Paper', name: 'Impresiones Sur' },
+      { role: 'Creative Tech', name: 'Valencia Desk' },
+    ],
+  },
+  {
+    id: 'la-flou-skincare',
+    tag: '04 · WARSAW',
+    title: 'La Flou Face Cream',
+    image: '/assets/work/la-flou-skincare.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #dfd6cb 0%, #9b8772 58%, #3f352b 100%)',
+    year: '2026',
+    client: 'La Flou Cosmetics',
+    discipline: 'Packaging & Digital Flagship',
+    location: 'Warsaw',
+    story:
+      'Warm alabaster and roasted taupe carton architecture designed with restrained serif typography, crisp wave monogramming, and sunlit botanical shadows.',
+    credits: [
+      { role: 'Packaging Design', name: 'Promptworks Studio' },
+      { role: 'Art Direction', name: 'La Flou Paris' },
+      { role: 'Still Life', name: 'North Light' },
+      { role: 'Production', name: 'Warsaw Lab' },
+    ],
+  },
+];
+
+// Selected work: six case studies transferred from the PW portfolio repo
+// (src/data/portfolio.ts). They are the Field Notes carousel's project cards.
+// Year and location are not in the source, so they are left unset rather than invented.
+export const WORK_PROJECTS: readonly PortfolioProject[] = [
   {
     id: 'libra-design-system',
     tag: '01 · DESIGN SYSTEMS',
@@ -192,56 +279,19 @@ export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
 // FAKE: the seven picsum.photos entries are third-party stock placeholders, not
 // studio work. Swap them for self-hosted images before launch; each card falls
 // back to its gradient if the remote image fails to load.
+// Back to front: the first project sits right behind the front Window Modes
+// card, so scrolling back through the stack walks the work in order.
 export const FIELD_NOTE_CARDS: readonly FieldNoteCardItem[] = [
-  {
-    id: 'jan-11',
-    tag: 'JAN 11',
-    title: 'Basalt Tide',
-    image: 'https://picsum.photos/id/14/1200/750',
-    fallbackGradient: 'linear-gradient(145deg, #1c242b 0%, #0d1115 100%)',
-  },
-  {
-    id: 'feb-02',
-    tag: 'FEB 02',
-    title: 'Alpine Frost',
-    image: 'https://picsum.photos/id/29/1200/750',
-    fallbackGradient: 'linear-gradient(145deg, #27313d 0%, #101419 100%)',
-  },
-  {
-    id: 'mar-16',
-    tag: 'MAR 16',
-    title: 'Squall Glass',
-    image: 'https://picsum.photos/id/41/1200/750',
-    fallbackGradient: 'linear-gradient(145deg, #232b2f 0%, #0e1113 100%)',
-  },
-  {
-    id: 'apr-08',
-    tag: 'APR 08',
-    title: 'Avenue Mist',
-    image: 'https://picsum.photos/id/70/1200/750',
-    fallbackGradient: 'linear-gradient(145deg, #252b25 0%, #0e100e 100%)',
-  },
-  {
-    id: 'may-30',
-    tag: 'MAY 30',
-    title: 'Timber Dusk',
-    image: 'https://picsum.photos/id/83/1200/750',
-    fallbackGradient: 'linear-gradient(145deg, #32281f 0%, #120e0b 100%)',
-  },
-  {
-    id: 'jun-12',
-    tag: 'JUN 12',
-    title: 'Long Path',
-    image: 'https://picsum.photos/id/17/1200/750',
-    fallbackGradient: 'linear-gradient(145deg, #2f2c22 0%, #11100c 100%)',
-  },
-  {
-    id: 'jul-27',
-    tag: 'JUL 27',
-    title: 'Grey Sound',
-    image: 'https://picsum.photos/id/11/1200/750',
-    fallbackGradient: 'linear-gradient(145deg, #20262b 0%, #0c0e10 100%)',
-  },
+  ...[...WORK_PROJECTS].reverse().map(
+    (project): FieldNoteCardItem => ({
+      id: project.id,
+      tag: project.tag,
+      title: project.title,
+      image: project.image ?? '',
+      fallbackGradient: project.fallbackGradient,
+      projectId: project.id,
+    })
+  ),
   {
     id: 'window-modes',
     // Date taken from the screenshot's capture date (2026-12-07)
@@ -357,7 +407,7 @@ export const NAV_MODAL_DATA: Record<NavModalKey, NavModalInfo> = {
     description:
       'Step through the centered portfolio band or continue downward to the Field Notes 3D depth-stacked photographic archive.',
     highlights: [
-      { label: 'Curated Works', value: '6 Featured Projects' },
+      { label: 'Curated Works', value: '6 Case Studies' },
       { label: 'Below Fold', value: 'Field Notes 3D Stack' },
       { label: 'Format', value: 'Optical Still Life & Web' },
     ],

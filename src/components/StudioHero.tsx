@@ -4,6 +4,7 @@ import {
   DAYLIGHT_BG,
   FIELD_NOTE_CARDS,
   STUDIO_PROJECTS,
+  WORK_PROJECTS,
   type NavActionKey,
   type PortfolioProject,
 } from '../data/studioData';
@@ -74,19 +75,17 @@ interface HeroWingSlot {
   primary: boolean;
 }
 
-// Six distinct projects fill the nearest slots (-3..3), so every project is a
-// keyboard stop; the outer four repeat projects as visual filler only.
 const HERO_WING_SLOTS: readonly HeroWingSlot[] = [
-  { offset: -5, project: STUDIO_PROJECTS[4], allowVideo: false, primary: false },
-  { offset: -4, project: STUDIO_PROJECTS[5], allowVideo: false, primary: false },
-  { offset: -3, project: STUDIO_PROJECTS[0], allowVideo: false, primary: true },
-  { offset: -2, project: STUDIO_PROJECTS[1], allowVideo: false, primary: true },
+  { offset: -5, project: STUDIO_PROJECTS[2], allowVideo: false, primary: false },
+  { offset: -4, project: STUDIO_PROJECTS[1], allowVideo: false, primary: false },
+  { offset: -3, project: STUDIO_PROJECTS[3], allowVideo: false, primary: false },
+  { offset: -2, project: STUDIO_PROJECTS[0], allowVideo: false, primary: true },
   { offset: -1, project: STUDIO_PROJECTS[2], allowVideo: false, primary: true },
-  { offset: 1, project: STUDIO_PROJECTS[3], allowVideo: false, primary: true },
-  { offset: 2, project: STUDIO_PROJECTS[4], allowVideo: false, primary: true },
-  { offset: 3, project: STUDIO_PROJECTS[5], allowVideo: false, primary: true },
-  { offset: 4, project: STUDIO_PROJECTS[0], allowVideo: false, primary: false },
-  { offset: 5, project: STUDIO_PROJECTS[1], allowVideo: false, primary: false },
+  { offset: 1, project: STUDIO_PROJECTS[1], allowVideo: true, primary: true },
+  { offset: 2, project: STUDIO_PROJECTS[3], allowVideo: false, primary: true },
+  { offset: 3, project: STUDIO_PROJECTS[0], allowVideo: false, primary: false },
+  { offset: 4, project: STUDIO_PROJECTS[2], allowVideo: false, primary: false },
+  { offset: 5, project: STUDIO_PROJECTS[3], allowVideo: false, primary: false },
 ];
 
 // Phone address bars resize the viewport height constantly while scrolling.
@@ -246,6 +245,15 @@ export default function StudioHero({
   }, []);
 
   const closeSelectedProject = useCallback(() => setSelectedProject(null), []);
+  const handleOpenWorkProject = useCallback((projectId: string) => {
+    const project = WORK_PROJECTS.find((p) => p.id === projectId);
+    if (project) setSelectedProject(project);
+  }, []);
+  // Prev/Next in the drawer steps through the list the open project belongs to
+  const drawerProjects =
+    selectedProject && WORK_PROJECTS.some((p) => p.id === selectedProject.id)
+      ? WORK_PROJECTS
+      : STUDIO_PROJECTS;
 
   const syncHeroVideos = useCallback((shouldPause: boolean) => {
     if (heroVideosPausedRef.current === shouldPause) return;
@@ -946,6 +954,7 @@ export default function StudioHero({
               layerRef={depthStackLayerRef}
               controllerRef={deckControllerRef}
               onLightboxChange={setLightboxOpen}
+              onOpenProject={handleOpenWorkProject}
               getBackdropTone={getLightboxBackdropTone}
               getIsDarkroomSettled={getIsDarkroomSettled}
               onRequestCardScroll={handleRequestCardScroll}
@@ -1038,7 +1047,7 @@ export default function StudioHero({
       </div>
 
       <CaseStudyDrawer
-        projects={STUDIO_PROJECTS}
+        projects={drawerProjects}
         selectedProject={selectedProject}
         failedImages={failedImages}
         failedVideos={failedVideos}

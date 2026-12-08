@@ -1,3 +1,8 @@
+export const DAYLIGHT_BG = '#ede6db';
+export const DARKROOM_BG = '#000000';
+export const STUDIO_EMAIL = 'hello@promptworks.studio';
+export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 export interface PortfolioCredit {
   role: string;
   name: string;
@@ -7,25 +12,49 @@ export interface PortfolioProject {
   id: string;
   tag: string;
   title: string;
-  subtitle: string;
   image?: string;
   video?: string;
   fallbackGradient: string;
-  accentHex: string;
   year: string;
   client: string;
   discipline: string;
   location: string;
   story: string;
-  credits: PortfolioCredit[];
+  credits: readonly PortfolioCredit[];
+}
+
+export interface FieldNoteCardItem {
+  id: string;
+  tag: string;
+  title: string;
+  image: string;
+  fallbackGradient: string;
+}
+
+export const NAV_LINKS = [
+  'STUDIO',
+  'PRICES',
+  'TALENTS',
+  'SERVICES',
+  'GALLERY',
+] as const;
+
+export type NavLinkKey = (typeof NAV_LINKS)[number];
+export type NavActionKey = NavLinkKey | 'CONTACT';
+export type NavModalKey = Exclude<NavActionKey, 'PRICES'>;
+
+export interface NavModalHighlight {
+  label: string;
+  value: string;
+  href?: string;
 }
 
 export interface NavModalInfo {
-  id: string;
+  id: NavModalKey;
   label: string;
   headline: string;
   description: string;
-  highlights: { label: string; value: string }[];
+  highlights: readonly NavModalHighlight[];
   actionLabel: string;
 }
 
@@ -41,16 +70,14 @@ export interface PricingTier {
   featured?: boolean;
 }
 
-export const AVISION_PROJECTS: PortfolioProject[] = [
+export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
   {
     id: 'gdi-marmores',
     tag: '01 · MADRID',
     title: 'GDI Mármores & Granitos',
-    subtitle: 'Gold-foil stamped embossed linen presentation portfolio.',
     image: '/assets/aistudio/Screenshot_2026-12-07_1.00.15_AM_276afe83.png',
     fallbackGradient:
       'linear-gradient(145deg, #8b745d 0%, #4d3e30 58%, #1d1712 100%)',
-    accentHex: '#C5A572',
     year: '2026',
     client: 'GDI Mármores & Granitos',
     discipline: 'Brand Identity & Print Craft',
@@ -68,11 +95,10 @@ export const AVISION_PROJECTS: PortfolioProject[] = [
     id: 'luxury-montage',
     tag: '02 · MOTION',
     title: 'Atelier Brand Reel',
-    subtitle: 'Curated motion study across foil, paper, and luxury packaging.',
-    video: '/assets/aistudio/Luxury_brand_design_video_montage_e2666f9d_20742093.mp4',
+    video:
+      '/assets/aistudio/Luxury_brand_design_video_montage_e2666f9d_20742093.mp4',
     fallbackGradient:
       'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
-    accentHex: '#B69B74',
     year: '2026',
     client: 'Promptworks Archive',
     discipline: 'Motion Direction & Brand Film',
@@ -90,11 +116,9 @@ export const AVISION_PROJECTS: PortfolioProject[] = [
     id: 'marysabell-joyeria',
     tag: '03 · VALENCIA',
     title: 'Marysabell Joyería',
-    subtitle: 'Blind-debossed custom wordmark with copper-gold filigree.',
     image: '/assets/aistudio/Screenshot_2026-12-07_12.59.10_AM_aa539bc2.png',
     fallbackGradient:
       'linear-gradient(145deg, #c2bbb1 0%, #867e73 58%, #34302b 100%)',
-    accentHex: '#B78356',
     year: '2026',
     client: 'Marysabell Joyería y Bisutería',
     discipline: 'Typography & Packaging Identity',
@@ -112,11 +136,9 @@ export const AVISION_PROJECTS: PortfolioProject[] = [
     id: 'la-flou-skincare',
     tag: '04 · WARSAW',
     title: 'La Flou Face Cream',
-    subtitle: 'Minimalist two-tone architectural cosmetic packaging system.',
     image: '/assets/aistudio/Screenshot_2026-12-07_12.57.37_AM_0bcc5fc2.png',
     fallbackGradient:
       'linear-gradient(145deg, #dfd6cb 0%, #9b8772 58%, #3f352b 100%)',
-    accentHex: '#A68E74',
     year: '2026',
     client: 'La Flou Cosmetics',
     discipline: 'Packaging & Digital Flagship',
@@ -132,9 +154,65 @@ export const AVISION_PROJECTS: PortfolioProject[] = [
   },
 ];
 
-export const NAV_LINKS = ['STUDIO', 'PRICES', 'TALENTS', 'SERVICES', 'GALLERY'] as const;
-
-export type NavLinkKey = (typeof NAV_LINKS)[number];
+export const FIELD_NOTE_CARDS: readonly FieldNoteCardItem[] = [
+  {
+    id: 'jan-11',
+    tag: 'JAN 11',
+    title: 'Basalt Tide',
+    image: 'https://picsum.photos/id/14/1200/750',
+    fallbackGradient: 'linear-gradient(145deg, #1c242b 0%, #0d1115 100%)',
+  },
+  {
+    id: 'feb-02',
+    tag: 'FEB 02',
+    title: 'Alpine Frost',
+    image: 'https://picsum.photos/id/29/1200/750',
+    fallbackGradient: 'linear-gradient(145deg, #27313d 0%, #101419 100%)',
+  },
+  {
+    id: 'mar-16',
+    tag: 'MAR 16',
+    title: 'Squall Glass',
+    image: 'https://picsum.photos/id/41/1200/750',
+    fallbackGradient: 'linear-gradient(145deg, #232b2f 0%, #0e1113 100%)',
+  },
+  {
+    id: 'apr-08',
+    tag: 'APR 08',
+    title: 'Avenue Mist',
+    image: 'https://picsum.photos/id/70/1200/750',
+    fallbackGradient: 'linear-gradient(145deg, #252b25 0%, #0e100e 100%)',
+  },
+  {
+    id: 'may-30',
+    tag: 'MAY 30',
+    title: 'Timber Dusk',
+    image: 'https://picsum.photos/id/83/1200/750',
+    fallbackGradient: 'linear-gradient(145deg, #32281f 0%, #120e0b 100%)',
+  },
+  {
+    id: 'jun-12',
+    tag: 'JUN 12',
+    title: 'Long Path',
+    image: 'https://picsum.photos/id/17/1200/750',
+    fallbackGradient: 'linear-gradient(145deg, #2f2c22 0%, #11100c 100%)',
+  },
+  {
+    id: 'jul-27',
+    tag: 'JUL 27',
+    title: 'Grey Sound',
+    image: 'https://picsum.photos/id/11/1200/750',
+    fallbackGradient: 'linear-gradient(145deg, #20262b 0%, #0c0e10 100%)',
+  },
+  {
+    id: 'window-modes',
+    tag: '01 · WEB',
+    title: 'Window Modes',
+    image: '/assets/aistudio/Screenshot_2026-12-07_11.44.06_AM_4a1917b7.png',
+    fallbackGradient:
+      'linear-gradient(145deg, #c7b6a1 0%, #6f5f4d 58%, #211c17 100%)',
+  },
+];
 
 export const PRICING_TIERS: readonly PricingTier[] = [
   {
@@ -157,7 +235,7 @@ export const PRICING_TIERS: readonly PricingTier[] = [
     id: 'studio-website',
     kicker: '02 · Starting',
     title: 'Studio Website',
-    priceDisplay: '$397.00',
+    priceDisplay: '$397',
     priceIsNumeric: true,
     priceNote: 'Starting at · Project scope',
     description:
@@ -186,13 +264,14 @@ export const PRICING_TIERS: readonly PricingTier[] = [
       'Custom scope & timeline',
     ],
   },
-] as const;
+];
 
-export const NAV_MODAL_DATA: Record<string, NavModalInfo> = {
+export const NAV_MODAL_DATA: Record<NavModalKey, NavModalInfo> = {
   STUDIO: {
     id: 'STUDIO',
     label: '01 / Studio',
-    headline: 'A multi-disciplinary creative house built around independent voices.',
+    headline:
+      'A multi-disciplinary creative house built around independent voices.',
     description:
       'Promptworks Studio operates across Paris, Milan, and London, uniting web design, editorial photography, movement direction, and interactive architecture under one roof.',
     highlights: [
@@ -218,7 +297,8 @@ export const NAV_MODAL_DATA: Record<string, NavModalInfo> = {
   SERVICES: {
     id: 'SERVICES',
     label: '04 / Capabilities',
-    headline: 'End-to-end digital conception through interactive flagship launch.',
+    headline:
+      'End-to-end digital conception through interactive flagship launch.',
     description:
       'Every commission spans visual identity, bespoke web design, spatial 3D capture, color grading, and interactive engineering.',
     highlights: [
@@ -250,7 +330,11 @@ export const NAV_MODAL_DATA: Record<string, NavModalInfo> = {
     highlights: [
       { label: 'Paris Studio', value: '14 Rue de Turenne, 75004' },
       { label: 'Milan Studio', value: 'Via Solferino 18, 20121' },
-      { label: 'General', value: 'hello@promptworks.studio' },
+      {
+        label: 'General',
+        value: STUDIO_EMAIL,
+        href: `mailto:${STUDIO_EMAIL}`,
+      },
     ],
     actionLabel: 'Close Notice',
   },

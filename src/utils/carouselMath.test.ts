@@ -1,49 +1,89 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CARD_SCROLL_VIEWPORTS,
+  HERO_TRANSITION_VIEWPORTS,
   clampProgress,
-  computeCaptionState,
   computeCardTransform,
+  computeDepthStackEntryTransform,
   computeHeroStageLayout,
   computeHeroWingCardTransform,
+  computeInitialTrackHeightVh,
   computeLightboxFlipDelta,
   computeLightboxTargetFrame,
+  computeUnifiedScrollMetrics,
   computeUnifiedStagePhases,
   formatIndexFraction,
+  getNearestCardIndex,
+  mapCardIndexToScrollY,
+  mapScrollYToTimeline,
   normalizeWheelDelta,
-  shouldReleaseWheelToPage,
   stepLerpProgress,
-  wrapIndex,
-  wrapSignedDelta,
 } from './carouselMath';
 
 test('clampProgress keeps progress within [0, cardCount - 1]', () => {
   assert.equal(clampProgress(-2, 8), 0);
   assert.equal(clampProgress(3.4, 8), 3.4);
   assert.equal(clampProgress(10, 8), 7);
+  assert.equal(clampProgress(3, 0), 0);
 });
 
-test('wrapIndex and wrapSignedDelta handle circular offsets symmetrically', () => {
-  assert.equal(wrapIndex(-1, 7), 6);
-  assert.equal(wrapIndex(7, 7), 0);
-  assert.equal(wrapSignedDelta(0 - 6, 7), 1);
-  assert.equal(wrapSignedDelta(6 - 0, 7), -1);
-  assert.equal(wrapSignedDelta(3 - 6, 7), -3);
+test('getNearestCardIndex rounds and clamps cleanly', () => {
+  assert.equal(getNearestCardIndex(5.4, 8), 5);
+  assert.equal(getNearestCardIndex(5.6, 8), 6);
+  assert.equal(getNearestCardIndex(-3, 8), 0);
+  assert.equal(getNearestCardIndex(12, 8), 7);
+  assert.equal(getNearestCardIndex(2, 0), 0);
 });
 
-test('computeUnifiedStagePhases spans 0..1 continuously with overlapping ramps and no dead gaps', () => {
+test('computeInitialTrackHeightVh derives height dynamically from card count', () => {
+  assert.equal(computeInitialTrackHeightVh(8), 617);
+  assert.equal(computeInitialTrackHeightVh(1), 295);
+});
+
+test('computeUnifiedStagePhases responds immediately at pixel 1 with bounded, monotonic velocity', () => {
   const start = computeUnifiedStagePhases(0);
   assert.equal(start.tExpand, 0);
   assert.equal(start.tFly, 0);
+  assert.equal(start.eFly, 0);
   assert.equal(start.tStackSettle, 0);
+  assert.equal(start.eStackSettle, 0);
+  assert.equal(start.vignetteAlpha, 0);
 
-  // Verify wings and stack begin moving BEFORE tExpand finishes (zero mid-scroll stall)
-  const overlap = computeUnifiedStagePhases(0.36);
-  assert.ok(overlap.tExpand < 1);
-  assert.ok(overlap.tFly > 0);
-  assert.ok(overlap.tStackSettle > 0);
+  const firstStep = computeUnifiedStagePhases(0.01);
+  assert.ok(firstStep.tExpand > 0);
+  assert.ok(firstStep.tFly > 0);
+  assert.ok(firstStep.eFly > 0);
+  assert.ok(firstStep.tStackSettle > 0);
+  assert.ok(firstStep.eStackSettle > 0);
+  assert.ok(firstStep.vignetteAlpha > 0);
 
-  // Verify motion remains active right up to the end of the track (no dead tail)
+  const restWing = computeHeroWingCardTransform(1, 400, 0, false);
+  const movedWing = computeHeroWingCardTransform(1, 400, firstStep.eFly, false);
+  assert.ok(movedWing.translateX > restWing.translateX + 2);
+
+  const stackDeltas: number[] = [];
+  for (let step = 0; step < 20; step += 1) {
+    const a = computeUnifiedStagePhases(step / 20);
+    const b = computeUnifiedStagePhases((step + 1) / 20);
+    assert.ok(b.tExpand >= a.tExpand);
+    assert.ok(b.eFly >= a.eFly);
+    const dStack = b.eStackSettle - a.eStackSettle;
+    assert.ok(dStack > 0);
+    stackDeltas.push(dStack);
+  }
+  assert.ok(Math.max(...stackDeltas) / Math.min(...stackDeltas) < 1.45);
+
+  const flyDeltas: number[] = [];
+  for (let step = 0; step < 15; step += 1) {
+    const a = computeUnifiedStagePhases(step / 20);
+    const b = computeUnifiedStagePhases((step + 1) / 20);
+    const dFly = b.eFly - a.eFly;
+    assert.ok(dFly > 0);
+    flyDeltas.push(dFly);
+  }
+  assert.ok(Math.max(...flyDeltas) / Math.min(...flyDeltas) < 1.45);
+
   const nearEnd = computeUnifiedStagePhases(0.95);
   assert.ok(nearEnd.tStackSettle < 1);
   assert.ok(nearEnd.eStackSettle < 1);
@@ -51,8 +91,72 @@ test('computeUnifiedStagePhases spans 0..1 continuously with overlapping ramps a
   const end = computeUnifiedStagePhases(1);
   assert.equal(end.tExpand, 1);
   assert.equal(end.tFly, 1);
+  assert.equal(end.eFly, 1);
   assert.equal(end.tStackSettle, 1);
   assert.equal(end.eStackSettle, 1);
+});
+
+test('unified native scroll timeline maps hero transition and all 8 cards continuously', () => {
+  const metrics = computeUnifiedScrollMetrics(900, 8);
+  assert.equal(
+    metrics.heroTransitionPx,
+    Math.round(900 * HERO_TRANSITION_VIEWPORTS)
+  );
+  assert.equal(metrics.cardSpanPx, Math.round(900 * CARD_SCROLL_VIEWPORTS));
+  assert.equal(metrics.stackScrollPx, 7 * metrics.cardSpanPx);
+  assert.equal(
+    metrics.totalTrackHeightPx,
+    900 + metrics.heroTransitionPx + metrics.stackScrollPx
+  );
+
+  const sectionTop = 120;
+  const topState = mapScrollYToTimeline(sectionTop, sectionTop, metrics, 8);
+  assert.equal(topState.heroT, 0);
+  assert.equal(topState.stackT, 0);
+  assert.equal(topState.cardProgress, 7);
+  assert.equal(topState.isInDarkroom, false);
+
+  const onePx = mapScrollYToTimeline(sectionTop + 1, sectionTop, metrics, 8);
+  assert.ok(onePx.heroT > 0);
+  assert.equal(onePx.cardProgress, 7);
+  assert.equal(onePx.isInDarkroom, false);
+
+  const boundaryY = sectionTop + metrics.heroTransitionPx;
+  const boundary = mapScrollYToTimeline(boundaryY, sectionTop, metrics, 8);
+  assert.equal(boundary.heroT, 1);
+  assert.equal(boundary.stackT, 0);
+  assert.equal(boundary.cardProgress, 7);
+  assert.equal(boundary.isInDarkroom, true);
+
+  for (let cardIndex = 0; cardIndex < 8; cardIndex += 1) {
+    const y = mapCardIndexToScrollY(cardIndex, sectionTop, metrics, 8);
+    const state = mapScrollYToTimeline(y, sectionTop, metrics, 8);
+    assert.equal(state.heroT, 1);
+    assert.equal(state.isInDarkroom, true);
+    assert.equal(state.cardProgress, cardIndex);
+  }
+
+  const midFirst = mapScrollYToTimeline(
+    boundaryY + metrics.cardSpanPx * 0.5,
+    sectionTop,
+    metrics,
+    8
+  );
+  assert.ok(Math.abs(midFirst.cardProgress - 6.5) < 1e-9);
+
+  const beforeStart = mapScrollYToTimeline(0, sectionTop, metrics, 8);
+  assert.equal(beforeStart.heroT, 0);
+  assert.equal(beforeStart.cardProgress, 7);
+
+  const pastEnd = mapScrollYToTimeline(
+    sectionTop + metrics.totalScrollPx + 500,
+    sectionTop,
+    metrics,
+    8
+  );
+  assert.equal(pastEnd.heroT, 1);
+  assert.equal(pastEnd.stackT, 1);
+  assert.equal(pastEnd.cardProgress, 0);
 });
 
 test('computeHeroWingCardTransform places flanking square cards flush edge-to-edge at rest', () => {
@@ -71,6 +175,23 @@ test('computeHeroWingCardTransform places flanking square cards flush edge-to-ed
   const parted = computeHeroWingCardTransform(1, 400, 1, false);
   assert.equal(parted.visible, false);
   assert.equal(parted.pointerEvents, 'none');
+});
+
+test('computeDepthStackEntryTransform settles cleanly to full scale at targetY', () => {
+  const resting = computeDepthStackEntryTransform(1440, 410, 0.56, 200, 0, false);
+  assert.equal(resting.visible, true);
+  assert.equal(resting.translateZ, -60);
+  assert.ok(resting.scale < 1);
+
+  const settled = computeDepthStackEntryTransform(1440, 410, 1, 0, 1, false);
+  assert.equal(settled.translateY, 70);
+  assert.equal(settled.translateZ, 0);
+  assert.equal(settled.scale, 1);
+  assert.ok(Math.abs(settled.rotateX) < 1e-9);
+
+  const reduced = computeDepthStackEntryTransform(1440, 410, 0.56, 200, 0.5, true);
+  assert.equal(reduced.translateZ, 0);
+  assert.equal(reduced.rotateX, 0);
 });
 
 test('computeCardTransform handles active front card (d = 0)', () => {
@@ -117,21 +238,6 @@ test('computeCardTransform handles exiting front card (-1 < d < 0)', () => {
   assert.equal(tGone.visible, false);
 });
 
-test('computeCaptionState cross-fades cleanly around nearest card', () => {
-  const settled = computeCaptionState(5, 8);
-  assert.equal(settled.nearestIndex, 5);
-  assert.equal(settled.opacity, 1);
-  assert.equal(settled.translateY, 0);
-
-  const mid = computeCaptionState(5.45, 8);
-  assert.equal(mid.nearestIndex, 5);
-  assert.equal(mid.opacity, 0);
-  assert.ok(Math.abs(mid.translateY - 2.7) < 1e-9);
-
-  const looped = computeCaptionState(-1, 7, true);
-  assert.equal(looped.nearestIndex, 6);
-});
-
 test('stepLerpProgress converges toward target and snaps cleanly', () => {
   const next = stepLerpProgress(7, 6, 16.67);
   assert.ok(next < 7 && next > 6);
@@ -142,13 +248,6 @@ test('normalizeWheelDelta scales line/pixel modes cleanly', () => {
   assert.ok(normalizeWheelDelta(0, 120, 0) > 0);
   assert.ok(normalizeWheelDelta(0, -120, 0) < 0);
   assert.ok(normalizeWheelDelta(0, 3, 1) > 0);
-});
-
-test('shouldReleaseWheelToPage only releases on vertical upward scroll at front card', () => {
-  assert.equal(shouldReleaseWheelToPage(0, -80, 7, 8), true);
-  assert.equal(shouldReleaseWheelToPage(0, 80, 7, 8), false);
-  assert.equal(shouldReleaseWheelToPage(-120, -20, 7, 8), false);
-  assert.equal(shouldReleaseWheelToPage(0, -80, 4, 8), false);
 });
 
 test('computeHeroStageLayout reserves bottom wordmark space and centers when expanded', () => {

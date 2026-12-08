@@ -1,6 +1,6 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { type NavModalInfo } from '../data/avisionPortfolio';
+import { EDITORIAL_EASE, type NavModalInfo } from '../data/studioData';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface NavPreviewModalProps {
@@ -25,12 +25,8 @@ export default function NavPreviewModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 bg-[#111111]/40 backdrop-blur-xs flex items-center justify-center p-6"
+          className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs font-sans flex items-center justify-center p-6"
           onClick={onClose}
-          style={{
-            fontFamily:
-              "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
-          }}
         >
           <motion.div
             ref={dialogRef}
@@ -41,18 +37,18 @@ export default function NavPreviewModal({
             initial={{ opacity: 0, y: 14, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] bg-[#EDE6DB] text-[#111111] p-7 md:p-9 rounded-[16px] shadow-2xl border border-[#111111]/10"
+            className="w-full max-w-[480px] bg-daylight text-ink p-7 md:p-9 rounded-[16px] shadow-2xl border border-ink/10 focus:outline-none"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-[#111111]/10">
-              <span className="text-[10.5px] font-medium tracking-[0.08em] uppercase text-[#111111]/60">
+            <div className="flex items-center justify-between pb-4 border-b border-ink/10">
+              <span className="text-[10.5px] font-medium tracking-[0.08em] uppercase text-ink/60">
                 {modalInfo.label}
               </span>
               <button
                 type="button"
                 onClick={onClose}
-                className="text-[11px] font-medium tracking-[0.05em] uppercase text-[#111111]/75 hover:text-[#111111] cursor-pointer whitespace-nowrap"
+                className="text-[11px] font-medium tracking-[0.05em] uppercase text-ink/75 hover:text-ink cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
               >
                 Close
               </button>
@@ -60,26 +56,35 @@ export default function NavPreviewModal({
 
             <h2
               id="nav-modal-title"
-              className="mt-5 text-[22px] font-normal leading-[1.25] tracking-tight text-[#111111]"
+              className="mt-5 text-[22px] font-normal leading-[1.25] tracking-tight text-ink"
             >
               {modalInfo.headline}
             </h2>
 
-            <p className="mt-3 text-[13px] leading-[1.6] text-[#111111]/75">
+            <p className="mt-3 text-[13px] leading-[1.6] text-ink/75">
               {modalInfo.description}
             </p>
 
-            <dl className="mt-6 divide-y divide-[#111111]/10 border-t border-b border-[#111111]/10">
+            <dl className="mt-6 divide-y divide-ink/10 border-t border-b border-ink/10">
               {modalInfo.highlights.map((item) => (
                 <div
                   key={item.label}
                   className="py-2.5 flex items-center justify-between text-[12px] gap-4"
                 >
-                  <dt className="text-[#111111]/55 uppercase tracking-[0.04em] text-[10.5px]">
+                  <dt className="text-ink/55 uppercase tracking-[0.04em] text-[10.5px]">
                     {item.label}
                   </dt>
-                  <dd className="font-medium text-[#111111] text-right">
-                    {item.value}
+                  <dd className="font-medium text-ink text-right">
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        className="underline underline-offset-4 decoration-ink/30 hover:decoration-ink transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+                      >
+                        {item.value}
+                      </a>
+                    ) : (
+                      item.value
+                    )}
                   </dd>
                 </div>
               ))}
@@ -89,7 +94,7 @@ export default function NavPreviewModal({
               <button
                 type="button"
                 onClick={() => onAction(modalInfo)}
-                className="px-5 py-2 rounded-full bg-[#111111] hover:bg-[#111111]/85 text-[#F3F3F2] text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                className="px-5 py-2 rounded-full bg-ink hover:bg-ink/85 text-[#F3F3F2] text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/45"
               >
                 {modalInfo.actionLabel}
               </button>

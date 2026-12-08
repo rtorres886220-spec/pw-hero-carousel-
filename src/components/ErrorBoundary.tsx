@@ -1,14 +1,14 @@
-import React from 'react';
+import { Component, type ReactNode } from 'react';
 
 interface ErrorBoundaryProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 interface ErrorBoundaryState {
   hasError: boolean;
 }
 
-export default class ErrorBoundary extends React.Component<
+export default class ErrorBoundary extends Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
 > {
@@ -33,31 +33,22 @@ export default class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div
-          className="min-h-screen w-full bg-[#EDE6DB] text-[#111111] flex items-center justify-center px-6"
-          style={{
-            fontFamily:
-              "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
-          }}
-        >
+        <div className="min-h-dvh w-full bg-daylight text-ink font-sans flex items-center justify-center px-6">
           <div className="max-w-md w-full text-center space-y-4">
-            <p
-              className="text-[24px] leading-none tracking-[-0.02em] text-[#111111]"
-              style={{ fontFamily: "'Allura', cursive" }}
-            >
+            <p className="font-serif text-[23px] italic font-medium leading-none tracking-[0.02em] text-ink">
               PW
             </p>
             <h1 className="text-[20px] font-normal tracking-tight">
               Something interrupted the showcase.
             </h1>
-            <p className="text-[13px] leading-[1.6] text-[#111111]/70">
+            <p className="text-[13px] leading-[1.6] text-ink/70">
               Reload the page to restore the Promptworks Studio interactive
               archive.
             </p>
             <button
               type="button"
               onClick={this.handleReload}
-              className="mt-2 px-5 py-2 rounded-full bg-[#111111] hover:bg-[#111111]/85 text-[#EDE6DB] text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap"
+              className="mt-2 px-5 py-2 rounded-full bg-ink hover:bg-ink/85 text-daylight text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap"
             >
               Reload page
             </button>

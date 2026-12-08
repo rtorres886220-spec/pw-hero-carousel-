@@ -1,28 +1,27 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
+  DAYLIGHT_BG,
+  EDITORIAL_EASE,
+  FIELD_NOTE_CARDS,
   NAV_MODAL_DATA,
+  type NavActionKey,
   type NavModalInfo,
-} from './data/avisionPortfolio';
-import AvisionHero from './components/AvisionHero';
+} from './data/studioData';
 import ErrorBoundary from './components/ErrorBoundary';
 import NavPreviewModal from './components/NavPreviewModal';
 import PricesPage from './components/PricesPage';
 import { type StudioView } from './components/StudioHeader';
-import { getScrollBehavior } from './utils/scroll';
-
-const DAYLIGHT_BG = '#ede6db';
-const VIEW_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+import StudioHero from './components/StudioHero';
+import {
+  computeUnifiedScrollMetrics,
+  mapCardIndexToScrollY,
+} from './utils/carouselMath';
+import { getScrollBehavior, setRootSurfaceBackground } from './utils/scroll';
 
 function readViewFromHash(): StudioView {
   if (typeof window === 'undefined') return 'hero';
   return window.location.hash.toLowerCase() === '#prices' ? 'prices' : 'hero';
-}
-
-function setRootDaylightBackground() {
-  if (typeof document === 'undefined') return;
-  document.documentElement.style.backgroundColor = DAYLIGHT_BG;
-  document.body.style.backgroundColor = DAYLIGHT_BG;
 }
 
 export default function App() {
@@ -38,33 +37,60 @@ export default function App() {
   );
 
   const scrollToFieldNotes = useCallback(() => {
-    const el = document.getElementById('avision-hero');
+    const el = document.getElementById('studio-hero');
     if (!el) return;
-    const maxScroll = Math.max(0, el.offsetHeight - window.innerHeight);
+    const metrics = computeUnifiedScrollMetrics(
+      window.innerHeight,
+      FIELD_NOTE_CARDS.length
+    );
+    const targetTop = mapCardIndexToScrollY(
+      FIELD_NOTE_CARDS.length - 1,
+      el.offsetTop,
+      metrics,
+      FIELD_NOTE_CARDS.length
+    );
     window.scrollTo({
-      top: Math.round(el.offsetTop + maxScroll),
+      top: targetTop,
       behavior: getScrollBehavior(),
     });
   }, []);
 
-  // Sync browser Back/Forward hash navigation
+  // Sync browser Back/Forward navigation across both pushState and hash transitions
   useEffect(() => {
-    const handleHashChange = () => {
+    const syncViewFromLocation = () => {
       const nextView = readViewFromHash();
+      pendingScrollToCarouselRef.current = false;
       setActiveNavModal(null);
-      setRootDaylightBackground();
+      setRootSurfaceBackground(DAYLIGHT_BG);
       setActiveView(nextView);
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', syncViewFromLocation);
+    window.addEventListener('hashchange', syncViewFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncViewFromLocation);
+      window.removeEventListener('hashchange', syncViewFromLocation);
+    };
   }, []);
 
-  // Keep page title and root surface tone in sync with active view
+  // Pause all ambient CSS keyframe animations while the browser tab is hidden
+  useEffect(() => {
+    const syncVisibility = () => {
+      document.documentElement.classList.toggle('page-hidden', document.hidden);
+    };
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', syncVisibility);
+      document.documentElement.classList.remove('page-hidden');
+    };
+  }, []);
+
+  // Keep document title and root surface tone aligned with active view
   useEffect(() => {
     if (activeView === 'prices') {
-      setRootDaylightBackground();
+      setRootSurfaceBackground(DAYLIGHT_BG);
       document.title = 'Prices — Promptworks Studio';
     } else {
       document.title = baseTitleRef.current;
@@ -74,7 +100,7 @@ export default function App() {
   const openPrices = useCallback(() => {
     setActiveNavModal(null);
     pendingScrollToCarouselRef.current = false;
-    setRootDaylightBackground();
+    setRootSurfaceBackground(DAYLIGHT_BG);
 
     if (activeView === 'prices') {
       window.scrollTo({ top: 0, behavior: getScrollBehavior() });
@@ -103,7 +129,7 @@ export default function App() {
         return;
       }
 
-      setRootDaylightBackground();
+      setRootSurfaceBackground(DAYLIGHT_BG);
       if (window.location.hash) {
         window.history.pushState(
           null,
@@ -118,15 +144,12 @@ export default function App() {
   );
 
   const handleNavSelect = useCallback(
-    (key: string) => {
+    (key: NavActionKey) => {
       if (key === 'PRICES') {
         openPrices();
         return;
       }
-      const modalInfo = NAV_MODAL_DATA[key];
-      if (modalInfo) {
-        setActiveNavModal(modalInfo);
-      }
+      setActiveNavModal(NAV_MODAL_DATA[key]);
     },
     [openPrices]
   );
@@ -140,12 +163,18 @@ export default function App() {
       setActiveNavModal(null);
       if (modalInfo.id === 'GALLERY') {
         openHero(true);
+      } else if (
+        modalInfo.id === 'STUDIO' ||
+        modalInfo.id === 'TALENTS' ||
+        modalInfo.id === 'SERVICES'
+      ) {
+        openHero(false);
       }
     },
     [openHero]
   );
 
-  // Trigger deferred scroll to darkroom carousel once AnimatePresence mounts AvisionHero
+  // Trigger deferred scroll to darkroom carousel once AnimatePresence mounts StudioHero
   const handleHeroContainerRef = useCallback(
     (node: HTMLDivElement | null) => {
       if (!node || !pendingScrollToCarouselRef.current) return;
@@ -162,8 +191,8 @@ export default function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
-        <main className="w-full min-h-dvh bg-[#EDE6DB]">
-          {/* Opacity-only view wrapper preserves position: sticky inside AvisionHero */}
+        <main className="w-full min-h-dvh bg-daylight">
+          {/* Opacity-only view wrapper preserves position: sticky inside StudioHero */}
           <AnimatePresence mode="wait" initial={false}>
             {activeView === 'prices' ? (
               <motion.div
@@ -171,7 +200,7 @@ export default function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.24, ease: VIEW_EASE }}
+                transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
                 className="w-full"
               >
                 <PricesPage
@@ -187,10 +216,10 @@ export default function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.24, ease: VIEW_EASE }}
+                transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
                 className="w-full"
               >
-                <AvisionHero
+                <StudioHero
                   onNavSelect={handleNavSelect}
                   externalModalOpen={Boolean(activeNavModal)}
                 />

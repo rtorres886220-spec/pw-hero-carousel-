@@ -1,3 +1,6 @@
+export const HERO_TRANSITION_VIEWPORTS = 1.95;
+export const CARD_SCROLL_VIEWPORTS = 0.46;
+
 export interface CardTransformState {
   visible: boolean;
   depth: number;
@@ -7,13 +10,6 @@ export interface CardTransformState {
   scrimAlpha: number;
   blurPx: number;
   pointerEvents: 'auto' | 'none';
-}
-
-export interface CaptionState {
-  nearestIndex: number;
-  dist: number;
-  opacity: number;
-  translateY: number;
 }
 
 export interface HeroStageLayout {
@@ -58,36 +54,192 @@ export interface DepthStackEntryState {
   rotateX: number;
   scale: number;
   opacity: number;
-  blurPx: number;
   pointerEvents: 'auto' | 'none';
 }
+
+export interface UnifiedScrollMetrics {
+  viewportHeight: number;
+  heroTransitionPx: number;
+  cardSpanPx: number;
+  stackScrollPx: number;
+  totalScrollPx: number;
+  totalTrackHeightPx: number;
+}
+
+export interface UnifiedTimelineState {
+  scrolledPx: number;
+  heroT: number;
+  stackT: number;
+  cardProgress: number;
+  isInDarkroom: boolean;
+}
+
+export interface CardRectSnapshot {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  scrimAlpha: number;
+  borderRadius: number;
+}
+
+export interface LightboxTargetFrame {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  borderRadius: number;
+}
+
+export interface LightboxFlipDelta {
+  translateX: number;
+  translateY: number;
+  scaleX: number;
+  scaleY: number;
+}
+
+// ---------------------------------------------------------------------------
+// Clamping, interpolation & input normalization
+// ---------------------------------------------------------------------------
 
 export function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
-export function smoothstep01(value: number): number {
-  const x = clamp01(value);
-  return x * x * (3 - 2 * x);
+export function clampProgress(value: number, cardCount: number): number {
+  if (cardCount <= 0) return 0;
+  return Math.max(0, Math.min(cardCount - 1, value));
 }
 
-export function easeOutCubic01(value: number): number {
-  const x = clamp01(value);
-  return 1 - Math.pow(1 - x, 3);
+export function getNearestCardIndex(
+  progress: number,
+  cardCount: number
+): number {
+  if (cardCount <= 0) return 0;
+  return Math.max(0, Math.min(cardCount - 1, Math.round(progress)));
+}
+
+export function stepLerpProgress(
+  current: number,
+  target: number,
+  dtMs: number,
+  speed = 11.5
+): number {
+  const diff = target - current;
+  if (Math.abs(diff) < 0.0004) {
+    return target;
+  }
+  const clampedDtSec = Math.min(0.05, Math.max(0.001, dtMs / 1000));
+  const factor = 1 - Math.exp(-clampedDtSec * speed);
+  return current + diff * factor;
+}
+
+export function normalizeWheelDelta(
+  deltaX: number,
+  deltaY: number,
+  deltaMode: number
+): number {
+  const primary = Math.abs(deltaY) >= Math.abs(deltaX) ? deltaY : deltaX;
+  const modeScale = deltaMode === 1 ? 32 : deltaMode === 2 ? 400 : 1;
+  const px = primary * modeScale;
+  return Math.max(-220, Math.min(220, px)) / 240;
+}
+
+// ---------------------------------------------------------------------------
+// Unified native scroll timeline
+// ---------------------------------------------------------------------------
+
+export function computeInitialTrackHeightVh(cardCount: number): number {
+  const steps = Math.max(0, cardCount - 1);
+  return Math.round(
+    (1 + HERO_TRANSITION_VIEWPORTS + steps * CARD_SCROLL_VIEWPORTS) * 100
+  );
+}
+
+export function computeUnifiedScrollMetrics(
+  viewportHeight: number,
+  cardCount: number
+): UnifiedScrollMetrics {
+  const safeH = Math.max(1, Math.round(viewportHeight));
+  const steps = Math.max(0, cardCount - 1);
+  const heroTransitionPx = Math.round(safeH * HERO_TRANSITION_VIEWPORTS);
+  const cardSpanPx = Math.round(safeH * CARD_SCROLL_VIEWPORTS);
+  const stackScrollPx = steps * cardSpanPx;
+  const totalScrollPx = heroTransitionPx + stackScrollPx;
+  const totalTrackHeightPx = safeH + totalScrollPx;
+
+  return {
+    viewportHeight: safeH,
+    heroTransitionPx,
+    cardSpanPx,
+    stackScrollPx,
+    totalScrollPx,
+    totalTrackHeightPx,
+  };
+}
+
+export function mapScrollYToTimeline(
+  scrollY: number,
+  sectionTop: number,
+  metrics: UnifiedScrollMetrics,
+  cardCount: number
+): UnifiedTimelineState {
+  const maxIndex = Math.max(0, cardCount - 1);
+  const scrolledPx = Math.max(
+    0,
+    Math.min(metrics.totalScrollPx, scrollY - sectionTop)
+  );
+  const heroT =
+    metrics.heroTransitionPx > 0
+      ? clamp01(scrolledPx / metrics.heroTransitionPx)
+      : 1;
+  const stackScrolled = Math.max(0, scrolledPx - metrics.heroTransitionPx);
+  const stackT =
+    metrics.stackScrollPx > 0
+      ? clamp01(stackScrolled / metrics.stackScrollPx)
+      : 0;
+  const rawCardProgress =
+    metrics.cardSpanPx > 0
+      ? maxIndex - stackScrolled / metrics.cardSpanPx
+      : maxIndex;
+  const cardProgress = clampProgress(rawCardProgress, cardCount);
+  const isInDarkroom = scrolledPx >= metrics.heroTransitionPx - 1;
+
+  return {
+    scrolledPx,
+    heroT,
+    stackT,
+    cardProgress,
+    isInDarkroom,
+  };
+}
+
+export function mapCardIndexToScrollY(
+  cardIndex: number,
+  sectionTop: number,
+  metrics: UnifiedScrollMetrics,
+  cardCount: number
+): number {
+  const maxIndex = Math.max(0, cardCount - 1);
+  const clamped = clampProgress(cardIndex, cardCount);
+  const stepsFromFront = maxIndex - clamped;
+  return Math.round(
+    sectionTop + metrics.heroTransitionPx + stepsFromFront * metrics.cardSpanPx
+  );
 }
 
 export function computeUnifiedStagePhases(
   unifiedProgress: number
 ): UnifiedStagePhases {
   const raw = clamp01(unifiedProgress);
-  // Continuous overlapping ramps spanning the full 0.00 -> 1.00 scroll range
-  // so there is neither a mid-scroll pause nor a dead tail at the bottom.
-  const tExpand = clamp01(raw / 0.38);
-  const tFly = clamp01((raw - 0.3) / 0.56);
-  const eFly = smoothstep01(tFly);
-  const tStackSettle = clamp01((raw - 0.34) / (1 - 0.34));
-  const eStackSettle = easeOutCubic01(tStackSettle);
-  const vignetteAlpha = smoothstep01(tExpand) * 0.65;
+  // Start all three phases immediately at raw = 0 with gentle, non-zero initial
+  // slopes and tightly bounded velocity (no dead start, no surge, no flat tail).
+  const tExpand = clamp01(raw / 0.72);
+  const tFly = clamp01(raw / 0.78);
+  const eFly = tFly + 0.16 * tFly * (1 - tFly);
+  const tStackSettle = raw;
+  const eStackSettle = tStackSettle + 0.14 * tStackSettle * (1 - tStackSettle);
+  const vignetteAlpha = (tExpand + 0.15 * tExpand * (1 - tExpand)) * 0.65;
 
   return {
     raw,
@@ -97,6 +249,61 @@ export function computeUnifiedStagePhases(
     tStackSettle,
     eStackSettle,
     vignetteAlpha,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Hero stage layout & wing-card transforms
+// ---------------------------------------------------------------------------
+
+export function computeHeroStageLayout(
+  viewportWidth: number,
+  viewportHeight: number,
+  scrollT: number,
+  measuredCapHeight?: number
+): HeroStageLayout {
+  const isMobile = viewportWidth < 640;
+  const fullW = isMobile
+    ? Math.round(Math.min(300, Math.max(220, viewportWidth * 0.62)))
+    : Math.round(
+        Math.min(
+          410,
+          Math.max(260, Math.min(viewportWidth * 0.34, viewportHeight * 0.46))
+        )
+      );
+  const fullH = fullW;
+  const compactH = isMobile
+    ? Math.round(Math.min(210, Math.max(176, viewportHeight * 0.225)))
+    : Math.round(Math.min(236, Math.max(188, viewportHeight * 0.255)));
+  const scale0 = Math.min(0.86, compactH / fullH);
+
+  const y1 = 0;
+
+  const cardDisplayH0 = fullH * scale0;
+  const marginX = viewportWidth >= 1024 ? 64 : viewportWidth >= 768 ? 40 : 20;
+  const fallbackFontPx = Math.max(
+    24,
+    (viewportWidth - marginX * 2) * (163.6 / 1691)
+  );
+  const capHeight =
+    measuredCapHeight && measuredCapHeight > 0
+      ? measuredCapHeight
+      : fallbackFontPx * (112 / 163.6);
+  const bottomReserve = capHeight + 8;
+  const y0 = Math.max(0, viewportHeight / 2 - bottomReserve - cardDisplayH0 / 2);
+
+  const t = clamp01(scrollT);
+  const currentScale = scale0 + (1 - scale0) * t;
+  const currentY = y0 + (y1 - y0) * t;
+
+  return {
+    fullW,
+    fullH,
+    scale0,
+    currentScale,
+    y0,
+    y1,
+    currentY,
   };
 }
 
@@ -113,7 +320,7 @@ export function computeHeroWingCardTransform(
   const baseScrim = absOffset < 0.01 ? 0 : Math.min(0.46, absOffset * 0.16);
   const zIndex = Math.max(1, Math.round((8 - absOffset) * 10));
 
-  if (eFly <= 0.001) {
+  if (eFly <= 0.0001) {
     return {
       visible: true,
       offset,
@@ -178,6 +385,10 @@ export function computeHeroWingCardTransform(
   };
 }
 
+// ---------------------------------------------------------------------------
+// Depth-stack entry & per-card physics
+// ---------------------------------------------------------------------------
+
 export function computeDepthStackEntryTransform(
   viewportWidth: number,
   heroFullW: number,
@@ -191,7 +402,7 @@ export function computeDepthStackEntryTransform(
   const heroDisplaySize = heroFullW * heroCurrentScale;
 
   // Frame the entire depth stack (front card + stacked edges behind it) cleanly
-  // inside the open center bay of the hero ribbon where the blue sphere used to sit.
+  // inside the open center bay of the hero ribbon.
   const restingZ = reducedMotion ? 0 : -60;
   const perspectiveCompensation = (perspectivePx - restingZ) / perspectivePx;
   const restingVisualScale = (heroDisplaySize * 0.91) / deckW;
@@ -205,7 +416,7 @@ export function computeDepthStackEntryTransform(
   const targetZ = 0;
 
   if (reducedMotion) {
-    const settle = smoothstep01(eStackSettle);
+    const settle = clamp01(eStackSettle);
     return {
       visible: true,
       translateY: restingCenterY + (targetY - restingCenterY) * settle,
@@ -213,7 +424,6 @@ export function computeDepthStackEntryTransform(
       rotateX: 0,
       scale: restingVisualScale + (targetScale - restingVisualScale) * settle,
       opacity: 1,
-      blurPx: 0,
       pointerEvents: 'auto',
     };
   }
@@ -232,26 +442,8 @@ export function computeDepthStackEntryTransform(
     rotateX,
     scale,
     opacity: 1,
-    blurPx: 0,
     pointerEvents: 'auto',
   };
-}
-
-export function wrapIndex(index: number, cardCount: number): number {
-  if (cardCount <= 0) return 0;
-  return ((index % cardCount) + cardCount) % cardCount;
-}
-
-export function wrapSignedDelta(delta: number, cardCount: number): number {
-  if (cardCount <= 0) return 0;
-  const half = cardCount / 2;
-  const wrapped = ((((delta + half) % cardCount) + cardCount) % cardCount) - half;
-  return wrapped === -half ? half : wrapped;
-}
-
-export function clampProgress(value: number, cardCount: number): number {
-  if (cardCount <= 0) return 0;
-  return Math.max(0, Math.min(cardCount - 1, value));
 }
 
 export function computeCardTransform(
@@ -310,149 +502,9 @@ export function computeCardTransform(
   };
 }
 
-export function computeCaptionState(
-  progress: number,
-  cardCount: number,
-  loop = false
-): CaptionState {
-  if (cardCount <= 0) {
-    return { nearestIndex: 0, dist: 0, opacity: 0, translateY: 0 };
-  }
-  const rounded = Math.round(progress);
-  const nearestIndex = loop
-    ? wrapIndex(rounded, cardCount)
-    : Math.max(0, Math.min(cardCount - 1, rounded));
-  const dist = Math.abs(progress - rounded);
-  const opacity = Math.max(0, 1 - dist * 2.5);
-  const translateY = dist * 6;
-
-  return {
-    nearestIndex,
-    dist,
-    opacity,
-    translateY,
-  };
-}
-
-export function stepLerpProgress(
-  current: number,
-  target: number,
-  dtMs: number,
-  speed = 11.5
-): number {
-  const diff = target - current;
-  if (Math.abs(diff) < 0.0004) {
-    return target;
-  }
-  const clampedDtSec = Math.min(0.05, Math.max(0.001, dtMs / 1000));
-  const factor = 1 - Math.exp(-clampedDtSec * speed);
-  return current + diff * factor;
-}
-
-export function normalizeWheelDelta(
-  deltaX: number,
-  deltaY: number,
-  deltaMode: number
-): number {
-  const primary = Math.abs(deltaY) >= Math.abs(deltaX) ? deltaY : deltaX;
-  const modeScale = deltaMode === 1 ? 32 : deltaMode === 2 ? 400 : 1;
-  const px = primary * modeScale;
-  return Math.max(-220, Math.min(220, px)) / 240;
-}
-
-export function shouldReleaseWheelToPage(
-  deltaX: number,
-  deltaY: number,
-  targetProgress: number,
-  cardCount: number
-): boolean {
-  if (cardCount <= 0) return true;
-  const atFrontBoundary = targetProgress >= cardCount - 1 - 0.01;
-  const isVerticalScrollUp =
-    deltaY < 0 && Math.abs(deltaY) >= Math.abs(deltaX);
-  return atFrontBoundary && isVerticalScrollUp;
-}
-
-export function computeHeroStageLayout(
-  viewportWidth: number,
-  viewportHeight: number,
-  scrollT: number,
-  measuredCapHeight?: number
-): HeroStageLayout {
-  const isMobile = viewportWidth < 640;
-  const fullW = isMobile
-    ? Math.round(Math.min(300, Math.max(220, viewportWidth * 0.62)))
-    : Math.round(
-        Math.min(
-          410,
-          Math.max(260, Math.min(viewportWidth * 0.34, viewportHeight * 0.46))
-        )
-      );
-  const fullH = fullW;
-  const compactH = isMobile
-    ? Math.round(Math.min(210, Math.max(176, viewportHeight * 0.225)))
-    : Math.round(Math.min(236, Math.max(188, viewportHeight * 0.255)));
-  const scale0 = Math.min(0.86, compactH / fullH);
-
-  const y1 = 0;
-
-  const cardDisplayH0 = fullH * scale0;
-  const marginX = viewportWidth >= 1024 ? 64 : viewportWidth >= 768 ? 40 : 20;
-  const fallbackFontPx = Math.max(24, (viewportWidth - marginX * 2) * (163.6 / 1691));
-  const capHeight =
-    measuredCapHeight && measuredCapHeight > 0
-      ? measuredCapHeight
-      : fallbackFontPx * (112 / 163.6);
-  const bottomReserve = capHeight + 8;
-  const y0 = Math.max(0, viewportHeight / 2 - bottomReserve - cardDisplayH0 / 2);
-
-  const t = Math.max(0, Math.min(1, scrollT));
-  const currentScale = scale0 + (1 - scale0) * t;
-  const currentY = y0 + (y1 - y0) * t;
-
-  return {
-    fullW,
-    fullH,
-    scale0,
-    currentScale,
-    y0,
-    y1,
-    currentY,
-  };
-}
-
-export function formatIndexFraction(index: number, total: number): string {
-  const safeTotal = Math.max(1, total);
-  const safeIndex = Math.max(0, Math.min(safeTotal - 1, index));
-  const padWidth = Math.max(2, String(safeTotal).length);
-  return `${String(safeIndex + 1).padStart(padWidth, '0')} / ${String(
-    safeTotal
-  ).padStart(padWidth, '0')}`;
-}
-
-export interface CardRectSnapshot {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  scrimAlpha: number;
-  borderRadius: number;
-}
-
-export interface LightboxTargetFrame {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  borderRadius: number;
-}
-
-export interface LightboxFlipDelta {
-  translateX: number;
-  translateY: number;
-  scaleX: number;
-  scaleY: number;
-}
+// ---------------------------------------------------------------------------
+// Lightbox FLIP geometry & formatting
+// ---------------------------------------------------------------------------
 
 export function computeLightboxTargetFrame(
   viewportWidth: number,
@@ -514,3 +566,11 @@ export function computeLightboxFlipDelta(
   };
 }
 
+export function formatIndexFraction(index: number, total: number): string {
+  const safeTotal = Math.max(1, total);
+  const safeIndex = Math.max(0, Math.min(safeTotal - 1, index));
+  const padWidth = Math.max(2, String(safeTotal).length);
+  return `${String(safeIndex + 1).padStart(padWidth, '0')} / ${String(
+    safeTotal
+  ).padStart(padWidth, '0')}`;
+}

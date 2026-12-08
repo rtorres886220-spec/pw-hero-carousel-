@@ -1,22 +1,16 @@
-import React, { useEffect } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function useDialogA11y(
-  isOpen: boolean,
-  dialogRef: React.RefObject<HTMLElement | null>,
-  onClose: () => void
-) {
-  useEffect(() => {
-    if (!isOpen) return;
+let activeScrollLocks = 0;
+let savedBodyOverflow = '';
+let savedBodyPaddingRight = '';
 
-    const previouslyFocused =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    const prevOverflow = document.body.style.overflow;
-    const prevPaddingRight = document.body.style.paddingRight;
+function acquireScrollLock(): void {
+  if (activeScrollLocks === 0) {
+    savedBodyOverflow = document.body.style.overflow;
+    savedBodyPaddingRight = document.body.style.paddingRight;
     const scrollbarWidth =
       window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
@@ -25,11 +19,53 @@ export function useDialogA11y(
         parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
       document.body.style.paddingRight = `${computedPad + scrollbarWidth}px`;
     }
+  }
+  activeScrollLocks += 1;
+}
+
+function releaseScrollLock(): void {
+  activeScrollLocks = Math.max(0, activeScrollLocks - 1);
+  if (activeScrollLocks === 0) {
+    document.body.style.overflow = savedBodyOverflow;
+    document.body.style.paddingRight = savedBodyPaddingRight;
+  }
+}
+
+function isElementFocusableVisible(el: HTMLElement): boolean {
+  const style = window.getComputedStyle(el);
+  if (style.display === 'none' || style.visibility === 'hidden') {
+    return false;
+  }
+  return el.getClientRects().length > 0;
+}
+
+export function useDialogA11y(
+  isOpen: boolean,
+  dialogRef: RefObject<HTMLElement | null>,
+  onClose: () => void
+): void {
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    acquireScrollLock();
 
     const focusDialog = window.requestAnimationFrame(() => {
       const container = dialogRef.current;
       if (!container) return;
-      const focusables = container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+      const focusables = Array.from(
+        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+      ).filter(isElementFocusableVisible);
       if (focusables.length > 0) {
         focusables[0].focus();
       } else {
@@ -40,7 +76,7 @@ export function useDialogA11y(
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -50,7 +86,7 @@ export function useDialogA11y(
 
       const focusables = Array.from(
         container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-      ).filter((el) => el.offsetParent !== null);
+      ).filter(isElementFocusableVisible);
 
       if (focusables.length === 0) {
         e.preventDefault();
@@ -78,11 +114,10 @@ export function useDialogA11y(
     return () => {
       window.cancelAnimationFrame(focusDialog);
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
-      document.body.style.paddingRight = prevPaddingRight;
+      releaseScrollLock();
       if (previouslyFocused && previouslyFocused.isConnected) {
         previouslyFocused.focus({ preventScroll: true });
       }
     };
-  }, [dialogRef, isOpen, onClose]);
+  }, [dialogRef, isOpen]);
 }

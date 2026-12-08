@@ -1,27 +1,44 @@
 @import "tailwindcss";
 
-html {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  min-height: 100%;
-  overflow-x: clip;
-  background-color: #ede6db;
-  overscroll-behavior-y: none;
+@theme {
+  --color-daylight: #ede6db;
+  --color-ink: #111111;
+  --color-darkroom: #000000;
+  --color-charcoal-face: #252421;
+  --color-charcoal-extrude: #1f1e1c;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Archivo', sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
 }
 
+html,
 body {
   margin: 0;
   padding: 0;
   width: 100%;
   min-height: 100%;
-  background-color: #ede6db;
+  background-color: var(--color-daylight);
   overscroll-behavior-y: none;
+}
+
+html {
+  overflow-x: clip;
 }
 
 #root {
   width: 100%;
   min-height: 100%;
+}
+
+/* Display typography variable axes */
+.display-hero-axis {
+  font-weight: 315;
+  font-variation-settings: 'wght' 315, 'wdth' 92;
+}
+
+.display-prices-axis {
+  font-weight: 230;
+  font-variation-settings: 'wght' 230, 'wdth' 92;
 }
 
 @keyframes prism-orbit {
@@ -33,40 +50,66 @@ body {
   }
 }
 
+/* Constant scale prevents GPU tile re-rasterization during ambient sway */
 @keyframes gobo-sway-deep {
   0%,
   100% {
-    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1.03);
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1.04);
   }
   50% {
-    transform: translate3d(-14px, 9px, 0) rotate(-0.85deg) scale(1.045);
+    transform: translate3d(-14px, 9px, 0) rotate(-0.85deg) scale(1.04);
   }
 }
 
 @keyframes gobo-sway-near {
   0%,
   100% {
-    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1.03);
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1.04);
   }
   50% {
-    transform: translate3d(16px, -11px, 0) rotate(1.1deg) scale(1.05);
+    transform: translate3d(16px, -11px, 0) rotate(1.1deg) scale(1.04);
   }
 }
 
 .animate-prism-orbit {
   animation: prism-orbit 5.2s linear infinite;
+  will-change: transform;
 }
 
 .animate-prism-orbit-slow {
   animation: prism-orbit 8.4s linear infinite reverse;
+  will-change: transform;
 }
 
 .animate-gobo-sway-deep {
   animation: gobo-sway-deep 19s ease-in-out infinite;
+  will-change: transform;
 }
 
 .animate-gobo-sway-near {
   animation: gobo-sway-near 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.gobo-paused .animate-gobo-sway-deep,
+.gobo-paused .animate-gobo-sway-near {
+  animation-play-state: paused;
+  will-change: auto;
+}
+
+.chrome-paused .animate-prism-orbit,
+.chrome-paused .animate-prism-orbit-slow {
+  animation-play-state: paused;
+  will-change: auto;
+}
+
+/* Halt all ambient GPU keyframes when the browser tab is backgrounded */
+.page-hidden .animate-prism-orbit,
+.page-hidden .animate-prism-orbit-slow,
+.page-hidden .animate-gobo-sway-deep,
+.page-hidden .animate-gobo-sway-near {
+  animation-play-state: paused;
+  will-change: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -75,6 +118,165 @@ body {
   .animate-gobo-sway-deep,
   .animate-gobo-sway-near {
     animation: none;
+    will-change: auto;
   }
 }
 
+/* Sunlit cotton-paper backdrop layers */
+.backdrop-paper-keylight {
+  background: radial-gradient(
+    ellipse 64% 62% at 38% 50%,
+    #f6efe4 0%,
+    #eee4d4 46%,
+    #e1d4c1 84%,
+    #d5c6b0 100%
+  );
+}
+
+.backdrop-daylight-shaft {
+  background: linear-gradient(
+    126deg,
+    rgba(164, 146, 122, 0.34) 0%,
+    rgba(255, 250, 242, 0.45) 28%,
+    rgba(246, 238, 224, 0.22) 50%,
+    rgba(182, 164, 140, 0.28) 76%,
+    rgba(154, 136, 114, 0.42) 100%
+  );
+}
+
+/* Seamless 256x256 pre-tiled cotton-paper mineral grain (avoids full-viewport feTurbulence filter) */
+.backdrop-paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.18 0 0 0 0.80 0 0.16 0 0 0.77 0 0 0.13 0 0.72 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.2;
+}
+
+.darkroom-vignette {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0) 40%,
+    rgba(0, 0, 0, 0.72) 100%
+  );
+}
+
+/* Prismatic obsidian contact button surfaces */
+.prism-btn-rim {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.18) 28%,
+    rgba(255, 255, 255, 0.06) 62%,
+    rgba(255, 255, 255, 0.38) 100%
+  );
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.22),
+    0 1px 3px rgba(0, 0, 0, 0.16),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.35);
+}
+
+.prism-btn-body {
+  background: linear-gradient(180deg, #1b1c20 0%, #0d0e11 48%, #050507 100%);
+  box-shadow:
+    inset 0 1px 0.75px rgba(255, 255, 255, 0.16),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.05);
+}
+
+.prism-btn-sheen {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.4) 35%,
+    rgba(255, 255, 255, 0.14) 75%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.prism-orb-ring {
+  background: conic-gradient(
+    from 0deg,
+    #c4523b 0deg,
+    #d62b7c 24deg,
+    #e2e4ef 46deg,
+    #6dc3dd 74deg,
+    #67c4b6 100deg,
+    #4a10ab 124deg,
+    #090616 154deg,
+    #1f1448 188deg,
+    #4851cd 218deg,
+    #57a1cb 248deg,
+    #7ec4a8 278deg,
+    #dcd9e6 306deg,
+    #9f573d 334deg,
+    #c4523b 360deg
+  );
+}
+
+.prism-orb-interference {
+  background: conic-gradient(
+    from 135deg,
+    rgba(0, 0, 0, 0) 0deg,
+    rgba(226, 228, 239, 0.78) 22deg,
+    rgba(103, 196, 182, 0.52) 48deg,
+    rgba(74, 16, 171, 0.48) 78deg,
+    rgba(0, 0, 0, 0) 116deg,
+    rgba(0, 0, 0, 0) 196deg,
+    rgba(214, 43, 124, 0.54) 228deg,
+    rgba(196, 82, 59, 0.48) 256deg,
+    rgba(226, 228, 239, 0.72) 284deg,
+    rgba(99, 164, 217, 0.46) 316deg,
+    rgba(0, 0, 0, 0) 350deg,
+    rgba(0, 0, 0, 0) 360deg
+  );
+}
+
+.prism-orb-attenuation {
+  background: conic-gradient(
+    from 0deg,
+    rgba(6, 5, 14, 0) 0deg,
+    rgba(6, 5, 14, 0) 92deg,
+    rgba(6, 5, 14, 0.62) 132deg,
+    rgba(6, 5, 14, 0.68) 176deg,
+    rgba(6, 5, 14, 0.42) 216deg,
+    rgba(6, 5, 14, 0) 262deg,
+    rgba(6, 5, 14, 0) 360deg
+  );
+}
+
+.prism-orb-cap {
+  background: radial-gradient(
+    circle at 40% 30%,
+    #24262c 0%,
+    #101116 52%,
+    #050508 100%
+  );
+  box-shadow:
+    0 0 1.25px rgba(6, 5, 14, 0.75),
+    inset 0 0.75px 0.75px rgba(255, 255, 255, 0.16),
+    inset 0 -1px 1.25px rgba(0, 0, 0, 0.92);
+}
+
+/* Flat-Faced Stationary Oblique 3D Satin-Charcoal Hero Typography */
+.matte-3d-wall-shadow {
+  color: transparent;
+  mix-blend-mode: multiply;
+}
+
+.matte-3d-extrude {
+  color: var(--color-charcoal-extrude);
+}
+
+.matte-3d-face {
+  color: transparent;
+  background-color: var(--color-charcoal-face);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.25' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #282623 0%, #242220 55%, #201f1d 100%);
+  background-size:
+    128px 128px,
+    100% 100%;
+  background-repeat: repeat, no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+}

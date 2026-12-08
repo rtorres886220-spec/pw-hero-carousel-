@@ -1,73 +1,73 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+} from 'react';
 import {
   clampProgress,
-  computeCaptionState,
+  getNearestCardIndex,
   normalizeWheelDelta,
-  shouldReleaseWheelToPage,
   stepLerpProgress,
-  wrapIndex,
-  wrapSignedDelta,
 } from '../utils/carouselMath';
+import { useReducedMotionRef } from './useReducedMotionRef';
 
 const DRAG_PX_PER_CARD = 210;
-const SNAP_DELAY_MS = 120;
+const SNAP_DELAY_MS = 180;
 
 export interface UseDepthStackCarouselOptions {
   cardCount: number;
-  stageRef: React.RefObject<HTMLElement | null>;
-  supportVerticalKeys?: boolean;
-  enableWheel?: boolean;
-  enableHorizontalWheel?: boolean;
-  enableWindowWheelWhen?: () => boolean;
-  lockTouchToHorizontal?: boolean;
-  loop?: boolean;
-  dragAxis?: 'both' | 'x';
+  stageRef: RefObject<HTMLElement | null>;
+  isVerticalKeysActive?: () => boolean;
   isInteractionBlocked?: () => boolean;
-  isInViewForKeyboard?: () => boolean;
-  onRenderFrame: (
-    progress: number,
-    dtMs: number,
-    reducedMotion: boolean
+  onRequestExternalProgress?: (
+    targetProgress: number,
+    behavior: 'auto' | 'smooth'
   ) => boolean;
+  onRenderFrame: (progress: number) => void;
 }
 
 export function useDepthStackCarousel({
   cardCount,
   stageRef,
-  supportVerticalKeys = false,
-  enableWheel = false,
-  enableHorizontalWheel = false,
-  enableWindowWheelWhen,
-  lockTouchToHorizontal = false,
-  loop = false,
-  dragAxis = 'both',
+  isVerticalKeysActive,
   isInteractionBlocked,
-  isInViewForKeyboard,
+  onRequestExternalProgress,
   onRenderFrame,
 }: UseDepthStackCarouselOptions) {
   const initialIndex = Math.max(0, cardCount - 1);
-  const [captionIndex, setCaptionIndex] = useState<number>(initialIndex);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
   const progressRef = useRef<number>(initialIndex);
   const targetProgressRef = useRef<number>(initialIndex);
-  const lastCaptionIndexRef = useRef<number>(initialIndex);
+  const lastActiveIndexRef = useRef<number>(initialIndex);
   const snapTimerRef = useRef<number | null>(null);
   const suppressClickRef = useRef<boolean>(false);
   const rafIdRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number>(0);
-  const reducedMotionRef = useRef<boolean>(false);
+
   const onRenderFrameRef = useRef(onRenderFrame);
-  onRenderFrameRef.current = onRenderFrame;
-
   const isInteractionBlockedRef = useRef(isInteractionBlocked);
-  isInteractionBlockedRef.current = isInteractionBlocked;
+  const isVerticalKeysActiveRef = useRef(isVerticalKeysActive);
+  const onRequestExternalProgressRef = useRef(onRequestExternalProgress);
 
-  const isInViewForKeyboardRef = useRef(isInViewForKeyboard);
-  isInViewForKeyboardRef.current = isInViewForKeyboard;
+  useEffect(() => {
+    onRenderFrameRef.current = onRenderFrame;
+  }, [onRenderFrame]);
 
-  const enableWindowWheelWhenRef = useRef(enableWindowWheelWhen);
-  enableWindowWheelWhenRef.current = enableWindowWheelWhen;
+  useEffect(() => {
+    isInteractionBlockedRef.current = isInteractionBlocked;
+  }, [isInteractionBlocked]);
+
+  useEffect(() => {
+    isVerticalKeysActiveRef.current = isVerticalKeysActive;
+  }, [isVerticalKeysActive]);
+
+  useEffect(() => {
+    onRequestExternalProgressRef.current = onRequestExternalProgress;
+  }, [onRequestExternalProgress]);
 
   const dragStateRef = useRef<{
     active: boolean;
@@ -93,9 +93,17 @@ export function useDepthStackCarousel({
     cleanupWindow: null,
   });
 
-  const applyBounds = useCallback(
-    (value: number) => (loop ? value : clampProgress(value, cardCount)),
-    [cardCount, loop]
+  const syncActiveIndexAttr = useCallback(
+    (progress: number) => {
+      const nearest = getNearestCardIndex(progress, cardCount);
+      if (nearest !== lastActiveIndexRef.current) {
+        lastActiveIndexRef.current = nearest;
+        if (stageRef.current) {
+          stageRef.current.dataset.activeIndex = String(nearest);
+        }
+      }
+    },
+    [cardCount, stageRef]
   );
 
   const clearSnapTimer = useCallback(() => {
@@ -104,6 +112,8 @@ export function useDepthStackCarousel({
       snapTimerRef.current = null;
     }
   }, []);
+
+  const reducedMotionRef = useReducedMotionRef();
 
   const runFrame = useCallback(
     (now: number) => {
@@ -121,89 +131,85 @@ export function useDepthStackCarousel({
         );
       }
 
-      const cap = computeCaptionState(progressRef.current, cardCount, loop);
-      if (cap.nearestIndex !== lastCaptionIndexRef.current) {
-        lastCaptionIndexRef.current = cap.nearestIndex;
-        setCaptionIndex(cap.nearestIndex);
-      }
+      syncActiveIndexAttr(progressRef.current);
+      onRenderFrameRef.current(progressRef.current);
 
-      const extraBusy = onRenderFrameRef.current(
-        progressRef.current,
-        dtMs,
-        reducedMotionRef.current
-      );
-
-      const progressBusy =
-        Math.abs(progressRef.current - targetProgressRef.current) > 0;
-      if (progressBusy || extraBusy) {
+      if (Math.abs(progressRef.current - targetProgressRef.current) > 0) {
         rafIdRef.current = window.requestAnimationFrame(runFrame);
       }
     },
-    [cardCount, loop]
+    [reducedMotionRef, syncActiveIndexAttr]
   );
 
   const wakeLoop = useCallback(() => {
     if (rafIdRef.current === null) {
-      lastTimeRef.current = performance.now();
+      lastTimeRef.current = 0;
       rafIdRef.current = window.requestAnimationFrame(runFrame);
     }
   }, [runFrame]);
 
+  const setExternalProgress = useCallback(
+    (value: number) => {
+      clearSnapTimer();
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+      const bounded = clampProgress(value, cardCount);
+      progressRef.current = bounded;
+      targetProgressRef.current = bounded;
+
+      syncActiveIndexAttr(bounded);
+      onRenderFrameRef.current(bounded);
+    },
+    [cardCount, clearSnapTimer, syncActiveIndexAttr]
+  );
+
+  const getTargetProgress = useCallback(() => targetProgressRef.current, []);
+
   const scheduleSnap = useCallback(() => {
     clearSnapTimer();
     snapTimerRef.current = window.setTimeout(() => {
-      targetProgressRef.current = Math.round(
-        applyBounds(targetProgressRef.current)
+      const snapped = Math.round(
+        clampProgress(targetProgressRef.current, cardCount)
       );
+      targetProgressRef.current = snapped;
       snapTimerRef.current = null;
+      if (onRequestExternalProgressRef.current?.(snapped, 'smooth')) {
+        return;
+      }
       wakeLoop();
     }, SNAP_DELAY_MS);
-  }, [applyBounds, clearSnapTimer, wakeLoop]);
+  }, [cardCount, clearSnapTimer, wakeLoop]);
 
   const jumpTo = useCallback(
     (index: number) => {
       clearSnapTimer();
-      if (loop) {
-        const delta = wrapSignedDelta(
-          index - targetProgressRef.current,
-          cardCount
-        );
-        targetProgressRef.current = Math.round(
-          targetProgressRef.current + delta
-        );
-      } else {
-        targetProgressRef.current = clampProgress(index, cardCount);
-      }
+      targetProgressRef.current = clampProgress(index, cardCount);
       wakeLoop();
     },
-    [cardCount, clearSnapTimer, loop, wakeLoop]
+    [cardCount, clearSnapTimer, wakeLoop]
   );
 
   const stepBy = useCallback(
     (deltaSteps: number) => {
       clearSnapTimer();
-      targetProgressRef.current = applyBounds(
-        Math.round(targetProgressRef.current) + deltaSteps
+      const next = clampProgress(
+        Math.round(targetProgressRef.current) + deltaSteps,
+        cardCount
       );
+      targetProgressRef.current = next;
+      if (onRequestExternalProgressRef.current?.(next, 'smooth')) {
+        return;
+      }
       wakeLoop();
     },
-    [applyBounds, clearSnapTimer, wakeLoop]
+    [cardCount, clearSnapTimer, wakeLoop]
   );
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    reducedMotionRef.current = mediaQuery.matches;
-
-    const handleMotionChange = (e: MediaQueryListEvent) => {
-      reducedMotionRef.current = e.matches;
-      wakeLoop();
-    };
-
-    mediaQuery.addEventListener('change', handleMotionChange);
     wakeLoop();
-
     return () => {
-      mediaQuery.removeEventListener('change', handleMotionChange);
       if (rafIdRef.current !== null) {
         window.cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
@@ -216,99 +222,27 @@ export function useDepthStackCarousel({
     };
   }, [clearSnapTimer, wakeLoop]);
 
+  // Passive horizontal-only wheel keeps native vertical page scrolling fast
   useEffect(() => {
-    if (!enableWheel && !enableHorizontalWheel) return;
     const el = stageRef.current;
     if (!el) return;
 
     const handleWheel = (e: WheelEvent) => {
       if (isInteractionBlockedRef.current?.()) return;
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.15) return;
 
-      if (enableWheel) {
-        if (
-          shouldReleaseWheelToPage(
-            e.deltaX,
-            e.deltaY,
-            targetProgressRef.current,
-            cardCount
-          )
-        ) {
-          return;
-        }
-        e.preventDefault();
-        const delta = normalizeWheelDelta(e.deltaX, e.deltaY, e.deltaMode);
-        targetProgressRef.current = applyBounds(
-          targetProgressRef.current - delta
-        );
+      const delta = normalizeWheelDelta(e.deltaX, 0, e.deltaMode);
+      const next = clampProgress(targetProgressRef.current + delta, cardCount);
+      targetProgressRef.current = next;
+      if (!onRequestExternalProgressRef.current?.(next, 'auto')) {
         wakeLoop();
-        scheduleSnap();
-        return;
       }
-
-      if (enableHorizontalWheel) {
-        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.15) {
-          return;
-        }
-        e.preventDefault();
-        const delta = normalizeWheelDelta(e.deltaX, 0, e.deltaMode);
-        targetProgressRef.current = applyBounds(
-          targetProgressRef.current + delta
-        );
-        wakeLoop();
-        scheduleSnap();
-      }
-    };
-
-    el.addEventListener('wheel', handleWheel, { passive: false });
-    return () => {
-      el.removeEventListener('wheel', handleWheel);
-    };
-  }, [
-    applyBounds,
-    cardCount,
-    enableHorizontalWheel,
-    enableWheel,
-    scheduleSnap,
-    stageRef,
-    wakeLoop,
-  ]);
-
-  const hasWindowWheel = Boolean(enableWindowWheelWhen);
-
-  // Seamless window-level vertical wheel handoff when embedded at darkroom bottom
-  useEffect(() => {
-    if (!hasWindowWheel) return;
-
-    const handleWindowWheel = (e: WheelEvent) => {
-      if (isInteractionBlockedRef.current?.()) return;
-      if (!enableWindowWheelWhenRef.current?.()) return;
-      if (e.deltaY === 0 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-
-      if (
-        shouldReleaseWheelToPage(
-          e.deltaX,
-          e.deltaY,
-          targetProgressRef.current,
-          cardCount
-        )
-      ) {
-        return;
-      }
-
-      e.preventDefault();
-      const delta = normalizeWheelDelta(e.deltaX, e.deltaY, e.deltaMode);
-      targetProgressRef.current = applyBounds(
-        targetProgressRef.current - delta
-      );
-      wakeLoop();
       scheduleSnap();
     };
 
-    window.addEventListener('wheel', handleWindowWheel, { passive: false });
-    return () => {
-      window.removeEventListener('wheel', handleWindowWheel);
-    };
-  }, [applyBounds, cardCount, hasWindowWheel, scheduleSnap, wakeLoop]);
+    el.addEventListener('wheel', handleWheel, { passive: true });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [cardCount, scheduleSnap, stageRef, wakeLoop]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -324,35 +258,40 @@ export function useDepthStackCarousel({
         return;
       }
 
-      if (isInViewForKeyboardRef.current) {
-        if (!isInViewForKeyboardRef.current()) return;
-      } else {
-        const el = stageRef.current;
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const inView =
-          rect.top < window.innerHeight * 0.5 &&
-          rect.bottom > window.innerHeight * 0.5;
-        if (!inView) return;
-      }
-
-      const isPrev =
-        e.key === 'ArrowLeft' || (supportVerticalKeys && e.key === 'ArrowUp');
-      const isNext =
-        e.key === 'ArrowRight' || (supportVerticalKeys && e.key === 'ArrowDown');
-
-      if (isPrev) {
+      if (e.key === 'ArrowLeft') {
         e.preventDefault();
         stepBy(-1);
-      } else if (isNext) {
+        return;
+      }
+      if (e.key === 'ArrowRight') {
         e.preventDefault();
         stepBy(1);
+        return;
+      }
+
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        if (
+          isVerticalKeysActiveRef.current &&
+          !isVerticalKeysActiveRef.current()
+        ) {
+          return;
+        }
+        // Release ArrowUp at the front-most card so native scrolling returns to the hero
+        if (
+          e.key === 'ArrowUp' &&
+          onRequestExternalProgressRef.current &&
+          Math.round(targetProgressRef.current) >= cardCount - 1
+        ) {
+          return;
+        }
+        e.preventDefault();
+        stepBy(e.key === 'ArrowUp' ? 1 : -1);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [stageRef, stepBy, supportVerticalKeys]);
+  }, [cardCount, stepBy]);
 
   const finishDragById = useCallback(
     (pointerId: number) => {
@@ -382,14 +321,14 @@ export function useDepthStackCarousel({
         window.requestAnimationFrame(() => {
           suppressClickRef.current = false;
         });
+        scheduleSnap();
       }
-      scheduleSnap();
     },
     [scheduleSnap, stageRef]
   );
 
   const handlePointerDown = useCallback(
-    (e: React.PointerEvent<HTMLElement>) => {
+    (e: ReactPointerEvent<HTMLElement>) => {
       if (isInteractionBlockedRef.current?.()) return;
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       clearSnapTimer();
@@ -429,7 +368,7 @@ export function useDepthStackCarousel({
   );
 
   const handlePointerMove = useCallback(
-    (e: React.PointerEvent<HTMLElement>) => {
+    (e: ReactPointerEvent<HTMLElement>) => {
       const drag = dragStateRef.current;
       if (!drag.active || drag.pointerId !== e.pointerId) return;
 
@@ -439,8 +378,8 @@ export function useDepthStackCarousel({
       drag.lastY = e.clientY;
       drag.totalMove += Math.hypot(dx, dy);
 
-      // Disambiguate touch drags when touchAction is pan-y so vertical page scroll stays native & smooth
-      if (lockTouchToHorizontal && drag.pointerType === 'touch') {
+      // Disambiguate touch drags so vertical page scroll stays native with touch-pan-y
+      if (drag.pointerType === 'touch') {
         if (drag.axisLocked === 'none') {
           if (drag.totalMove <= 5) return;
           const absTotalX = Math.abs(e.clientX - drag.startX);
@@ -467,65 +406,40 @@ export function useDepthStackCarousel({
         }
       }
 
-      const useHorizontalOnly =
-        dragAxis === 'x' ||
-        (lockTouchToHorizontal && drag.pointerType === 'touch');
-      const dominantDelta = useHorizontalOnly
-        ? dx
-        : Math.abs(dy) >= Math.abs(dx)
-          ? dy
-          : dx;
-      targetProgressRef.current = applyBounds(
-        targetProgressRef.current - dominantDelta / DRAG_PX_PER_CARD
+      const next = clampProgress(
+        targetProgressRef.current - dx / DRAG_PX_PER_CARD,
+        cardCount
       );
+      targetProgressRef.current = next;
+      if (onRequestExternalProgressRef.current?.(next, 'auto')) {
+        return;
+      }
       wakeLoop();
     },
-    [applyBounds, dragAxis, finishDragById, lockTouchToHorizontal, stageRef, wakeLoop]
+    [cardCount, finishDragById, stageRef, wakeLoop]
   );
 
   const finishPointerDrag = useCallback(
-    (e: React.PointerEvent<HTMLElement>) => {
+    (e: ReactPointerEvent<HTMLElement>) => {
       finishDragById(e.pointerId);
     },
     [finishDragById]
   );
 
-  const handleCardClick = useCallback(
-    (
-      index: number,
-      onFrontCardActivate?: () => void,
-      options?: { activateImmediately?: boolean }
-    ) => {
-      if (suppressClickRef.current) return;
-      if (options?.activateImmediately) {
-        onFrontCardActivate?.();
-        return;
-      }
-      const activeIdx = loop
-        ? wrapIndex(Math.round(targetProgressRef.current), cardCount)
-        : Math.round(targetProgressRef.current);
-      const distToFront = loop
-        ? Math.abs(wrapSignedDelta(index - progressRef.current, cardCount))
-        : Math.abs(progressRef.current - index);
-      const isFrontCard = distToFront < 0.25 && activeIdx === index;
-      if (isFrontCard) {
-        onFrontCardActivate?.();
-        return;
-      }
-      jumpTo(index);
-    },
-    [cardCount, jumpTo, loop]
-  );
+  const handleCardActivate = useCallback((onActivate: () => void) => {
+    if (suppressClickRef.current) return;
+    onActivate();
+  }, []);
 
   return {
-    captionIndex,
     isDragging,
     wakeLoop,
+    setExternalProgress,
+    getTargetProgress,
     jumpTo,
-    stepBy,
     handlePointerDown,
     handlePointerMove,
     finishPointerDrag,
-    handleCardClick,
+    handleCardActivate,
   };
 }

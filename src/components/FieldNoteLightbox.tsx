@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { EDITORIAL_EASE } from '../data/studioData';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
   computeLightboxFlipDelta,
@@ -30,7 +31,6 @@ interface FieldNoteLightboxProps {
   onCloseComplete: (closedIndex: number) => void;
 }
 
-const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const OPEN_DURATION_S = 0.46;
 const CLOSE_DURATION_S = 0.38;
 const REDUCED_DURATION_S = 0.16;
@@ -190,6 +190,7 @@ export default function FieldNoteLightbox({
       : 'rgba(0, 0, 0, 0.86)';
 
   const imageFailed = Boolean(failedImages[activeItem.id]);
+  const isExternalImage = activeItem.image.startsWith('http');
 
   return createPortal(
     <div
@@ -201,6 +202,40 @@ export default function FieldNoteLightbox({
       onClick={requestClose}
       className="fixed inset-0 z-[100] select-none focus:outline-none cursor-zoom-out"
     >
+      {/* Visually hidden controls preserve the zero-chrome aesthetic while staying accessible */}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          requestClose();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:right-4 focus:z-[110] focus:px-3 focus:py-1.5 focus:rounded focus:bg-black/80 focus:text-white focus:text-xs"
+      >
+        Close lightbox
+      </button>
+      <button
+        type="button"
+        disabled={activeIndex <= 0}
+        onClick={(e) => {
+          e.stopPropagation();
+          onStep(-1);
+        }}
+        className="sr-only"
+      >
+        Previous plate
+      </button>
+      <button
+        type="button"
+        disabled={activeIndex >= items.length - 1}
+        onClick={(e) => {
+          e.stopPropagation();
+          onStep(1);
+        }}
+        className="sr-only"
+      >
+        Next plate
+      </button>
+
       {/* Adaptive Atmospheric Backdrop Veil */}
       <motion.div
         aria-hidden="true"
@@ -218,7 +253,7 @@ export default function FieldNoteLightbox({
         style={{ backgroundColor: veilColor }}
       />
 
-      {/* Centered Framed Image Plate (zero text, zero controls) */}
+      {/* Centered Framed Image Plate */}
       <motion.div
         initial={initialFrameState}
         animate={animateFrameState}
@@ -234,19 +269,16 @@ export default function FieldNoteLightbox({
           }
         }}
         onClick={(e) => e.stopPropagation()}
-        className="fixed overflow-hidden cursor-default"
+        className={`fixed overflow-hidden cursor-default origin-center shadow-[0_32px_90px_rgba(0,0,0,0.56)] outline outline-1 outline-white/8 -outline-offset-1 ${
+          phase === 'open' ? '' : 'will-change-[transform,opacity]'
+        }`}
         style={{
           left: `${targetFrame.left}px`,
           top: `${targetFrame.top}px`,
           width: `${targetFrame.width}px`,
           height: `${targetFrame.height}px`,
           borderRadius: `${targetFrame.borderRadius}px`,
-          transformOrigin: 'center center',
           background: activeItem.fallbackGradient,
-          boxShadow: '0 32px 90px rgba(0, 0, 0, 0.56)',
-          outline: '1px solid rgba(255, 255, 255, 0.08)',
-          outlineOffset: '-1px',
-          willChange: 'transform, opacity',
         }}
       >
         <AnimatePresence initial={false} mode="sync" custom={direction}>
@@ -279,7 +311,8 @@ export default function FieldNoteLightbox({
                 src={activeItem.image}
                 alt={activeItem.title}
                 draggable={false}
-                referrerPolicy="no-referrer"
+                decoding="async"
+                referrerPolicy={isExternalImage ? 'no-referrer' : undefined}
                 onError={() => onImageError(activeItem.id)}
                 className="w-full h-full object-cover block select-none"
               />

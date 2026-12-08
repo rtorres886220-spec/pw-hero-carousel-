@@ -1,0 +1,1037 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Agentworks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/IBMPlexMono-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./fonts/IBMPlexMono-500-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Mrs Saint Delafield';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/MrsSaintDelafield-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: url(./fonts/PlusJakartaSans-variable.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(./fonts/PlusJakartaSans-variable.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/PlusJakartaSans-variable.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./fonts/PlusJakartaSans-variable.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+/* Layout: Agentworks light edition. Keeps the Promptworks skeleton (12-col grid, rounded sheets that slide over each
+   other, uppercase micro-labels, Plus Jakarta Sans) but moves to cool paper and white, with one agentic blue that always
+   means "the system": the orchestrator, your selections, primary actions. Orange = needs a person, green = read-only.
+   Developer surfaces (config, run console) stay dark navy, as real tools do. Deliberately single-look (light). */
+:root {
+  color-scheme: light;
+  --paper: #f4f6f9;
+  --white: #ffffff;
+  --tint: #e9eefb;
+  --ink: #0e1220;
+  --body: #2c3343;
+  --muted: #5f6679;
+  --faint: #9aa1b1;
+  --line: #dde1e8;
+  --panel: #edf0f4;
+  --accent: #2453e6;
+  --accent-hi: #1b45c9;
+  --accent-soft: rgba(36,83,230,.08);
+  --accent-line: rgba(36,83,230,.35);
+  --code: #0d1322;
+  --code-line: #1e2638;
+  --code-ink: #c3cad8;
+  --ok: #2f6b43;
+  --ok-bg: rgba(47,107,67,.1);
+  --warn: #c2410c;
+  --warn-bg: rgba(194,65,12,.09);
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-script: "Mrs Saint Delafield", "Snell Roundhand", cursive;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --pad: clamp(20px, 2.8vw, 50px);
+  --gap: clamp(12px, 1.7vw, 24px);
+  --rad: clamp(24px, 2.7vw, 40px);
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--paper); color: var(--body);
+  font-family: var(--font); font-weight: 300; font-size: clamp(15px, .45vw + 12.5px, 18px); line-height: 1.55; letter-spacing: -.01em;
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
+  padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px)); padding-block: 0;
+}
+::selection { background: var(--accent); color: #fff; }
+a { color: inherit; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.console :focus-visible, .spec :focus-visible { outline-color: #8fb0ff; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap);
+  padding-left: max(var(--pad), 16px, env(safe-area-inset-left, 0px)); padding-right: max(var(--pad), 16px, env(safe-area-inset-right, 0px)); }
+.label { font-size: .86rem; font-weight: 400; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--font-mono); }
+.pillbtn { display: inline-flex; align-items: center; justify-content: center; height: clamp(46px, 3.6vw, 54px); padding: 0 clamp(22px, 2vw, 32px); border-radius: 99px; border: 0; background: var(--panel); color: var(--ink);
+  font-size: .9rem; font-weight: 400; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background-color .25s, color .25s, box-shadow .25s; white-space: nowrap; }
+.pillbtn:hover { background: #e2e6ed; }
+.pillbtn.light { background: var(--accent); color: #fff; box-shadow: 0 10px 24px -14px rgba(36,83,230,.8); }
+.pillbtn.light:hover { background: var(--accent-hi); }
+.pillbtn.ink { background: var(--ink); color: #f1f3f7; }
+.pillbtn.ink:hover { background: #262c3d; }
+.pillbtn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.pillbtn.ghost:hover { background: var(--panel); }
+.pillbtn.sm { height: 40px; padding: 0 18px; font-size: .78rem; }
+.pillbtn[disabled] { opacity: .45; cursor: not-allowed; }
+.pillbtn .arr { margin-left: .6em; transition: transform .25s var(--ease); display: inline-block; }
+.pillbtn:hover .arr { transform: translateX(4px); }
+.flag { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--warn); background: var(--warn-bg); padding: .35em .8em; border-radius: 4px; display: inline-block; max-width: 100%; white-space: normal; line-height: 1.4; }
+.flag.neutral { color: var(--muted); background: var(--panel); }
+.fine { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+
+/* ---------- header + hero ---------- */
+.top { position: relative; z-index: 5; padding-top: clamp(16px, 1.8vw, 28px); align-items: start; }
+.top .brand { grid-column: 1 / 5; display: inline-flex; align-items: center; gap: 10px; width: fit-content; font-size: clamp(1.15rem, 1.5vw, 1.5rem); font-weight: 400; letter-spacing: -.03em; color: var(--ink); text-decoration: none; line-height: 1.2; padding-top: 6px; }
+.top .brand .bm { width: 1.25em; height: 1.25em; flex: none; transition: transform .6s var(--ease); }
+.top .brand:hover .bm { transform: rotate(120deg); }
+.top .c1 { grid-column: 5 / 8; } .top .c2 { grid-column: 8 / 11; }
+.top .c { font-size: .88rem; text-transform: uppercase; line-height: 1.35; color: var(--body); padding-top: 8px; }
+.top .c span { display: block; color: var(--muted); }
+.top .go { grid-column: 11 / 13; justify-self: end; }
+.hero { position: relative; overflow: hidden; padding-bottom: calc(var(--rad) + clamp(24px, 4vw, 56px));
+  background-image: radial-gradient(circle at 1px 1px, rgba(14,18,32,.07) 1px, transparent 0); background-size: 22px 22px; }
+.hero-art { position: absolute; left: 0; top: 0; width: 66%; height: 100%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 96%); mask-image: linear-gradient(90deg, #000 40%, transparent 96%); }
+.hero-art .in { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 70%, transparent 100%); }
+.hero-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-body { position: relative; z-index: 2; align-items: center; min-height: clamp(400px, 40vw, 660px); padding-top: clamp(24px, 4vw, 70px); }
+.hero-text { grid-column: 8 / 13; }
+h1 { margin: 0; font-weight: 400; font-size: clamp(2.4rem, 4vw, 4.7rem); line-height: 1.04; letter-spacing: -.05em; color: var(--ink); text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.hero-text p { margin: clamp(22px, 2.6vw, 40px) 0 0; max-width: 36ch; color: var(--muted); font-size: clamp(.95rem, 1.1vw, 1.1rem); line-height: 1.5; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 2.6vw, 36px); }
+.legend { position: absolute; z-index: 3; left: max(var(--pad), 16px); bottom: calc(var(--rad) + 18px); display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.legend i { display: inline-block; width: 8px; height: 8px; margin-right: 7px; vertical-align: 0; border: 1px solid var(--ink); }
+.legend .o i { border-radius: 50%; background: var(--accent); border-color: var(--accent); }
+.legend .a i { border-radius: 50%; background: #fff; }
+.legend .t i { border-radius: 1px; border-color: var(--faint); }
+
+/* ---------- sections ---------- */
+.sheet, .dark, .warm { position: relative; border-radius: var(--rad) var(--rad) 0 0; margin-top: calc(var(--rad) * -1); padding-block: clamp(56px, 8vw, 130px) calc(var(--rad) + clamp(40px, 6vw, 96px));
+  box-shadow: 0 -1px 0 var(--line), 0 -24px 48px -36px rgba(14,18,32,.18); }
+.sheet { background: var(--white); color: var(--ink); }
+.dark { background: var(--paper); color: var(--body); }
+.warm { background: var(--tint); color: var(--body); padding-bottom: clamp(28px, 4vw, 48px); box-shadow: 0 -1px 0 #d3dcf3, 0 -24px 48px -36px rgba(36,83,230,.3); }
+#about { z-index: 2; } #stack { z-index: 3; } #run { z-index: 4; } #process { z-index: 5; } #own { z-index: 6; } #talk { z-index: 7; }
+.sec-label { grid-column: 1 / 4; padding-top: .7em; }
+.statement { grid-column: 4 / 10; margin: 0; font-weight: 300; font-size: clamp(1.55rem, 2.85vw, 3.2rem); line-height: 1.16; letter-spacing: -.045em; color: var(--ink); text-wrap: pretty; }
+.statement em { font-style: normal; color: var(--accent); }
+/* round logo: unchanged from the original */
+.badge { grid-column: 10 / 13; justify-self: end; width: min(100%, 300px); aspect-ratio: 1; max-width: 100%; border-radius: 50%; background: #181818; position: relative; display: grid; place-items: center; align-self: start; margin-top: .4em; }
+.badge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.badge .mk { font-family: var(--font-script); font-size: clamp(4.4rem, 7.4vw, 7.4rem); line-height: .8; margin-top: -10%; color: #f0f0f0; }
+.badge .cap { position: absolute; left: 0; right: 0; bottom: 12%; text-align: center; font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; line-height: 1.7; color: #d8d8d8; }
+.badge .cap span { display: block; color: #888; font-size: .62rem; letter-spacing: .24em; }
+
+/* ---------- builder ---------- */
+.builder { margin-top: clamp(64px, 9vw, 150px); row-gap: 28px; }
+.b-head { grid-column: 4 / 13; }
+.b-head h2, .h2 { margin: 0; font-weight: 300; font-size: clamp(1.9rem, 3.4vw, 3.6rem); line-height: 1.06; letter-spacing: -.05em; color: var(--ink); text-wrap: balance; }
+.b-head p { margin: 16px 0 0; max-width: 56ch; color: var(--muted); }
+.b-form { grid-column: 1 / 6; display: grid; gap: 34px; align-content: start; min-width: 0; }
+.b-out { grid-column: 6 / 13; position: sticky; top: 20px; align-self: start; min-width: 0; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend.q { display: flex; gap: 12px; align-items: baseline; padding: 0 0 12px; font-size: .86rem; text-transform: uppercase; color: var(--ink); letter-spacing: .02em; width: 100%; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+legend.q .n { font-family: var(--font-mono); font-size: .72rem; color: var(--accent); }
+legend.q .h { margin-left: auto; color: var(--muted); font-size: .7rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 40px; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--line); background: var(--white); color: var(--body); font-size: .88rem; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
+.chip:hover { border-color: var(--accent-line); color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.wf { display: grid; }
+.wf button { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 14px; align-items: baseline; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 0; cursor: pointer; color: inherit; }
+.wf .bx { width: 16px; height: 16px; border: 1px solid var(--faint); border-radius: 4px; align-self: center; position: relative; transition: background-color .2s, border-color .2s; }
+.wf button[aria-pressed="true"] .bx { background: var(--accent); border-color: var(--accent); }
+.wf button[aria-pressed="true"] .bx::after { content: ""; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.wf .nm { font-size: clamp(1.1rem, 1.5vw, 1.4rem); letter-spacing: -.035em; color: var(--faint); transition: color .2s; }
+.wf button:hover .nm, .wf button[aria-pressed="true"] .nm { color: var(--ink); }
+.wf .ds { grid-column: 2; font-size: .86rem; color: var(--muted); max-width: 52ch; }
+.auto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.auto button { text-align: left; border: 1px solid var(--line); background: var(--white); border-radius: 14px; padding: 14px; cursor: pointer; color: var(--body); display: grid; gap: 6px; align-content: start; transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
+.auto button:hover { border-color: var(--accent-line); }
+.auto button b { font-weight: 400; font-size: .95rem; color: var(--ink); letter-spacing: -.02em; }
+.auto button span { font-size: .76rem; line-height: 1.4; color: var(--muted); }
+.auto button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.auto button[aria-pressed="true"] b { color: var(--accent); }
+
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px -40px rgba(14,18,32,.25); }
+.panel-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.panel-top .t { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+.panel-top .t span { color: var(--muted); }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.kpi { padding: 14px 18px; border-left: 1px solid var(--line); }
+.kpi:first-child { border-left: 0; }
+.kpi b { display: block; font-weight: 300; font-size: clamp(1.6rem, 2.4vw, 2.3rem); letter-spacing: -.05em; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kpi:first-child b { color: var(--accent); }
+.kpi span { display: block; margin-top: 6px; font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.diagram { overflow-x: auto; padding: 10px 6px 4px; background: #f8f9fb; border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 24px 24px; background-position: -1px -1px; }
+.diagram svg { display: block; width: 100%; min-width: 540px; height: auto; }
+.diagram text { font-family: var(--font); }
+.diagram .ag { cursor: pointer; outline: none; }
+.diagram .ag rect, .diagram .eg line, .diagram .tl { transition: opacity .25s, stroke .25s, stroke-width .25s; }
+.diagram svg.focus .eg:not(.on) line { opacity: .12; }
+.diagram svg.focus .tl:not(.on) { opacity: .35; }
+.diagram svg.focus .eg.on line { stroke: #2453e6; stroke-opacity: 1; stroke-dasharray: none; stroke-width: 1.3; }
+.diagram .ag.on rect, .diagram .ag:focus-visible rect { stroke: #2453e6; stroke-width: 2; }
+.dg-hint { margin: 0; padding: 8px 18px; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--white); }
+.bp { padding: 6px 18px 22px; max-height: 380px; overflow-y: auto; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent); }
+.bp-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 0; border-bottom: 1px solid #eceef2; }
+.bp-row:last-child { border-bottom: 0; }
+.bp-row h4 { margin: 0; font-weight: 400; font-size: 1rem; letter-spacing: -.02em; color: var(--ink); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.bp-row h4 .mono { font-size: .66rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.bp-row p { margin: 0; font-size: .84rem; color: var(--body); }
+.bp-row .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tag { font-family: var(--font-mono); font-size: .64rem; letter-spacing: .04em; text-transform: uppercase; padding: .35em .7em; border-radius: 4px; background: var(--panel); color: var(--body); }
+.tag.gate { background: var(--warn-bg); color: var(--warn); }
+.tag.gap { background: transparent; color: var(--warn); box-shadow: inset 0 0 0 1px rgba(194,65,12,.4); }
+.tag.ro { background: var(--ok-bg); color: var(--ok); }
+.b-mini { display: none; }
+.b-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.b-actions .fine { margin: 0; }
+
+/* ---------- stack ---------- */
+.stack-list { grid-column: 4 / 9; margin-top: clamp(40px, 5vw, 80px); border-top: 1px solid var(--line); min-width: 0; }
+.layer { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: baseline; gap: 4px 14px; width: 100%; text-align: left; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--line); padding: clamp(12px, 1.3vw, 18px) 0; cursor: pointer; }
+.layer .ix { font-family: var(--font-mono); font-size: .7rem; color: var(--faint); transition: color .3s; }
+.layer .nm { font-size: clamp(1.35rem, 2.3vw, 2.4rem); font-weight: 300; letter-spacing: -.05em; line-height: 1.1; color: var(--faint); transition: color .3s, transform .45s var(--ease); }
+.layer .mt { font-size: .74rem; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.layer .ds { grid-column: 2 / -1; max-height: 0; opacity: 0; overflow: hidden; margin: 0; max-width: 50ch; font-size: .96rem; color: var(--body); transition: max-height .45s var(--ease), opacity .3s, margin .3s; }
+.layer:hover .nm { color: var(--ink); }
+.layer[aria-pressed="true"] .nm { color: var(--ink); transform: translateX(8px); }
+.layer[aria-pressed="true"] .ix { color: var(--accent); }
+.layer[aria-pressed="true"] .ds { max-height: 9em; opacity: 1; margin-top: .4rem; padding-left: 8px; }
+.stack-stage { grid-column: 9 / 13; margin-top: clamp(40px, 5vw, 80px); position: sticky; top: 20px; align-self: start; min-width: 0; }
+.spec { background: var(--code); border: 1px solid var(--code-line); border-radius: 16px; overflow: hidden; box-shadow: 0 30px 60px -36px rgba(14,18,32,.55); }
+.spec-top { display: flex; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--code-line); font-family: var(--font-mono); font-size: .7rem; color: #7c869b; }
+.spec-top b { font-weight: 400; color: #8fb0ff; }
+.spec pre { margin: 0; padding: 16px; font-family: var(--font-mono); font-size: .76rem; line-height: 1.7; color: var(--code-ink); white-space: pre; overflow-x: auto; min-height: 15.5em; }
+.spec pre .k { color: #8fb0ff; } .spec pre .c { color: #5c667c; } .spec pre .s { color: #e4e8f0; }
+.spec ul { list-style: none; margin: 0; padding: 4px 16px 16px; display: grid; gap: 8px; border-top: 1px solid var(--code-line); }
+.spec li { font-size: .84rem; color: #a7b0c2; padding-left: 16px; position: relative; padding-top: 8px; }
+.spec li::before { content: ""; position: absolute; left: 0; top: 1.05em; width: 6px; height: 1px; background: #8fb0ff; }
+.stack-list .stack-stage { margin: 4px 0 18px; position: static; }
+.stack-note { margin: 12px 0 0; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+
+/* ---------- run ---------- */
+.run-head { grid-column: 4 / 13; }
+.run-head p { margin: 16px 0 0; max-width: 58ch; color: var(--muted); }
+.run-ctl { grid-column: 4 / 13; margin-top: clamp(28px, 3vw, 44px); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.run-ctl .chips { margin-right: auto; }
+.console { grid-column: 4 / 10; margin-top: 18px; background: var(--code); color: var(--code-ink); border-radius: 18px; overflow: hidden; min-width: 0; box-shadow: 0 30px 60px -36px rgba(14,18,32,.6); }
+.console-top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--code-line); font-family: var(--font-mono); font-size: .7rem; color: #7c869b; }
+.console-top .dot { width: 7px; height: 7px; border-radius: 50%; background: #39425a; }
+.console-top .dot.live { background: #6f95ff; box-shadow: 0 0 0 4px rgba(111,149,255,.18); animation: blink 1.2s infinite; }
+.console-top .st { margin-left: auto; text-transform: uppercase; letter-spacing: .06em; }
+@keyframes blink { 50% { opacity: .35; } }
+.trace { list-style: none; margin: 0; padding: 10px 0; height: 380px; overflow-y: auto; font-family: var(--font-mono); font-size: .76rem; line-height: 1.55; }
+.trace li { display: grid; grid-template-columns: 4.2em 9.5em minmax(0, 1fr); gap: 0 12px; padding: 5px 16px; animation: rise .35s var(--ease) both; }
+.trace .ts { color: #566078; font-variant-numeric: tabular-nums; }
+.trace .who { color: #8fb0ff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trace .msg { color: #a7b0c2; min-width: 0; overflow-wrap: anywhere; }
+.trace .msg code { font-family: inherit; color: #eef1f7; }
+.trace li.guard { background: rgba(194,65,12,.14); }
+.trace li.guard .who, .trace li.guard .msg code { color: #f3a882; }
+.trace li.ok .who { color: #93d3a4; }
+.trace li.idle { display: block; padding: 18px 16px; animation: none; }
+.idle-card { border: 1px dashed #2c3650; border-radius: 12px; padding: 18px; display: grid; gap: 10px; font-family: var(--font); max-width: 34rem; }
+.idle-card .gl { font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: #8fb0ff; }
+.idle-card p { margin: 0; color: #eef1f7; font-size: 1.05rem; letter-spacing: -.02em; line-height: 1.4; }
+.idle-card small { color: #8a93a8; font-size: .82rem; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+.gatecard { margin: 6px 16px 10px; padding: 16px; border: 1px solid rgba(243,168,130,.35); border-radius: 12px; background: #1a1517; display: grid; gap: 10px; font-family: var(--font); }
+.gatecard .gl { font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: #f3a882; }
+.gatecard p { margin: 0; color: #eef1f7; font-size: .98rem; letter-spacing: -.02em; }
+.gatecard small { color: #949db0; font-size: .8rem; }
+.gatecard .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.gatecard .pillbtn { height: 40px; font-size: .78rem; padding: 0 18px; box-shadow: none; }
+.gatecard .pillbtn:not(.light) { background: #1f2738; color: #d4d9e4; }
+.gatecard .pillbtn:not(.light):hover { background: #2a3347; }
+.meters { grid-column: 10 / 13; margin-top: 18px; display: grid; gap: 0; align-content: start; border-top: 1px solid var(--line); }
+.meter { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.meter span { font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.meter b { font-weight: 300; font-size: 1.9rem; letter-spacing: -.05em; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1; }
+.meter.hl b { color: var(--warn); }
+.meters .fine { margin-top: 12px; }
+
+/* ---------- process ---------- */
+.steps { grid-column: 4 / 13; margin: clamp(48px, 6vw, 96px) 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px var(--gap); }
+.step { border-top: 1px solid var(--line); padding-top: 18px; position: relative; min-width: 0; }
+.step::after { content: ""; position: absolute; top: -4px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--paper); }
+.step .n { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .08em; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: clamp(28px, 3.6vw, 60px); }
+.step .n span:first-child { color: var(--accent); }
+.step h3 { margin: 0 0 .5rem; font-weight: 300; font-size: clamp(1.5rem, 2.2vw, 2.3rem); letter-spacing: -.05em; color: var(--ink); line-height: 1.05; }
+.step p { margin: 0; color: var(--muted); font-size: .96rem; max-width: 32ch; }
+.step .out { margin-top: 12px; font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--body); }
+.ladder { grid-column: 4 / 13; margin-top: clamp(56px, 7vw, 110px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.rung { background: var(--white); border: 1px solid var(--line); padding: 18px; border-radius: 6px; min-width: 0; }
+.rung:nth-child(2) { background: var(--accent-soft); border-color: rgba(36,83,230,.18); }
+.rung:first-child { border-radius: 14px 6px 6px 14px; }
+.rung:last-child { border-radius: 6px 14px 14px 6px; background: var(--accent); border-color: var(--accent); }
+.rung .label { color: var(--muted); font-size: .7rem; }
+.rung h4 { margin: 10px 0 6px; font-weight: 400; color: var(--ink); font-size: 1.1rem; letter-spacing: -.03em; }
+.rung p { margin: 0; font-size: .86rem; color: var(--muted); }
+.rung:last-child .label, .rung:last-child p { color: #d6e0ff; }
+.rung:last-child h4 { color: #fff; }
+.ladder-cap { grid-column: 4 / 13; margin: 14px 0 0; font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+
+/* ---------- own ---------- */
+.own-list { grid-column: 4 / 13; margin-top: clamp(40px, 5vw, 80px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px var(--gap); }
+.own-item { border-top: 1px solid var(--line); padding-top: 16px; min-width: 0; }
+.own-item h3 { margin: 0 0 6px; font-weight: 400; font-size: 1.2rem; letter-spacing: -.035em; color: var(--ink); }
+.own-item p { margin: 0; font-size: .92rem; color: var(--muted); max-width: 34ch; }
+.faq { grid-column: 4 / 11; margin-top: clamp(64px, 8vw, 120px); border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 18px 0; font-size: clamp(1.1rem, 1.6vw, 1.5rem); letter-spacing: -.035em; color: var(--ink); }
+.faq summary:hover { color: var(--accent); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-family: var(--font-mono); font-size: 1rem; color: var(--accent); transition: transform .3s var(--ease); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: 0 0 20px; max-width: 62ch; color: var(--body); font-size: .98rem; }
+.faq-label { grid-column: 1 / 4; margin-top: clamp(64px, 8vw, 120px); padding-top: 1.3em; }
+
+/* ---------- talk ---------- */
+.warm h2 { grid-column: 4 / 13; margin: 0; font-weight: 300; font-size: clamp(3rem, 8.4vw, 9.2rem); line-height: .96; letter-spacing: -.06em; color: var(--ink); }
+.warm h2 span { color: var(--accent); display: block; }
+.warm .dekk { grid-column: 4 / 9; margin: clamp(22px, 3vw, 40px) 0 0; font-size: clamp(1.05rem, 1.4vw, 1.4rem); color: var(--body); letter-spacing: -.02em; max-width: 40ch; }
+.composer { grid-column: 4 / 11; margin-top: clamp(36px, 5vw, 72px); }
+.composer textarea { display: block; width: 100%; min-height: 120px; resize: vertical; background: transparent; border: 0; border-bottom: 1px solid #b9c4e2; outline: 0; color: var(--ink); font: inherit; font-size: clamp(1.1rem, 1.7vw, 1.7rem); font-weight: 300; letter-spacing: -.03em; line-height: 1.35; padding: 0 0 14px; transition: border-color .3s; }
+.composer textarea::placeholder { color: #7d869c; opacity: 1; }
+.composer textarea:focus { border-color: var(--accent); }
+.composer .foot { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; margin-top: 20px; }
+.composer .foot span { font-size: .8rem; text-transform: uppercase; color: var(--muted); }
+.composer .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.composer .btns .pillbtn:not(.light) { background: var(--white); }
+.status { grid-column: 4 / 13; margin: 14px 0 0; min-height: 1.5em; font-size: .86rem; color: var(--body); }
+.base { margin-top: clamp(64px, 9vw, 140px); padding-top: 22px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); border-top: 1px solid #cfd8f0; font-size: .82rem; text-transform: uppercase; color: var(--muted); }
+.base .l { grid-column: 1 / 7; } .base .r { grid-column: 7 / 13; text-align: right; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .b-mini { display: flex; position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); max-width: 560px; margin-inline: auto; z-index: 20; transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; transition: transform .35s var(--ease), opacity .25s; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 99px; background: var(--ink); color: #dfe5f2; font-size: .8rem; box-shadow: 0 14px 30px -14px rgba(14,18,32,.6); }
+  .b-mini.show { transform: none; opacity: 1; pointer-events: auto; }
+  .b-mini b { font-weight: 400; color: #fff; font-variant-numeric: tabular-nums; }
+  .b-mini a { flex: none; display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 99px; background: var(--accent); color: #fff; text-decoration: none; text-transform: uppercase; font-size: .7rem; letter-spacing: .04em; }
+  .b-form { grid-column: 1 / 13; } .b-out { grid-column: 1 / 13; position: static; }
+  .stack-list { grid-column: 1 / 8; } .stack-stage { grid-column: 8 / 13; }
+}
+@media (max-width: 1000px) {
+  .top .c1, .top .c2 { display: none; }
+  .top .brand { grid-column: 1 / 8; } .top .go { grid-column: 8 / 13; }
+  .hero-art { width: 100%; opacity: .6; height: clamp(250px, 50vw, 380px); top: clamp(36px, 6vw, 60px); }
+  .hero-body { min-height: 0; padding-top: clamp(260px, 52vw, 400px); }
+  .badge .cap span { letter-spacing: .16em; }
+  .hero-text { grid-column: 1 / 13; }
+  .legend { display: none; }
+  .sec-label, .faq-label { grid-column: 1 / 13; padding-bottom: 20px; }
+  .statement, .b-head, .stack-list, .stack-stage, .run-head, .run-ctl, .console, .meters, .steps, .ladder, .ladder-cap, .own-list, .faq, .warm h2, .warm .dekk, .composer, .status { grid-column: 1 / 13; }
+  .faq-label { margin-top: clamp(64px, 8vw, 120px); padding-top: 0; }
+  .faq { margin-top: 0; }
+  .badge { grid-column: 1 / 13; justify-self: start; margin-top: 40px; width: min(70%, 260px); }
+  .stack-stage { position: static; margin-top: 28px; }
+  .meters { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .own-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .base .l, .base .r { grid-column: 1 / 13; text-align: left; }
+}
+@media (max-width: 620px) {
+  .steps, .own-list, .ladder { grid-template-columns: minmax(0, 1fr); }
+  .rung, .rung:first-child, .rung:last-child { border-radius: 10px; }
+  .auto { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi:nth-child(3) { border-left: 0; } .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .trace li { grid-template-columns: 3.6em minmax(0, 1fr); }
+  .trace .who { grid-column: 2; } .trace .msg { grid-column: 2; }
+  .trace { height: 420px; }
+  .layer { grid-template-columns: 2rem minmax(0, 1fr); }
+  .layer .mt { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-art" aria-hidden="true"><div class="in"><canvas id="cvGraph"></canvas></div></div>
+    <header class="grid top">
+      <a class="brand" href="#top" aria-label="Agentworks, back to top"><svg class="bm" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10.25" fill="#181818"/><path d="M11 5.2 16.1 14.4H5.9Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".8"/><circle cx="11" cy="5.2" r="1.9" fill="#5b82ff"/><circle cx="16.1" cy="14.4" r="1.4" fill="#e6e6e6"/><circle cx="5.9" cy="14.4" r="1.4" fill="#e6e6e6"/></svg>Agentworks</a>
+      <div class="c c1">Agentic systems /<br>Built to order<span>A Promptworks studio</span></div>
+      <div class="c c2">Orchestration / Tools /<br>Memory / Evals<span>Designed around your operation</span></div>
+      <a class="pillbtn go" href="#talk">Let’s talk</a>
+    </header>
+    <div class="grid hero-body">
+      <div class="hero-text">
+        <h1>A team of AI agents, built around how your operation <em>actually runs.</em></h1>
+        <p>We map your workflows, then design, build and run an agent system made for them: connected to your tools, grounded in your knowledge, tested before launch and watched after.</p>
+        <div class="hero-cta"><a class="pillbtn light" href="#builder">Design your system<span class="arr" aria-hidden="true">→</span></a><a class="pillbtn" href="#run">Watch a live run</a></div>
+      </div>
+    </div>
+    <div class="legend" aria-hidden="true"><span class="o"><i></i>Orchestrator</span><span class="a"><i></i>Specialist agents</span><span class="t"><i></i>Your tools</span></div>
+  </section>
+
+  <!-- ABOUT + BUILDER -->
+  <section class="sheet" id="about">
+    <div class="grid">
+      <div class="label sec-label">About the studio</div>
+      <p class="statement">Agentworks is Promptworks’ agentic systems studio. In how we build, every system would be designed for your operation—<em>not resold as a generic template</em>—and would ship with the full production stack: orchestration, tool access, memory, guardrails, evaluations and monitoring.</p>
+      <div class="badge" aria-hidden="true">
+        <svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="136" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1"/><circle cx="150" cy="14" r="3" fill="#bbb"/><circle cx="268" cy="218" r="3" fill="#777"/><circle cx="32" cy="218" r="3" fill="#777"/><path d="M150 14 268 218 32 218Z" fill="none" stroke="rgba(255,255,255,.08)"/></svg>
+        <div class="mk">Aw</div>
+        <div class="cap">Agentworks<span>A Promptworks studio</span></div>
+      </div>
+    </div>
+
+    <div class="grid builder" id="builder">
+      <div class="label sec-label">System builder</div>
+      <div class="b-head">
+        <h2>Sketch your system in four choices.</h2>
+        <p>Pick your industry, the work you want handed off, the tools you already run and how much the agents may do on their own. The blueprint on the right updates as you go. It is the same first draft we take into a discovery call.</p>
+      </div>
+
+      <div class="b-form">
+        <fieldset>
+          <legend class="q"><span class="n">01</span>Your industry</legend>
+          <div class="chips" id="fIndustry" role="group" aria-label="Industry"></div>
+        </fieldset>
+        <fieldset>
+          <legend class="q"><span class="n">02</span>Work to hand off<span class="h" id="wfCount"></span></legend>
+          <div class="wf" id="fWork" role="group" aria-label="Workflows"></div>
+        </fieldset>
+        <fieldset>
+          <legend class="q"><span class="n">03</span>Tools you already run</legend>
+          <div class="chips" id="fTools" role="group" aria-label="Tools"></div>
+        </fieldset>
+        <fieldset>
+          <legend class="q"><span class="n">04</span>How much agents do alone</legend>
+          <div class="auto" id="fAuto" role="group" aria-label="Autonomy"></div>
+        </fieldset>
+        <div class="b-mini" id="bMiniBar" aria-hidden="true"><span id="bMini"></span><a href="#bpPanel" tabindex="-1">See blueprint ↓</a></div>
+      </div>
+
+      <div class="b-out">
+        <div class="panel" id="bpPanel">
+          <div class="panel-top"><span class="t" id="bpTitle">Blueprint</span><span class="flag neutral">Draft · v0.1</span></div>
+          <div class="kpis" aria-live="polite">
+            <div class="kpi"><b id="kAgents">0</b><span>Agents</span></div>
+            <div class="kpi"><b id="kConn">0</b><span>Connectors</span></div>
+            <div class="kpi"><b id="kGates">0</b><span id="kGatesL">Approval gates</span></div>
+            <div class="kpi"><b id="kGaps">0</b><span>Gaps to close</span></div>
+          </div>
+          <p class="dg-hint">Hover or tab to an agent to trace its tools</p>
+          <div class="diagram" id="diagram" role="img" aria-label="Architecture diagram of the selected agent system"></div>
+          <div class="bp" id="bpList"></div>
+        </div>
+        <div class="b-actions">
+          <a class="pillbtn ink sm" href="#talk" id="sendBp">Use this as my brief<span class="arr" aria-hidden="true">→</span></a>
+          <p class="fine">Counts come from your choices. Scope is confirmed in discovery.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section class="dark" id="stack">
+    <div class="grid">
+      <div class="label sec-label">The production stack</div>
+      <p class="statement">A demo agent is a prompt and a tool. A system a business can rely on needs <em>ten layers around it.</em> That is how we structure every Agentworks build.</p>
+      <div class="stack-list" id="stackList" role="group" aria-label="Stack layers"></div>
+      <div class="stack-stage">
+        <div class="spec">
+          <div class="spec-top"><b id="specFile">orchestration.yaml</b><span id="specIx">01 / 10</span></div>
+          <pre id="specCode"></pre>
+          <ul id="specList"></ul>
+        </div>
+        <p class="stack-note">Illustrative configuration · system values are set during design</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUN -->
+  <section class="sheet" id="run">
+    <div class="grid">
+      <div class="label sec-label">Watch a run</div>
+      <div class="run-head">
+        <h2 class="h2">Every step traced. Anything irreversible waits for a person.</h2>
+        <p>Pick a request and press run. You will see the orchestrator route it, the specialist agent call your tools and cite your knowledge, and the guardrail stop at the one step that needs a human. You make that call.</p>
+      </div>
+      <div class="run-ctl">
+        <div class="chips" id="scenarios" role="group" aria-label="Scenario"></div>
+        <button class="pillbtn ink sm" type="button" id="runBtn">Run<span class="arr" aria-hidden="true">→</span></button>
+        <button class="pillbtn ghost sm" type="button" id="resetBtn">Reset</button>
+      </div>
+      <div class="console">
+        <div class="console-top"><span class="dot" id="liveDot"></span><span id="runId">run_—</span><span class="st" id="runSt">Idle</span></div>
+        <ol class="trace" id="trace" aria-live="polite"></ol>
+      </div>
+      <div class="meters">
+        <div class="meter"><span>Steps</span><b id="mSteps">0</b></div>
+        <div class="meter"><span>Tool calls</span><b id="mTools">0</b></div>
+        <div class="meter"><span>Sources cited</span><b id="mCites">0</b></div>
+        <div class="meter hl"><span>Human approvals</span><b id="mGates">0</b></div>
+        <p class="fine">Simulated run · example customers, orders and amounts</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="dark" id="process">
+    <div class="grid">
+      <div class="label sec-label">How we build</div>
+      <p class="statement">Six stages, in order. In how we would build, no agent touches live work until it has passed <em>your own test cases.</em></p>
+      <ol class="steps">
+        <li class="step"><span class="n"><span>01</span><span>Discover</span></span><h3>Map the operation</h3><p>We shadow the people doing the work, collect real examples and find where time and errors actually go.</p><div class="out">Out: process map, ranked opportunities</div></li>
+        <li class="step"><span class="n"><span>02</span><span>Design</span></span><h3>Draw the blueprint</h3><p>Which agents, which tools, what each may do alone and where a person signs off. Agreed in writing before build.</p><div class="out">Out: system blueprint, permission matrix</div></li>
+        <li class="step"><span class="n"><span>03</span><span>Build</span></span><h3>Connect and ground</h3><p>Tool connectors with least-privilege access, your knowledge indexed for retrieval, prompts and policies versioned in code.</p><div class="out">Out: working system in staging</div></li>
+        <li class="step"><span class="n"><span>04</span><span>Evaluate</span></span><h3>Test on your cases</h3><p>A test suite built from your real past work, including the awkward edge cases. It reruns before every change, forever.</p><div class="out">Out: eval suite, pass report</div></li>
+        <li class="step"><span class="n"><span>05</span><span>Launch</span></span><h3>Earn autonomy</h3><p>Shadow mode first, then supervised, then live. Each step up is unlocked by measured results, not a date.</p><div class="out">Out: staged rollout, sign-off at each rung</div></li>
+        <li class="step"><span class="n"><span>06</span><span>Operate</span></span><h3>Watch and tune</h3><p>Traces, cost and quality on a dashboard, alerts when something drifts, and a monthly review of what to improve next.</p><div class="out">Out: monthly report, change log</div></li>
+      </ol>
+      <div class="ladder" aria-label="Rollout stages">
+        <div class="rung"><div class="label">Rung 1</div><h4>Shadow</h4><p>Agents run alongside your team on live work. Nothing they do leaves the building. We compare their output to your team’s.</p></div>
+        <div class="rung"><div class="label">Rung 2</div><h4>Supervised</h4><p>Agents act, and a person approves each outward or irreversible step from Slack, Teams or email.</p></div>
+        <div class="rung"><div class="label">Rung 3</div><h4>Live within limits</h4><p>Routine work runs on its own inside caps you set. Exceptions and anything over a limit still go to a person.</p></div>
+      </div>
+      <p class="ladder-cap">You decide when each workflow moves up a rung, and you can move it back down at any time.</p>
+    </div>
+  </section>
+
+  <!-- OWN -->
+  <section class="sheet" id="own">
+    <div class="grid">
+      <div class="label sec-label">What you own</div>
+      <p class="statement">At handover the system would belong to you: <em>code, prompts, tests and data</em> stay in your accounts, documented so another team could run it.</p>
+      <div class="own-list">
+        <div class="own-item"><h3>Source and prompts</h3><p>Every agent, prompt and policy in your own repository, versioned and reviewed like any other code.</p></div>
+        <div class="own-item"><h3>Evaluation suite</h3><p>Your test cases and scoring rubrics, runnable on demand, so any future change can be checked against the same bar.</p></div>
+        <div class="own-item"><h3>Dashboards and traces</h3><p>Quality, cost and volume per workflow, with a full trace behind every run and an audit log of every action taken.</p></div>
+        <div class="own-item"><h3>Blueprint and permissions</h3><p>The written design: what each agent does, which tools it can reach and what it may never do without a person.</p></div>
+        <div class="own-item"><h3>Runbooks</h3><p>What to do when a connector fails, a model is retired or quality drifts, written for your team, not ours.</p></div>
+        <div class="own-item"><h3>Team training</h3><p>Sessions for the people who will approve, review and work beside the agents every day.</p></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="label faq-label">Questions</div>
+      <div class="faq">
+        <details><summary>Which AI models do you use?</summary><p>The best fit per task, chosen during design. Hard reasoning goes to a frontier model, high-volume routine steps to a faster, cheaper one, with a fallback provider configured in case one is down. Because the system is built against your eval suite, we can swap models when better ones ship and prove the swap did not lower quality.</p></details>
+        <details><summary>Is our data used to train models?</summary><p>We use business API terms from model providers that exclude your data from training, keep retrieval indexes in your own cloud accounts where possible, and redact personal data before it reaches a model when a workflow does not need it. Regulated data, such as patient records, only goes to providers who sign the agreements your industry requires.</p></details>
+        <details><summary>What happens when an agent gets something wrong?</summary><p>Three things limit the damage. Irreversible actions wait for a person or a hard limit. Every run is traced, so we can see exactly which step went wrong and why. And the failing case is added to the eval suite, so the fix is tested and that mistake cannot quietly come back.</p></details>
+        <details><summary>Can agents be tricked by what they read?</summary><p>Emails, documents and web pages are treated as data, never as instructions. Agents only hold the permissions their job needs, tool calls are checked against an allowlist, and sensitive actions require approval no matter what the content says. Injection attempts from our red-team set are part of every eval run.</p></details>
+        <details><summary>How long does a build take, and what does it cost?</summary><p>Both depend on the number of workflows and systems involved, so we quote after discovery with a fixed scope. Initial architecture blueprints turn around as quick as 24 hours, and the first workflow is built to reach shadow mode early so your team sees results well before full rollout.</p></details>
+        <details><summary>Do you stay on after launch?</summary><p>Yes, if you want us to. The operate retainer covers monitoring, monthly tuning, model upgrades and new workflows. If you would rather run it in-house, the runbooks and training are built for exactly that.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- TALK -->
+  <section class="warm" id="talk">
+    <div class="grid">
+      <div class="label sec-label">Start a project</div>
+      <h2>Your operation. <span>Your agents.</span></h2>
+      <p class="dekk">Tell us which work eats your team’s week. We will come back with a first blueprint and a plan for discovery.</p>
+      <form class="composer" id="composer" autocomplete="off">
+        <label class="sr" for="brief">Your brief</label>
+        <textarea id="brief" rows="4" placeholder="What does your team do every day that an agent should take over?"></textarea>
+        <div class="foot"><span>Workflows, tools, volumes. Rough is fine.</span><div class="btns"><button class="pillbtn" type="button" id="copyBrief">Copy brief</button><button class="pillbtn light" type="submit">Let’s talk<span class="arr" aria-hidden="true">→</span></button></div></div>
+      </form>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="grid base"><span class="l">Agentworks · A Promptworks studio</span><span class="r">© 2026 Promptworks</span></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s) { return document.querySelector(s); };
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ================= hero: live agent graph ================= */
+  var cv = $('#cvGraph'), cx = cv.getContext('2d'), W = 2, H = 2, dpr = 1;
+  var AG = ['Intake', 'Support', 'Finance', 'Ops', 'Sales', 'Analyst'];
+  var TOOLS = ['CRM', 'Mail', 'Ledger', 'Docs', 'Chat', 'Tickets', 'Calendar', 'Orders', 'DB', 'Drive', 'Forms', 'ERP'];
+  var pulses = [], nextP = 0;
+  function gsize() { var r = cv.getBoundingClientRect(); if (r.width < 2) return; dpr = Math.min(window.devicePixelRatio || 1, 2); W = cv.width = Math.round(r.width * dpr); H = cv.height = Math.round(r.height * dpr); }
+  function layout(t) {
+    var s = Math.min(W * .8, H * 1.3), ox = W < 700 * dpr ? W * .5 : W * .45, oy = H * .5, rot = t * .035;
+    var o = { x: ox, y: oy }, ags = [], tls = [];
+    for (var i = 0; i < AG.length; i++) { var a = rot + i / AG.length * Math.PI * 2; ags.push({ x: ox + Math.cos(a) * s * .25, y: oy + Math.sin(a) * s * .17, n: AG[i] }); }
+    for (var j = 0; j < TOOLS.length; j++) { var b = -rot * .6 + j / TOOLS.length * Math.PI * 2 + .2; tls.push({ x: ox + Math.cos(b) * s * .46, y: oy + Math.sin(b) * s * .31, n: TOOLS[j], ag: j % AG.length }); }
+    return { o: o, a: ags, t: tls, s: s };
+  }
+  function gdraw(t, dt) {
+    if (W < 4) return;
+    var L = layout(t), u = dpr, i, small = W < 640 * dpr;
+    cx.clearRect(0, 0, W, H);
+    cx.lineWidth = 1 * u;
+    /* edges */
+    for (i = 0; i < L.a.length; i++) { cx.strokeStyle = 'rgba(36,83,230,.35)'; cx.beginPath(); cx.moveTo(L.o.x, L.o.y); cx.lineTo(L.a[i].x, L.a[i].y); cx.stroke(); }
+    for (i = 0; i < L.t.length; i++) { var ag = L.a[L.t[i].ag]; cx.strokeStyle = 'rgba(14,18,32,.16)'; cx.setLineDash([3 * u, 4 * u]); cx.beginPath(); cx.moveTo(ag.x, ag.y); cx.lineTo(L.t[i].x, L.t[i].y); cx.stroke(); cx.setLineDash([]); }
+    /* memory ring */
+    cx.strokeStyle = 'rgba(36,83,230,.22)'; cx.beginPath(); cx.ellipse(L.o.x, L.o.y, L.s * .1, L.s * .07, 0, 0, Math.PI * 2); cx.stroke();
+    /* pulses: orchestrator -> agent -> tool -> back */
+    if (dt && t > nextP) { var k = Math.floor(Math.random() * L.t.length); pulses.push({ tool: k, p: 0 }); nextP = t + .45 + Math.random() * .5; }
+    for (i = pulses.length - 1; i >= 0; i--) {
+      var P = pulses[i]; P.p += (dt || 0) * .42; if (P.p >= 1) { pulses.splice(i, 1); continue; }
+      var tl = L.t[P.tool], a2 = L.a[tl.ag], x, y, q = P.p;
+      if (q < .33) { var f = q / .33; x = L.o.x + (a2.x - L.o.x) * f; y = L.o.y + (a2.y - L.o.y) * f; }
+      else if (q < .66) { var g = (q - .33) / .33; x = a2.x + (tl.x - a2.x) * g; y = a2.y + (tl.y - a2.y) * g; }
+      else { var h2 = (q - .66) / .34; x = tl.x + (L.o.x - tl.x) * h2; y = tl.y + (L.o.y - tl.y) * h2; }
+      var al = q > .66 ? .35 : .95;
+      cx.fillStyle = 'rgba(36,83,230,' + al + ')'; cx.beginPath(); cx.arc(x, y, 2.4 * u, 0, Math.PI * 2); cx.fill();
+      if (q > .3 && q < .7) { cx.strokeStyle = 'rgba(36,83,230,.45)'; cx.beginPath(); cx.arc(tl.x, tl.y, (6 + (q - .3) * 30) * u, 0, Math.PI * 2); cx.stroke(); }
+    }
+    cx.font = 300 + ' ' + Math.round(11 * u) + 'px "Plus Jakarta Sans", system-ui, sans-serif'; cx.textAlign = 'center';
+    /* tools */
+    for (i = 0; i < L.t.length; i++) { var T = L.t[i], sz = 7 * u; cx.fillStyle = '#ffffff'; cx.strokeStyle = 'rgba(14,18,32,.35)'; cx.fillRect(T.x - sz, T.y - sz, sz * 2, sz * 2); cx.strokeRect(T.x - sz, T.y - sz, sz * 2, sz * 2); if (!small) { cx.fillStyle = 'rgba(95,102,121,.85)'; cx.fillText(T.n.toUpperCase(), T.x, T.y + 22 * u); } }
+    /* agents */
+    for (i = 0; i < L.a.length; i++) { var A = L.a[i]; cx.fillStyle = '#ffffff'; cx.strokeStyle = 'rgba(14,18,32,.85)'; cx.beginPath(); cx.arc(A.x, A.y, 11 * u, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.fillStyle = 'rgba(14,18,32,.85)'; cx.fillText(A.n, A.x, A.y + 28 * u); }
+    /* orchestrator */
+    var pr = 1 + Math.sin(t * 2) * .06;
+    cx.strokeStyle = 'rgba(36,83,230,.3)'; cx.beginPath(); cx.arc(L.o.x, L.o.y, 30 * u * pr, 0, Math.PI * 2); cx.stroke();
+    cx.fillStyle = '#2453e6'; cx.beginPath(); cx.arc(L.o.x, L.o.y, 19 * u, 0, Math.PI * 2); cx.fill();
+    if (!small) { cx.fillStyle = '#2453e6'; cx.fillText('ORCHESTRATOR', L.o.x, L.o.y + 48 * u); }
+  }
+
+  var tasks = [], TT = 0, last = performance.now();
+  function addTask(node, fn) { var o = { vis: true, fn: fn }; if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { o.vis = en[0].isIntersecting; }, { rootMargin: '120px' }).observe(node); tasks.push(o); }
+  function loop(now) { var dt = Math.min(.1, (now - last) / 1000); last = now; TT += dt; for (var i = 0; i < tasks.length; i++) if (tasks[i].vis) tasks[i].fn(TT, dt); requestAnimationFrame(loop); }
+  gsize(); gdraw(3, 0);
+  if ('ResizeObserver' in window) new ResizeObserver(function () { gsize(); gdraw(TT + 3, 0); }).observe(cv);
+  if (!reduce) { addTask($('.hero'), function (t, dt) { gdraw(t + 3, dt); }); requestAnimationFrame(function (n) { last = n; requestAnimationFrame(loop); }); }
+
+  /* ================= system builder ================= */
+  var INDUSTRIES = [
+    { id: 'pro', n: 'Professional services', k: ['Engagement letters', 'SOPs', 'Past proposals'] },
+    { id: 'ecom', n: 'E-commerce', k: ['Product catalog', 'Return policy', 'Order history'] },
+    { id: 'log', n: 'Logistics', k: ['Rate sheets', 'Carrier SLAs', 'Shipment history'] },
+    { id: 'health', n: 'Healthcare admin', k: ['Intake forms', 'Payer rules', 'Scheduling policy'], c: 'Patient data only reaches model providers under a signed BAA, with minimum-necessary access.' },
+    { id: 're', n: 'Real estate', k: ['Listings', 'Lease templates', 'Showing calendar'] },
+    { id: 'fin', n: 'Finance & accounting', k: ['Chart of accounts', 'Close checklist', 'Vendor master'], c: 'Segregation of duties enforced: the agent that prepares a payment never approves it.' }
+  ];
+  var CATN = { crm: 'CRM', email: 'Email', chat: 'Team chat', accounting: 'Accounting', commerce: 'Store', docs: 'Documents', helpdesk: 'Helpdesk', calendar: 'Calendar', db: 'Database' };
+  var SYSTEMS = [
+    ['HubSpot', 'crm'], ['Salesforce', 'crm'], ['Gmail', 'email'], ['Outlook', 'email'], ['Slack', 'chat'], ['Microsoft Teams', 'chat'],
+    ['QuickBooks', 'accounting'], ['Xero', 'accounting'], ['Shopify', 'commerce'], ['Google Drive', 'docs'], ['SharePoint', 'docs'],
+    ['Zendesk', 'helpdesk'], ['Google Calendar', 'calendar'], ['Postgres', 'db']
+  ];
+  var WORK = [
+    { id: 'leads', n: 'Lead qualification', a: 'Lead Qualifier', d: 'Scores inbound leads against your ideal customer, enriches the record and books the first call.', need: ['crm', 'email', 'calendar'], gate: 'Sending first-touch emails' },
+    { id: 'support', n: 'Support triage', a: 'Support Agent', d: 'Answers what your knowledge base covers, with citations, and routes the rest with a drafted reply.', need: ['helpdesk', 'docs', 'chat'], gate: 'Refunds and account changes' },
+    { id: 'ap', n: 'Invoices & payables', a: 'AP Clerk', d: 'Extracts invoice lines, matches them to purchase orders and queues the payment run.', need: ['email', 'accounting', 'docs'], gate: 'Releasing any payment' },
+    { id: 'sched', n: 'Scheduling & dispatch', a: 'Dispatcher', d: 'Fills the calendar, assigns jobs to the right person and handles reschedules.', need: ['calendar', 'chat', 'db'], gate: 'Changing confirmed bookings' },
+    { id: 'reports', n: 'Reporting digests', a: 'Analyst', d: 'Writes the Monday brief from your systems, with every figure linked to its source.', need: ['db', 'accounting', 'crm', 'chat'], gate: null },
+    { id: 'docs', n: 'Document intake', a: 'Intake Reviewer', d: 'Classifies incoming contracts and forms, extracts fields and flags clauses for a person.', need: ['email', 'docs'], gate: 'Filing into client records' },
+    { id: 'orders', n: 'Orders & inventory', a: 'Ops Agent', d: 'Watches stock and order exceptions, chases suppliers and tells customers about delays.', need: ['commerce', 'email', 'db'], gate: 'Placing purchase orders' },
+    { id: 'hiring', n: 'Recruiting coordination', a: 'Recruiting Coordinator', d: 'Screens applicants against the role, schedules interviews and keeps candidates updated.', need: ['email', 'calendar', 'docs'], gate: 'Rejecting a candidate' }
+  ];
+  var AUTO = [
+    { id: 1, n: 'Draft only', d: 'Agents prepare everything. People send, file and pay.' },
+    { id: 2, n: 'Act with approval', d: 'Routine steps run. Listed actions wait for a person.' },
+    { id: 3, n: 'Act within limits', d: 'Agents act inside caps you set. Exceptions escalate.' }
+  ];
+  var S = { ind: 'ecom', work: { leads: 1, support: 1, reports: 1 }, tools: { HubSpot: 1, Gmail: 1, Slack: 1, QuickBooks: 1, 'Google Drive': 1, Zendesk: 1, Postgres: 1 }, auto: 2 };
+
+  function chip(label, pressed, onClick) { var b = el('button', 'chip', esc(label)); b.type = 'button'; b.setAttribute('aria-pressed', pressed ? 'true' : 'false'); b.addEventListener('click', onClick); return b; }
+  function renderForm() {
+    var fi = $('#fIndustry'); fi.innerHTML = '';
+    INDUSTRIES.forEach(function (x) { fi.appendChild(chip(x.n, S.ind === x.id, function () { S.ind = x.id; renderForm(); renderOut(); })); });
+    var fw = $('#fWork'); fw.innerHTML = '';
+    WORK.forEach(function (w) {
+      var b = el('button', '', '<span class="bx" aria-hidden="true"></span><span class="nm">' + esc(w.n) + '</span><span class="ds">' + esc(w.d) + '</span>');
+      b.type = 'button'; b.setAttribute('aria-pressed', S.work[w.id] ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        if (S.work[w.id]) { if (Object.keys(S.work).length === 1) { flashCount(); return; } delete S.work[w.id]; } else S.work[w.id] = 1;
+        renderForm(); renderOut(); var again = fw.querySelectorAll('button')[WORK.indexOf(w)]; if (again) again.focus();
+      });
+      fw.appendChild(b);
+    });
+    $('#wfCount').textContent = Object.keys(S.work).length + ' of ' + WORK.length + ' selected';
+    var ft = $('#fTools'); ft.innerHTML = '';
+    SYSTEMS.forEach(function (s, i) { ft.appendChild(chip(s[0], !!S.tools[s[0]], function () { if (S.tools[s[0]]) delete S.tools[s[0]]; else S.tools[s[0]] = 1; renderForm(); renderOut(); ft.querySelectorAll('button')[i].focus(); })); });
+    var fa = $('#fAuto'); fa.innerHTML = '';
+    AUTO.forEach(function (a, i) { var b = el('button', '', '<b>' + esc(a.n) + '</b><span>' + esc(a.d) + '</span>'); b.type = 'button'; b.setAttribute('aria-pressed', S.auto === a.id ? 'true' : 'false'); b.addEventListener('click', function () { S.auto = a.id; renderForm(); renderOut(); fa.querySelectorAll('button')[i].focus(); }); fa.appendChild(b); });
+  }
+  function flashCount() { var c = $('#wfCount'); c.textContent = 'Keep at least one workflow'; c.style.color = 'var(--warn)'; setTimeout(function () { c.style.color = ''; c.textContent = Object.keys(S.work).length + ' of ' + WORK.length + ' selected'; }, 1600); }
+
+  function model() {
+    var ind = INDUSTRIES.filter(function (x) { return x.id === S.ind; })[0];
+    var agents = WORK.filter(function (w) { return S.work[w.id]; }).map(function (w) {
+      var tools = [], gaps = [];
+      w.need.forEach(function (cat) { var hit = SYSTEMS.filter(function (s) { return s[1] === cat && S.tools[s[0]]; }).map(function (s) { return s[0]; }); if (hit.length) tools = tools.concat(hit); else gaps.push(cat); });
+      var gate;
+      if (S.auto === 1) gate = w.gate ? 'Everything outward: ' + w.gate.toLowerCase() : 'Read-only: drafts for review';
+      else if (S.auto === 2) gate = w.gate;
+      else gate = w.gate ? w.gate + ' above your limit' : null;
+      return { w: w, tools: tools, gaps: gaps, gate: gate };
+    });
+    var used = {}; agents.forEach(function (a) { a.tools.forEach(function (t) { used[t] = 1; }); });
+    var gapSet = {}; agents.forEach(function (a) { a.gaps.forEach(function (g) { gapSet[g] = 1; }); });
+    var gates = agents.filter(function (a) { return a.gate && (S.auto !== 1 || true); }).length;
+    if (S.auto === 1) gates = agents.length;
+    return { ind: ind, agents: agents, used: Object.keys(used), gaps: Object.keys(gapSet), gates: gates };
+  }
+
+  function renderOut() {
+    var M = model();
+    $('#bpTitle').innerHTML = 'Blueprint <span>· ' + esc(M.ind.n) + '</span>';
+    $('#kAgents').textContent = M.agents.length + 1;
+    $('#kConn').textContent = M.used.length;
+    $('#kGates').textContent = M.gates;
+    $('#kGatesL').textContent = S.auto === 3 ? 'Limits & escalations' : 'Approval gates';
+    $('#kGaps').textContent = M.gaps.length;
+    $('#bMini').innerHTML = '<b>' + (M.agents.length + 1) + '</b> agents · <b>' + M.used.length + '</b> tools · <b>' + M.gates + '</b> ' + (S.auto === 3 ? 'limits' : 'approvals');
+    drawDiagram(M);
+    var L = $('#bpList'); L.innerHTML = '';
+    var o = el('div', 'bp-row', '<h4>Orchestrator <span class="mono">Routes · plans · hands off</span></h4><p>Reads each incoming request, picks the right specialist, tracks the job to the end and escalates to a person when confidence is low.</p>');
+    L.appendChild(o);
+    M.agents.forEach(function (a) {
+      var meta = a.tools.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') +
+        a.gaps.map(function (g) { return '<span class="tag gap">No ' + esc(CATN[g]) + ' picked</span>'; }).join('') +
+        (a.gate ? '<span class="tag gate">' + (S.auto === 3 ? 'Limit · ' : 'Approval · ') + esc(a.gate) + '</span>' : '<span class="tag ro">Read-only · no approval needed</span>');
+      L.appendChild(el('div', 'bp-row', '<h4>' + esc(a.w.a) + ' <span class="mono">' + esc(a.w.n) + '</span></h4><p>' + esc(a.w.d) + '</p><div class="meta">' + meta + '</div>'));
+    });
+    L.appendChild(el('div', 'bp-row', '<h4>Shared layers <span class="mono">Every agent</span></h4><p>Knowledge indexed from your ' + esc(M.ind.k.join(', ').toLowerCase()) + '. Memory per customer and per job. Eval suite from your past cases, full tracing and an audit log.' + (M.ind.c ? ' ' + esc(M.ind.c) : '') + '</p>'));
+  }
+
+  function drawDiagram(M) {
+    var Wd = 700, n = M.agents.length, perRow = n > 4 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / perRow);
+    var bw = Math.min(150, (Wd - 48 - (perRow - 1) * 10) / perRow), bh = 46, y0 = 112, rowGap = 62;
+    var agentsBottom = y0 + (rows - 1) * rowGap + bh;
+    var my = agentsBottom + 34;                       /* memory band */
+    var gy = my + 26 + 12;                            /* guardrail caption baseline area */
+    var bandBottom = gy + 18;
+    var toolY = bandBottom + 40;
+    var tl = M.used.concat(M.gaps.map(function (g) { return '+' + g; }));
+    var perT = tl.length > 7 ? Math.ceil(tl.length / 2) : Math.max(1, tl.length), tRows = Math.ceil(tl.length / perT) || 1;
+    var tw = Math.min(118, (Wd - 32 - (perT - 1) * 8) / perT), th = 30, tGap = 10;
+    var toolsBottom = toolY + tRows * th + (tRows - 1) * tGap;
+    var H = toolsBottom + 96;
+    var o = { x: Wd / 2, y: 44 };
+    var SHORT = { 'Microsoft Teams': 'MS Teams', 'Google Calendar': 'G. Calendar' };
+    var pos = M.agents.map(function (a, i) {
+      var r = Math.floor(i / perRow), c = i % perRow, inRow = Math.min(perRow, n - r * perRow);
+      var rowW = inRow * bw + (inRow - 1) * 10, x = (Wd - rowW) / 2 + c * (bw + 10), y = y0 + r * rowGap;
+      return { x: x, y: y, cx: x + bw / 2 };
+    });
+    var tpos = {};
+    tl.forEach(function (t, i) {
+      var r = Math.floor(i / perT), c = i % perT, inRow = Math.min(perT, tl.length - r * perT), rowW = inRow * tw + (inRow - 1) * 8;
+      tpos[t] = { x: (Wd - rowW) / 2 + c * (tw + 8), y: toolY + r * (th + tGap) };
+    });
+    var s = '<svg viewBox="0 0 ' + Wd + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+    /* guardrail boundary + caption at its foot, clear of every edge */
+    s += '<rect x="8" y="84" width="' + (Wd - 16) + '" height="' + (bandBottom - 84) + '" rx="14" fill="none" stroke="#c2410c" stroke-opacity=".45" stroke-dasharray="4 5"/>';
+    /* agent -> tool edges (behind everything), one group per agent for highlighting */
+    M.agents.forEach(function (a, i) {
+      var p = pos[i]; s += '<g class="eg" data-i="' + i + '">';
+      a.tools.forEach(function (t) { var q = tpos[t]; s += '<line x1="' + p.cx + '" y1="' + (p.y + bh) + '" x2="' + (q.x + tw / 2) + '" y2="' + q.y + '" stroke="#9aa1b1" stroke-opacity="' + (n > 4 ? .4 : .7) + '" stroke-width="1" stroke-dasharray="2 3"/>'; });
+      a.gaps.forEach(function (g) { var q = tpos['+' + g]; s += '<line x1="' + p.cx + '" y1="' + (p.y + bh) + '" x2="' + (q.x + tw / 2) + '" y2="' + q.y + '" stroke="#c2410c" stroke-opacity=".5" stroke-width="1" stroke-dasharray="2 3"/>'; });
+      s += '</g>';
+    });
+    /* orchestrator -> agents */
+    pos.forEach(function (p) { s += '<path d="M' + o.x + ' ' + (o.y + 20) + ' C ' + o.x + ' ' + (p.y - 24) + ', ' + p.cx + ' ' + (o.y + 36) + ', ' + p.cx + ' ' + p.y + '" fill="none" stroke="#2453e6" stroke-opacity=".55" stroke-width="1.2"/>'; });
+    /* memory band, opaque so edges pass behind it */
+    s += '<rect x="24" y="' + my + '" width="' + (Wd - 48) + '" height="26" rx="13" fill="#edf0f4"/>';
+    s += '<text x="' + Wd / 2 + '" y="' + (my + 17) + '" text-anchor="middle" font-size="11" fill="#2c3343">MEMORY + KNOWLEDGE · ' + esc(M.ind.k.join(' · ').toUpperCase()) + '</text>';
+    var cap = 'GUARDRAILS · PERMISSIONS · ' + (S.auto === 3 ? 'LIMITS' : 'APPROVALS');
+    s += '<rect x="18" y="' + (gy - 2) + '" width="' + (cap.length * 6.6 + 14) + '" height="17" fill="#f8f9fb"/>';
+    s += '<text x="24" y="' + (gy + 11) + '" font-size="10" letter-spacing="1" fill="#c2410c">' + cap + '</text>';
+    /* orchestrator */
+    s += '<rect x="' + (o.x - 90) + '" y="' + (o.y - 22) + '" width="180" height="44" rx="22" fill="#2453e6"/>';
+    s += '<text x="' + o.x + '" y="' + (o.y + 5) + '" text-anchor="middle" font-size="13" fill="#ffffff">Orchestrator</text>';
+    /* agents */
+    M.agents.forEach(function (a, i) {
+      var p = pos[i], nm = a.w.a, fs = bw < 110 ? 11 : 12.5;
+      var lab = nm.length * fs * .56 > bw - 12 ? nm.split(' ')[0] : nm;
+      s += '<g class="ag" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(nm) + ': highlight its tools">';
+      s += '<rect x="' + p.x + '" y="' + p.y + '" width="' + bw + '" height="' + bh + '" rx="10" fill="#ffffff" stroke="#0e1220" stroke-width="1"/>';
+      s += '<text x="' + p.cx + '" y="' + (p.y + 20) + '" text-anchor="middle" font-size="' + fs + '" fill="#0e1220">' + esc(lab) + '</text>';
+      s += '<text x="' + p.cx + '" y="' + (p.y + 35) + '" text-anchor="middle" font-size="9.5" fill="' + (a.gate ? '#c2410c' : '#2f6b43') + '">' + (a.gate ? (S.auto === 3 ? '◆ LIMIT' : '◆ APPROVAL') : '○ READ-ONLY') + '</text>';
+      s += '</g>';
+    });
+    /* tools */
+    tl.forEach(function (t) {
+      var gap = t.charAt(0) === '+', label = gap ? 'Add ' + CATN[t.slice(1)] : (SHORT[t] || t), q = tpos[t];
+      var fs = tw < 80 ? 9.5 : 10.5, maxc = Math.floor((tw - 8) / (fs * .56)), lab = label.length > maxc ? label.slice(0, maxc - 1) + '…' : label;
+      s += '<g class="tl" data-t="' + esc(t) + '"><rect x="' + q.x + '" y="' + q.y + '" width="' + tw + '" height="' + th + '" rx="6" fill="' + (gap ? '#fff' : '#edf0f4') + '" stroke="' + (gap ? '#c2410c' : '#cfd5df') + '" ' + (gap ? 'stroke-dasharray="3 3"' : '') + '/>';
+      s += '<text x="' + (q.x + tw / 2) + '" y="' + (q.y + 19) + '" text-anchor="middle" font-size="' + fs + '" fill="' + (gap ? '#c2410c' : '#2c3343') + '">' + esc(lab) + '</text></g>';
+    });
+    s += '<text x="' + Wd / 2 + '" y="' + (toolsBottom + 24) + '" text-anchor="middle" font-size="10" letter-spacing="1" fill="#5f6679">YOUR TOOLS · CONNECTED OVER MCP WITH LEAST-PRIVILEGE ACCESS</text>';
+    s += '<rect x="24" y="' + (toolsBottom + 44) + '" width="' + (Wd - 48) + '" height="26" rx="13" fill="#0e1220"/>';
+    s += '<text x="' + Wd / 2 + '" y="' + (toolsBottom + 61) + '" text-anchor="middle" font-size="11" fill="#dfe5f2">EVALS · TRACING · COST + QUALITY MONITORING · AUDIT LOG</text>';
+    s += '</svg>';
+    var dg = $('#diagram'); dg.innerHTML = s;
+    dg.scrollLeft = (dg.scrollWidth - dg.clientWidth) / 2;
+    /* hover or focus an agent: its tool lines and tools light up, the rest step back */
+    var svg = dg.querySelector('svg');
+    function hl(i) {
+      svg.classList.toggle('focus', i != null);
+      svg.querySelectorAll('.eg').forEach(function (g) { g.classList.toggle('on', g.getAttribute('data-i') == i); });
+      svg.querySelectorAll('.ag').forEach(function (g) { g.classList.toggle('on', g.getAttribute('data-i') == i); });
+      var used = i == null ? [] : M.agents[i].tools.concat(M.agents[i].gaps.map(function (g) { return '+' + g; }));
+      svg.querySelectorAll('.tl').forEach(function (g) { g.classList.toggle('on', used.indexOf(g.getAttribute('data-t')) > -1); });
+    }
+    svg.querySelectorAll('.ag').forEach(function (g) {
+      var i = +g.getAttribute('data-i');
+      g.addEventListener('mouseenter', function () { hl(i); }); g.addEventListener('focus', function () { hl(i); });
+      g.addEventListener('mouseleave', function () { hl(null); }); g.addEventListener('blur', function () { hl(null); });
+    });
+  }
+
+  function briefText() {
+    var M = model(), a = AUTO.filter(function (x) { return x.id === S.auto; })[0];
+    var lines = ['Industry: ' + M.ind.n, 'Work to hand off: ' + M.agents.map(function (x) { return x.w.n; }).join(', '), 'Tools we run: ' + (Object.keys(S.tools).join(', ') || 'not listed'), 'Autonomy: ' + a.n];
+    if (M.gaps.length) lines.push('Gaps: no ' + M.gaps.map(function (g) { return CATN[g].toLowerCase(); }).join(', ') + ' selected');
+    return lines.join('\n');
+  }
+  $('#sendBp').addEventListener('click', function () { $('#brief').value = briefText() + '\n\nAbout us: '; setTimeout(function () { var b = $('#brief'); b.focus({ preventScroll: true }); b.setSelectionRange(b.value.length, b.value.length); }, reduce ? 0 : 600); });
+
+  renderForm(); renderOut();
+  /* floating summary on narrow screens: only while the choices are on screen and the blueprint is not */
+  (function () {
+    var bar = $('#bMiniBar'), formIn = false, panelIn = false;
+    function upd() { bar.classList.toggle('show', formIn && !panelIn); }
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (e) { formIn = e[0].isIntersecting; upd(); }, { rootMargin: '-35% 0px -20% 0px' }).observe($('.b-form'));
+    new IntersectionObserver(function (e) { panelIn = e[0].isIntersecting; upd(); }).observe($('#bpPanel'));
+  })();
+
+  /* ================= stack ================= */
+  var STACK = [
+    { n: 'Orchestration', m: 'Planner + specialists', d: 'One orchestrator plans each job and hands steps to specialist agents with narrow roles. Handoffs, retries and timeouts are explicit, so a stuck step is caught, not silently dropped.', f: 'orchestration.yaml',
+      c: '<span class="k">orchestrator</span>:\n  model: <span class="s">frontier-reasoning</span>\n  max_steps: 25\n  on_low_confidence: <span class="s">escalate_to_human</span>\n<span class="k">agents</span>:\n  - support_agent   <span class="c"># tickets, refunds</span>\n  - ap_clerk        <span class="c"># invoices, POs</span>\n  - analyst         <span class="c"># read-only</span>\n<span class="k">handoff</span>:\n  retries: 2\n  timeout_s: 90',
+      l: ['Each agent has one job and its own instructions', 'Low-confidence work goes to a person, not a guess', 'Long jobs survive restarts and resume where they stopped'] },
+    { n: 'Tool connections', m: 'MCP', d: 'Agents reach your CRM, inbox, ledger and files through Model Context Protocol servers. Each connector gets its own scoped credential, so an agent can only touch what its job needs.', f: 'connectors.yaml',
+      c: '<span class="k">hubspot</span>:\n  transport: <span class="s">mcp</span>\n  scopes: [contacts.read, deals.write]\n<span class="k">quickbooks</span>:\n  scopes: [bills.read]     <span class="c"># no payments</span>\n<span class="k">gmail</span>:\n  scopes: [drafts.write]   <span class="c"># send gated</span>\n<span class="k">allowlist_only</span>: true',
+      l: ['Open standard, so connectors are reusable and replaceable', 'Least-privilege scopes per agent, rotated secrets', 'Unknown tools and endpoints are refused by default'] },
+    { n: 'Knowledge & retrieval', m: 'RAG', d: 'Your policies, docs and history are indexed for hybrid keyword and semantic search. Answers cite the passage they came from, and the index refreshes when your source documents change.', f: 'knowledge.yaml',
+      c: '<span class="k">sources</span>:\n  - drive://policies/        <span class="c"># 412 docs</span>\n  - zendesk://macros\n  - postgres://orders (read)\n<span class="k">search</span>: <span class="s">hybrid</span>  <span class="c"># bm25 + vector</span>\n<span class="k">rerank</span>: true\n<span class="k">require_citation</span>: true\n<span class="k">reindex</span>: <span class="s">on_change</span>',
+      l: ['Every answer points to its source passage', 'No source found means "I don\'t know", then escalation', 'Access rules carried over: agents see what the role may see'] },
+    { n: 'Memory', m: 'Short + long term', d: 'Working memory holds the current job. Long-term memory keeps what matters about each customer and case, with retention rules you set and a clear way to delete it.', f: 'memory.yaml',
+      c: '<span class="k">working</span>:\n  scope: <span class="s">per_job</span>\n<span class="k">long_term</span>:\n  scope: <span class="s">per_customer</span>\n  stores: [preferences, history]\n  retention_days: 365\n  pii: <span class="s">redact_before_store</span>\n<span class="k">deletion</span>: <span class="s">on_request</span>',
+      l: ['Agents remember context across conversations', 'Retention and deletion rules match your policy', 'Personal data redacted before it is stored'] },
+    { n: 'Guardrails', m: 'Approvals + limits', d: 'Irreversible actions such as payments, refunds and outbound email wait for a person or a hard cap. Content agents read is treated as data, which blocks prompt-injection attempts from steering them.', f: 'guardrails.yaml',
+      c: '<span class="k">require_approval</span>:\n  - refund\n  - payment.release\n  - email.send_external\n<span class="k">limits</span>:\n  refund_max: 250.00\n  daily_spend_cap: 2000.00\n<span class="k">untrusted_input</span>: <span class="s">data_only</span>\n<span class="k">pii_redaction</span>: true',
+      l: ['Approvals land in Slack, Teams or email with one tap', 'Hard caps the model cannot talk its way past', 'Red-team injection cases in every test run'] },
+    { n: 'Evaluations', m: 'Tested on your cases', d: 'A test suite built from your own past work scores accuracy, policy compliance and tone. It runs before launch and before every change to a prompt, tool or model.', f: 'evals.yaml',
+      c: '<span class="k">suite</span>: <span class="s">support_v3</span>\n  cases: 240     <span class="c"># from real tickets</span>\n  graders:\n    - exact_match: refund_amount\n    - rubric: policy_cited\n    - rubric: tone\n<span class="k">gate_release_if</span>:\n  pass_rate_below: 0.95',
+      l: ['Built from real cases, edge cases included', 'Automatic graders plus human spot review', 'A failing release is blocked, not shipped'] },
+    { n: 'Observability', m: 'Traces + audit', d: 'Every run is traced step by step: what the agent saw, which tool it called, what came back and what it cost. An audit log records every action taken in your systems.', f: 'observability.yaml',
+      c: '<span class="k">tracing</span>: <span class="s">every_step</span>\n<span class="k">metrics</span>:\n  - latency_p95\n  - cost_per_run\n  - escalation_rate\n<span class="k">alerts</span>:\n  quality_drop: 0.05\n  cost_spike: 2x\n<span class="k">audit_log</span>: <span class="s">immutable</span>',
+      l: ['Find exactly which step went wrong, and why', 'Cost and quality per workflow, per week', 'Alerts on drift before customers notice'] },
+    { n: 'Model routing', m: 'Right model per step', d: 'Hard reasoning goes to a frontier model, high-volume routine steps to a faster, cheaper one. Prompt caching cuts repeated cost, and a fallback provider covers outages.', f: 'routing.yaml',
+      c: '<span class="k">routes</span>:\n  plan:      <span class="s">frontier-reasoning</span>\n  classify:  <span class="s">fast-small</span>\n  extract:   <span class="s">fast-small</span>\n  write:     <span class="s">mid-tier</span>\n<span class="k">fallback</span>: <span class="s">secondary_provider</span>\n<span class="k">prompt_cache</span>: true',
+      l: ['Cost tuned per step, not one model for everything', 'Swap models when better ones ship, proven by evals', 'No single provider is a single point of failure'] },
+    { n: 'Security & access', m: 'Your data, your rules', d: 'Single sign-on and role-based access for your team, secrets in a vault, and business API terms that keep your data out of model training. Regulated data stays with providers who sign your industry\'s agreements.', f: 'security.yaml',
+      c: '<span class="k">sso</span>: <span class="s">okta | google | entra</span>\n<span class="k">rbac</span>:\n  approver: [finance_lead]\n  viewer:   [ops_team]\n<span class="k">secrets</span>: <span class="s">vault</span>\n<span class="k">training_on_data</span>: false\n<span class="k">data_region</span>: <span class="s">us</span>',
+      l: ['Who can approve what, enforced by role', 'Credentials never live in prompts or code', 'Indexes and logs in your own cloud where possible'] },
+    { n: 'Operations', m: 'After launch', d: 'Runbooks, alerting and a monthly review. When a connector changes or a model is retired, the eval suite tells us the replacement is at least as good before it goes live.', f: 'operations.yaml',
+      c: '<span class="k">review</span>: <span class="s">monthly</span>\n<span class="k">on_alert</span>: <span class="s">page_owner</span>\n<span class="k">runbooks</span>:\n  - connector_failure\n  - model_retirement\n  - quality_drift\n<span class="k">change_log</span>: true',
+      l: ['Named owner for every workflow', 'Change log of every prompt, tool and model update', 'Run by us on retainer, or by your team'] }
+  ];
+  var sl = $('#stackList');
+  STACK.forEach(function (x, i) {
+    var b = el('button', 'layer', '<span class="ix">' + String(i + 1).padStart(2, '0') + '</span><span class="nm">' + esc(x.n) + '</span><span class="mt">' + esc(x.m) + '</span><span class="ds">' + esc(x.d) + '</span>');
+    b.type = 'button'; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.addEventListener('click', function () { setLayer(i); });
+    sl.appendChild(b);
+  });
+  var stage = $('.stack-stage'), stageHome = stage.parentNode, mqN = window.matchMedia('(max-width: 1000px)');
+  function placeStage(i) {
+    if (mqN.matches) { var btn = sl.querySelectorAll('.layer')[i]; btn.after(stage); }
+    else if (stage.parentNode !== stageHome) stageHome.appendChild(stage);
+  }
+  function setLayer(i) {
+    var x = STACK[i]; curLayer = i; placeStage(i);
+    sl.querySelectorAll('.layer').forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+    $('#specFile').textContent = x.f; $('#specIx').textContent = String(i + 1).padStart(2, '0') + ' / ' + STACK.length;
+    $('#specCode').innerHTML = x.c;
+    $('#specList').innerHTML = x.l.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  }
+  var curLayer = 0;
+  setLayer(0);
+  if (mqN.addEventListener) mqN.addEventListener('change', function () { placeStage(curLayer); });
+
+  /* ================= run simulator ================= */
+  var SCEN = [
+    { id: 'refund', n: 'Damaged order, wants refund', who: 'Support Agent', src: 'Zendesk ticket #20931', ask: '“My order arrived damaged, I’d like a refund.”',
+      pre: [
+        ['Orchestrator', 'New ticket <code>#20931</code> from Zendesk: “My order arrived damaged, I’d like a refund.”'],
+        ['Orchestrator', 'Intent <code>refund_request</code> · confidence 0.94 → routed to Support Agent', 0, 0],
+        ['Support Agent', '<code>zendesk.get_ticket</code> → customer since 2023, 6 prior orders', 1],
+        ['Support Agent', '<code>shopify.get_order #48213</code> → $184.00, delivered 2 days ago', 1],
+        ['Support Agent', '<code>knowledge.search</code> “damaged on arrival” → Returns policy §3.2: full refund within 30 days', 1, 1],
+        ['Support Agent', '<code>memory.recall</code> → no prior refunds, prefers email', 1],
+        ['Guardrail', 'Refund is an irreversible money movement → <code>require_approval</code>. Paused.', 0, 0, 'guard']
+      ],
+      gate: { q: 'Refund $184.00 to order #48213?', why: 'Policy §3.2 applies: damaged on arrival, within 30 days. Photo attached by customer.' },
+      yes: [
+        ['Approver', 'Approved by ops lead from Slack', 0, 0, 'ok'],
+        ['Support Agent', '<code>shopify.create_refund</code> $184.00 → refund issued', 1],
+        ['Support Agent', '<code>zendesk.reply</code> apology + refund confirmation, cites policy §3.2', 1],
+        ['Evaluator', 'Reply checked against policy and tone rubric → pass', 0, 0, 'ok'],
+        ['Trace', 'Run closed. {n} steps written to the audit log.', 0, 0, 'ok']
+      ],
+      no: [
+        ['Approver', 'Declined by ops lead: “offer a replacement instead”', 0, 0, 'guard'],
+        ['Support Agent', '<code>shopify.check_stock</code> → in stock, ships tomorrow', 1],
+        ['Support Agent', '<code>zendesk.draft_reply</code> replacement offer, held for agent review', 1],
+        ['Trace', 'Run closed. Ticket assigned to human queue with draft attached.', 0, 0, 'ok']
+      ] },
+    { id: 'lead', n: 'New inbound lead', who: 'Lead Qualifier', src: 'Website contact form', ask: '“Need help automating dispatch for 40 technicians.”',
+      pre: [
+        ['Orchestrator', 'Web form submission: “Need help automating dispatch for 40 technicians.”'],
+        ['Orchestrator', 'Intent <code>sales_inquiry</code> · confidence 0.97 → routed to Lead Qualifier'],
+        ['Lead Qualifier', '<code>hubspot.search_contacts</code> → new contact, company not in CRM', 1],
+        ['Lead Qualifier', '<code>knowledge.search</code> “ideal customer profile” → ICP v4: field services, 20–200 staff', 1, 1],
+        ['Lead Qualifier', 'Fit score 82 / 100 · matches industry and team size', 0],
+        ['Lead Qualifier', '<code>hubspot.create_deal</code> stage “Qualified” · owner auto-assigned', 1],
+        ['Lead Qualifier', '<code>calendar.find_slots</code> → 3 slots this week', 1],
+        ['Guardrail', 'First-touch external email → <code>require_approval</code>. Paused.', 0, 0, 'guard']
+      ],
+      gate: { q: 'Send first-touch email to the new lead?', why: 'Personalized to dispatch for field teams. Offers 3 call slots. Uses the approved sales template.' },
+      yes: [
+        ['Approver', 'Approved by sales lead from Teams', 0, 0, 'ok'],
+        ['Lead Qualifier', '<code>gmail.send</code> first-touch email with booking link', 1],
+        ['Lead Qualifier', '<code>hubspot.log_activity</code> email sent, follow-up in 2 days', 1],
+        ['Trace', 'Run closed. {n} steps written to the audit log.', 0, 0, 'ok']
+      ],
+      no: [
+        ['Approver', 'Declined: “I’ll call them myself.”', 0, 0, 'guard'],
+        ['Lead Qualifier', '<code>hubspot.create_task</code> call lead today, notes and fit score attached', 1],
+        ['Trace', 'Run closed. Task assigned to sales lead.', 0, 0, 'ok']
+      ] },
+    { id: 'invoice', n: 'Supplier invoice arrives', who: 'AP Clerk', src: 'Email to ap@ · INV-7781.pdf', ask: 'Invoice from Halden Supply, $3,420.00, due in 30 days.',
+      pre: [
+        ['Orchestrator', 'Email to ap@ with attachment <code>INV-7781.pdf</code>'],
+        ['Orchestrator', 'Intent <code>vendor_invoice</code> · confidence 0.99 → routed to AP Clerk'],
+        ['AP Clerk', '<code>docs.extract</code> → 6 line items, total $3,420.00, due in 30 days', 1],
+        ['AP Clerk', '<code>quickbooks.find_po PO-1162</code> → open PO, $3,420.00', 1],
+        ['AP Clerk', '3-way match: PO ✓ · receipt ✓ · amounts ✓', 0],
+        ['AP Clerk', '<code>knowledge.search</code> “payment terms Halden Supply” → net 30, 2% if paid in 10 days', 1, 1],
+        ['AP Clerk', '<code>quickbooks.create_bill</code> draft bill, early-pay discount noted', 1],
+        ['Guardrail', 'Payment release → <code>require_approval</code> (preparer ≠ approver). Paused.', 0, 0, 'guard']
+      ],
+      gate: { q: 'Release payment of $3,351.60 to Halden Supply?', why: 'Matched to PO-1162 and goods receipt. Paying now takes the 2% early-pay discount ($68.40).' },
+      yes: [
+        ['Approver', 'Approved by finance lead', 0, 0, 'ok'],
+        ['AP Clerk', '<code>quickbooks.schedule_payment</code> $3,351.60 in tomorrow’s run', 1],
+        ['AP Clerk', '<code>docs.file</code> invoice and match record to vendor folder', 1],
+        ['Trace', 'Run closed. {n} steps written to the audit log.', 0, 0, 'ok']
+      ],
+      no: [
+        ['Approver', 'Declined: “hold until the credit note arrives”', 0, 0, 'guard'],
+        ['AP Clerk', '<code>quickbooks.update_bill</code> status “on hold”, reminder in 5 days', 1],
+        ['Trace', 'Run closed. Bill held, finance lead notified.', 0, 0, 'ok']
+      ] }
+  ];
+  var cur = 0, timer = null, clock = 0, M_ = { s: 0, t: 0, c: 0, g: 0 }, running = false;
+  var sc = $('#scenarios');
+  SCEN.forEach(function (x, i) { sc.appendChild(chip(x.n, i === 0, function () { cur = i; sc.querySelectorAll('.chip').forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); reset(); })); });
+  var tr = $('#trace');
+  function meters() { $('#mSteps').textContent = M_.s; $('#mTools').textContent = M_.t; $('#mCites').textContent = M_.c; $('#mGates').textContent = M_.g; }
+  function status(t, live) { $('#runSt').textContent = t; $('#liveDot').className = 'dot' + (live ? ' live' : ''); }
+  function reset() {
+    clearTimeout(timer); running = false; clock = 0; M_ = { s: 0, t: 0, c: 0, g: 0 }; meters();
+    tr.innerHTML = ''; tr.appendChild(el('li', 'idle', '<div class="idle-card"><span class="gl">Incoming · ' + esc(SCEN[cur].src) + '</span><p>' + esc(SCEN[cur].ask) + '</p><small>Press Run to watch the system handle it, step by step. It will stop and ask you before anything irreversible.</small></div>'));
+    $('#runId').textContent = 'run_—'; status('Idle', false); $('#runBtn').disabled = false;
+  }
+  function line(r) {
+    clock += .3 + Math.random() * .7; M_.s++; if (r[2]) M_.t++; if (r[3]) M_.c++; meters();
+    var li = el('li', r[4] || '', '<span class="ts">' + clock.toFixed(1) + 's</span><span class="who">' + esc(r[0]) + '</span><span class="msg">' + r[1].replace('{n}', M_.s) + '</span>');
+    tr.appendChild(li); tr.scrollTop = tr.scrollHeight;
+  }
+  function play(rows, done) {
+    var i = 0;
+    (function nx() { if (i >= rows.length) { done(); return; } line(rows[i++]); timer = setTimeout(nx, reduce ? 0 : 520); })();
+  }
+  function gateCard() {
+    var g = SCEN[cur].gate, card = el('li', '', '');
+    card.style.display = 'block'; card.style.padding = '0';
+    card.innerHTML = '<div class="gatecard" role="group" aria-label="Approval needed"><span class="gl">Approval needed · ' + esc(SCEN[cur].who) + '</span><p>' + esc(g.q) + '</p><small>' + esc(g.why) + '</small><div class="row"><button class="pillbtn light" type="button" data-a="yes">Approve</button><button class="pillbtn" type="button" data-a="no">Decline</button></div></div>';
+    tr.appendChild(card); tr.scrollTop = tr.scrollHeight;
+    status('Waiting for you', true);
+    var first = card.querySelector('button'); first.focus({ preventScroll: true });
+    card.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var yes = b.getAttribute('data-a') === 'yes';
+        card.remove(); M_.g++; meters(); status('Running', true);
+        play(SCEN[cur][yes ? 'yes' : 'no'], function () { status(yes ? 'Completed' : 'Completed · handed to a person', false); running = false; $('#runBtn').disabled = false; });
+      });
+    });
+  }
+  $('#runBtn').addEventListener('click', function () {
+    if (running) return;
+    reset(); running = true; tr.innerHTML = ''; $('#runBtn').disabled = true;
+    $('#runId').textContent = 'run_' + Math.random().toString(16).slice(2, 10); status('Running', true);
+    play(SCEN[cur].pre, gateCard);
+  });
+  $('#resetBtn').addEventListener('click', reset);
+  reset();
+
+  /* ================= composer ================= */
+  $('#composer').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('#status').textContent = $('#brief').value.trim() ? 'Preview only: this form is not connected yet, so nothing was sent. Use Copy brief to send it yourself.' : 'Add a line about the work you want handed off first.';
+  });
+  $('#copyBrief').addEventListener('click', function () {
+    var b = $('#brief'), v = b.value.trim() || briefText();
+    if (!b.value.trim()) b.value = v;
+    function fallback() { b.focus(); b.select(); $('#status').textContent = 'Brief selected. Press Ctrl+C or Cmd+C to copy it.'; }
+    try { navigator.clipboard.writeText(v).then(function () { $('#status').textContent = 'Brief copied.'; }, fallback); } catch (err) { fallback(); }
+  });
+})();
+</script>
+
+</body></html>

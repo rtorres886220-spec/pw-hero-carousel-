@@ -7,7 +7,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium, type Browser, type Page } from 'playwright';
-import { FIELD_NOTE_CARDS } from '../src/data/studioData';
+import { FIELD_NOTE_CARDS, WORK_PROJECTS } from '../src/data/studioData';
 import {
   computeUnifiedScrollMetrics,
   mapCardIndexToScrollY,
@@ -180,4 +180,28 @@ test('each hero project is a single keyboard stop', async () => {
   assert.ok(labels.length > 0);
   assert.equal(new Set(labels).size, labels.length, `duplicate stops: ${labels.join(', ')}`);
   await page.context().close();
+});
+
+test('Work page lists every project and each card opens its case study', async () => {
+  const context = await browser.newContext({ viewport: DESKTOP });
+  const page = await context.newPage();
+  await page.goto(`${BASE_URL}#work`, { waitUntil: 'load' });
+  await page.waitForSelector('#work-page');
+
+  const cards = page.locator('#work-page [role="listitem"] button');
+  assert.equal(await cards.count(), WORK_PROJECTS.length);
+
+  for (const project of WORK_PROJECTS) {
+    await page.getByRole('button', { name: project.title }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor();
+    assert.equal(await dialog.locator('h2').innerText(), project.title);
+    assert.equal(
+      await dialog.locator('a[target="_blank"]').getAttribute('href'),
+      project.link?.href
+    );
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+  }
+  await context.close();
 });

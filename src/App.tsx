@@ -11,6 +11,7 @@ import {
 import ErrorBoundary from './components/ErrorBoundary';
 import NavPreviewModal from './components/NavPreviewModal';
 import PricesPage from './components/PricesPage';
+import WorkPage from './components/WorkPage';
 import { type StudioView } from './components/StudioHeader';
 import StudioHero from './components/StudioHero';
 import {
@@ -22,7 +23,10 @@ import { installSmoothScroll, scrollToY } from './utils/smoothScroll';
 
 function readViewFromHash(): StudioView {
   if (typeof window === 'undefined') return 'hero';
-  return window.location.hash.toLowerCase() === '#prices' ? 'prices' : 'hero';
+  const hash = window.location.hash.toLowerCase();
+  if (hash === '#prices') return 'prices';
+  if (hash === '#work') return 'work';
+  return 'hero';
 }
 
 export default function App() {
@@ -92,6 +96,9 @@ export default function App() {
     if (activeView === 'prices') {
       setRootSurfaceBackground(DAYLIGHT_BG);
       document.title = 'Prices — Promptworks Studio';
+    } else if (activeView === 'work') {
+      setRootSurfaceBackground(DAYLIGHT_BG);
+      document.title = 'Selected Work — Promptworks Studio';
     } else {
       document.title = baseTitleRef.current;
     }
@@ -111,6 +118,23 @@ export default function App() {
       window.history.pushState(null, '', '#prices');
     }
     setActiveView('prices');
+    scrollToY(0, false);
+  }, [activeView]);
+
+  const openWork = useCallback(() => {
+    setActiveNavModal(null);
+    pendingScrollToCarouselRef.current = false;
+    setRootSurfaceBackground(DAYLIGHT_BG);
+
+    if (activeView === 'work') {
+      scrollToY(0, getScrollBehavior() === 'smooth');
+      return;
+    }
+
+    if (window.location.hash.toLowerCase() !== '#work') {
+      window.history.pushState(null, '', '#work');
+    }
+    setActiveView('work');
     scrollToY(0, false);
   }, [activeView]);
 
@@ -149,9 +173,13 @@ export default function App() {
         openPrices();
         return;
       }
+      if (key === 'WORK') {
+        openWork();
+        return;
+      }
       setActiveNavModal(NAV_MODAL_DATA[key]);
     },
-    [openPrices]
+    [openPrices, openWork]
   );
 
   const handleCloseNavModal = useCallback(() => {
@@ -204,6 +232,21 @@ export default function App() {
                 className="w-full"
               >
                 <PricesPage
+                  onBackHome={() => openHero(false)}
+                  onNavSelect={handleNavSelect}
+                  isModalOpen={Boolean(activeNavModal)}
+                />
+              </motion.div>
+            ) : activeView === 'work' ? (
+              <motion.div
+                key="work-view"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+                className="w-full"
+              >
+                <WorkPage
                   onBackHome={() => openHero(false)}
                   onNavSelect={handleNavSelect}
                   isModalOpen={Boolean(activeNavModal)}

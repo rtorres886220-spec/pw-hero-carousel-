@@ -9,10 +9,17 @@ import {
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import PrismaticContactButton from './PrismaticContactButton';
 
-export type StudioView = 'hero' | 'prices';
+export type StudioView = 'hero' | 'prices' | 'work';
 
 // Matches Tailwind's `md` breakpoint (48rem), where the mobile overlay is hidden
 const DESKTOP_MEDIA_QUERY = '(min-width: 48rem)';
+
+function isCurrentLink(view: StudioView, link: string): boolean {
+  return (
+    (view === 'prices' && link === 'PRICES') ||
+    (view === 'work' && link === 'WORK')
+  );
+}
 
 interface StudioHeaderProps {
   headerRef?: RefObject<HTMLElement | null>;
@@ -94,7 +101,7 @@ export default function StudioHeader({
           className="hidden md:flex md:absolute md:left-1/2 md:-translate-x-1/2 md:-translate-y-[4px] items-center gap-8 lg:gap-[62px] text-[11px] font-medium tracking-[0.03em] text-ink"
         >
           {NAV_LINKS.map((link) => {
-            const isCurrent = activeView === 'prices' && link === 'PRICES';
+            const isCurrent = isCurrentLink(activeView, link);
             return (
               <button
                 key={link}
@@ -176,8 +183,7 @@ export default function StudioHeader({
                       className="mt-6 flex flex-col divide-y divide-ink/10"
                     >
                       {NAV_LINKS.map((link, idx) => {
-                        const isCurrent =
-                          activeView === 'prices' && link === 'PRICES';
+                        const isCurrent = isCurrentLink(activeView, link);
                         return (
                           <button
                             key={link}

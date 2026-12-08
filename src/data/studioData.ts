@@ -16,12 +16,18 @@ export interface PortfolioProject {
   video?: string;
   poster?: string;
   fallbackGradient: string;
-  year: string;
+  year?: string;
   client: string;
   discipline: string;
-  location: string;
+  location?: string;
   story: string;
   credits: readonly PortfolioCredit[];
+  /** Short card blurb for the Work grid. */
+  summary?: string;
+  /** Overrides the drawer's credits heading. */
+  detailsHeading?: string;
+  /** Outbound link shown under the story in the drawer. */
+  link?: { label: string; href: string };
 }
 
 interface FieldNoteCardItem {
@@ -37,12 +43,14 @@ export const NAV_LINKS = [
   'PRICES',
   'TALENTS',
   'SERVICES',
+  'WORK',
   'GALLERY',
 ] as const;
 
 type NavLinkKey = (typeof NAV_LINKS)[number];
 export type NavActionKey = NavLinkKey | 'CONTACT';
-type NavModalKey = Exclude<NavActionKey, 'PRICES'>;
+// PRICES and WORK are full views, not preview modals
+type NavModalKey = Exclude<NavActionKey, 'PRICES' | 'WORK'>;
 
 interface NavModalHighlight {
   label: string;
@@ -153,6 +161,132 @@ export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
       { role: 'Still Life', name: 'North Light' },
       { role: 'Production', name: 'Warsaw Lab' },
     ],
+  },
+];
+
+// Selected Work: six case studies transferred from the PW portfolio repo
+// (src/data/portfolio.ts). Year and location are not in the source, so they
+// are left unset rather than invented.
+export const WORK_PROJECTS: readonly PortfolioProject[] = [
+  {
+    id: 'libra-design-system',
+    tag: '01 · DESIGN SYSTEMS',
+    title: 'Promptworks Libra',
+    image: '/assets/work/libra-poster.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+    client: 'Libra · A Promptworks studio',
+    discipline: 'Design Systems · Typography · Token Architecture',
+    summary:
+      'Hand-set design system architecture, optical type scales, and dual-polarity tokens.',
+    story:
+      'Promptworks Libra — the hand-set design system practice of Promptworks Studio: optical type scales, dual-polarity tokens, measured components, and 1:1 Figma-to-code parity shown across six colour systems drawn from one moodboard.',
+    detailsHeading: 'Project Details',
+    credits: [
+      { role: 'Client', name: 'Libra · A Promptworks studio' },
+      { role: 'Scope', name: 'Product UI & Design System' },
+    ],
+    link: { label: 'View Libra Showcase', href: '/assets/aistudio/Libra_showcase__1__1ed8e1b1.html' },
+  },
+  {
+    id: 'agentworks-studio',
+    tag: '02 · AGENTIC SYSTEMS',
+    title: 'Agentworks',
+    image: '/assets/work/agentworks-poster.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+    client: 'Agentworks · A Promptworks studio',
+    discipline: 'Agentic Systems · Web Design · Product UI',
+    summary:
+      'Bespoke AI agent teams built around how your operation actually runs.',
+    story:
+      'Promptworks’ agentic systems studio—designing, building, and operating bespoke multi-agent teams wired to your tools, grounded in your knowledge, tested against your real cases, and shipped with the full 10-layer production stack.',
+    detailsHeading: 'Project Details',
+    credits: [
+      { role: 'Client', name: 'Agentworks · A Promptworks studio' },
+      { role: 'Scope', name: 'Product UI & Design System' },
+    ],
+    link: { label: 'View Agentworks Showcase', href: '/assets/aistudio/Agentworks_8db8565e.html' },
+  },
+  {
+    id: 'material-product-overview',
+    tag: '03 · PRODUCT UI',
+    title: 'Material',
+    image: '/assets/work/material-poster.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+    client: 'Material',
+    discipline: 'Product UI · Web Design · Design System',
+    summary:
+      'Automated SEC filing monitor and disclosure drift platform.',
+    story:
+      'Product flagship and interactive specification dossier for Material—an SEC filing monitor that checks 9 EDGAR form types every 6 hours, flags 16 categories of disclosure change, and links every claim back to the exact verbatim passage.',
+    detailsHeading: 'Project Details',
+    credits: [
+      { role: 'Client', name: 'Material' },
+      { role: 'Scope', name: 'Product UI & Design System' },
+    ],
+    link: { label: 'View Material Showcase', href: '/assets/aistudio/Material_Product_Overview_2f53fc65.html' },
+  },
+  {
+    id: 'osmolality-launch',
+    tag: '04 · PRODUCT LAUNCH',
+    title: 'Osmolality',
+    image: '/assets/work/osmolality-poster.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+    client: 'Osmolality⁺',
+    discipline: 'Product Launch · Web Design · Real-Time 3D',
+    summary:
+      'Precision athlete hydration. Measure what you lose, match what you drink.',
+    story:
+      'Launch site for Osmolality⁺, a precision athlete-hydration bottle designed to analyze what’s in your drink, sample sweat salt, check two-hand hydration telemetry, and estimate gut load—all inside a double-wall steel and titanium design, shown on a live 3D model of the bottle.',
+    detailsHeading: 'Project Details',
+    credits: [
+      { role: 'Client', name: 'Osmolality⁺' },
+      { role: 'Scope', name: 'Web Design & Art Direction' },
+    ],
+    link: { label: 'Visit Osmolality Site', href: 'https://osmolality.promptworkstudio.com/' },
+  },
+  {
+    id: 'vidioai-studio',
+    tag: '05 · VIDEO PRODUCTION',
+    title: 'VidioAi',
+    image: '/assets/work/vidioai-poster.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+    client: 'VidioAi · A Promptworks Studio',
+    discipline: 'Video Production · Web Design · Creative Tooling',
+    summary:
+      'Studio-grade video production for brands that can’t afford second best.',
+    story:
+      'Promptworks’ end-to-end video production practice—structured to deliver product launches, ads, explainers, social campaigns, training, investor films, and sales content at a polished, client-ready standard as fast as 24 hours.',
+    detailsHeading: 'Project Details',
+    credits: [
+      { role: 'Client', name: 'VidioAi · A Promptworks Studio' },
+      { role: 'Scope', name: 'Web Design & Art Direction' },
+    ],
+    link: { label: 'View VidioAi Showcase', href: '/assets/aistudio/VidioAi_4b0768b1.html' },
+  },
+  {
+    id: 'sidekick-product-overview',
+    tag: '06 · BROWSER AGENT UX',
+    title: 'Sidekick',
+    image: '/assets/work/sidekick-poster.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+    client: 'PROMPTWORKS',
+    discipline: 'Product UI · Browser Agent UX · Web Design',
+    summary:
+      'A Chrome side-panel browser companion that proves what it does.',
+    story:
+      'Product architecture and overview dossier for Sidekick—a Chrome side-panel companion built by PROMPTWORKS that reads alongside you, acts only within user-grouped tabs, and verifies answers against the live page before they count.',
+    detailsHeading: 'Project Details',
+    credits: [
+      { role: 'Client', name: 'PROMPTWORKS' },
+      { role: 'Scope', name: 'Product UI & Design System' },
+    ],
+    link: { label: 'View Sidekick Showcase', href: '/assets/aistudio/sidekick-product-overview_7e344b90.html' },
   },
 ];
 

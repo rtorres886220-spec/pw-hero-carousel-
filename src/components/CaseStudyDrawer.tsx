@@ -155,11 +155,18 @@ export default function CaseStudyDrawer({
 
               <div className="mt-6">
                 <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.04em] text-ink/70">
-                  <span>{selectedProject.client}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{selectedProject.location}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{selectedProject.year}</span>
+                  {[
+                    selectedProject.client,
+                    selectedProject.location,
+                    selectedProject.year,
+                  ]
+                    .filter((part): part is string => Boolean(part))
+                    .map((part, i) => (
+                      <span key={part} className="contents">
+                        {i > 0 && <span aria-hidden="true">·</span>}
+                        <span>{part}</span>
+                      </span>
+                    ))}
                 </div>
 
                 <h2
@@ -172,26 +179,40 @@ export default function CaseStudyDrawer({
                 <p className="mt-3 text-[13.5px] leading-[1.6] text-ink/80">
                   {selectedProject.story}
                 </p>
+
+                {selectedProject.link && (
+                  <a
+                    href={selectedProject.link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-ink/70 text-ink hover:bg-ink hover:text-daylight text-[11.5px] font-medium tracking-[0.02em] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/45 focus-visible:ring-offset-2 focus-visible:ring-offset-daylight"
+                  >
+                    {selectedProject.link.label}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
               </div>
 
               <div className="mt-7 pt-5 border-t border-ink/10">
                 <div className="text-[10px] font-medium tracking-[0.08em] uppercase text-ink/70 mb-3">
-                  Talent &amp; Production Credits
+                  {selectedProject.detailsHeading ?? 'Talent & Production Credits'}
                 </div>
                 <dl className="divide-y divide-ink/10">
-                  <div className="py-2.5 flex items-center justify-between text-[12px]">
+                  <div className="py-2.5 flex items-center justify-between gap-4 text-[12px]">
                     <dt className="text-ink/70">Discipline</dt>
-                    <dd className="font-medium text-ink">
+                    <dd className="font-medium text-ink text-right">
                       {selectedProject.discipline}
                     </dd>
                   </div>
                   {selectedProject.credits.map((credit) => (
                     <div
                       key={credit.role}
-                      className="py-2.5 flex items-center justify-between text-[12px]"
+                      className="py-2.5 flex items-center justify-between gap-4 text-[12px]"
                     >
                       <dt className="text-ink/70">{credit.role}</dt>
-                      <dd className="font-medium text-ink">{credit.name}</dd>
+                      <dd className="font-medium text-ink text-right">
+                        {credit.name}
+                      </dd>
                     </div>
                   ))}
                 </dl>

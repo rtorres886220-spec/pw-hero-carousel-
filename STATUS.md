@@ -1,3 +1,44 @@
+# Status — Selected Work page (2026-12-08)
+
+Branch `claude/quirky-albattani-uorubx`. Locks: DECISIONS.md and DESIGN_SPEC.md do not exist in this repo, so no locks were loaded or touched. (The source repo `PW` has its own; they were not applied here.) The Prices page and the case-study drawer were used as the visual reference.
+
+## PROVEN
+
+| Claim | Evidence |
+| --- | --- |
+| Typecheck and lint clean | `bun run typecheck`, `bun run lint`: exit 0 |
+| Unit tests pass | `bun run test`: 15/15 |
+| E2E passes, including the new Work test | `bun run test:e2e`: 6/6. The new test opens all 6 cards, checks each drawer title and showcase link, closes with Escape |
+| `#work` page renders 6 cards, no broken images, no console errors | Playwright, 1440x900 and 390x844 |
+| WORK nav item routes to `#work` and highlights as current | Playwright click on the header button |
+| Layout matches Prices (header, nav, title block, hairline grid, footer band) | Side-by-side screenshots at 1440x900 and 390x844 |
+
+## Changed
+
+- `WORK_PROJECTS` in `src/data/studioData.ts`: 6 case studies transferred from repo `PW` (`src/data/portfolio.ts`).
+- `src/components/WorkPage.tsx` (new), wired into `App.tsx` (hash `#work`, title, nav).
+- `StudioHeader.tsx`: new WORK link between SERVICES and GALLERY; `StudioView` gains `work`.
+- `CaseStudyDrawer.tsx`: year and location are optional; optional "View showcase" pill and credits heading. The 4 hero projects render as before.
+- Assets: 6 posters in `public/assets/work/*-poster.webp`; 5 showcase pages and fonts in `public/assets/aistudio/` (copied byte for byte).
+
+## UNPROVEN
+
+- Each project has one picture (its poster). `PW` has no other images, so there is no gallery. Full detail is in the showcase page behind the "View showcase" link; those pages were copied and not opened or audited here.
+- Osmolality's link points to `https://osmolality.promptworkstudio.com/`, taken from `PW`. Not fetched from this sandbox.
+- Year and location are not in the source and are left blank on these cards instead of invented.
+- The six project descriptions, "A Promptworks studio" client labels and the `PW` awards list are copied as written. Their truth is unverified.
+- Six nav items on tablet width (768 to 1000px) not screenshot-checked.
+
+## FAKE / BLOCKED
+
+- None added. The existing picsum Field Notes placeholders are unchanged.
+
+## Next action
+
+Decide whether the hero's 4 older projects (GDI, Atelier reel, Marysabell, La Flou) stay or are replaced by these 6, and confirm the Osmolality URL and the nav placement.
+
+---
+
 # Status — audit fixes (2026-12-08)
 
 Branch `claude/festive-mendel-ddq6dv`. Locks: DECISIONS.md and DESIGN_SPEC.md do not exist, so no locks were loaded or touched.

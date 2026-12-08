@@ -1,0 +1,463 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Material Product Overview</title>
+<meta name="description" content="Product overview of Material: what it watches, how it works, what it reads, how it checks every fact, and what each plan includes.">
+<style>
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 350 700;
+  font-display: swap;
+  src: url(./fonts/Geist-350-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(./fonts/GeistMono-400-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+/* Layout: product-overview doc. Sticky section rail (left) + spec-sheet sections (right). Palette = the app's light dossier tokens. */
+:root{
+  --bg:#fff; --ink:#1a1a1a; --body:#1f1f1f; --muted:#3a3a3a;
+  --hairline:#d9d9d9; --divider:#ededed; --track:#ececec; --tint:#f6f5f3;
+  --red-b:#e5202e; --red-t:#d00016; --amber-b:#b45309; --amber-t:#92400e;
+  --primary:oklch(.52 .21 262);
+  --ease:cubic-bezier(.22,.61,.36,1); --glide:cubic-bezier(.16,1,.3,1); --draw:cubic-bezier(.65,0,.35,1);
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:1.5rem;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--body);font:350 1rem/1.5 var(--sans);letter-spacing:-.003em;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,p{text-wrap:balance}p{text-wrap:pretty}
+a{color:inherit}
+:focus-visible{outline:2px solid color-mix(in oklch,var(--primary) 70%,transparent);outline-offset:2px;border-radius:4px}
+
+.shell{max-width:70rem;margin-inline:auto;display:grid;grid-template-columns:14.5rem minmax(0,1fr);gap:0 4rem}
+@media(max-width:899px){.shell{display:block}}
+
+/* rail */
+.rail{position:sticky;top:0;align-self:start;height:100svh;padding:1.75rem 0;display:flex;flex-direction:column;gap:1.5rem;overflow-y:auto}
+.brand{display:inline-flex;align-items:center;gap:.625rem;text-decoration:none;font-size:.9375rem;font-weight:600;letter-spacing:-.021em;color:var(--ink)}
+.brand .mk{width:22px;height:22px;overflow:visible}
+.rail .kicker{font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.toc{list-style:none;padding:0;display:grid;gap:.125rem;margin-top:.5rem}
+.toc a{display:flex;align-items:center;gap:.625rem;padding:.4375rem .625rem;border-radius:.375rem;font-size:.8125rem;color:#3a4152;text-decoration:none;border-left:2px solid transparent;transition:background-color .16s var(--ease),color .16s}
+.toc a:hover{background:#0000000a;color:var(--ink)}
+.toc a[aria-current=true]{color:var(--ink);font-weight:600;border-left-color:var(--ink);background:var(--tint);border-radius:0 .375rem .375rem 0}
+.rail .cta-box{margin-top:auto;border-top:1px solid var(--hairline);padding-top:1.25rem;display:grid;gap:.75rem}
+.rail .cta-box .meta{font-size:.75rem}
+@media(max-width:899px){
+  .rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;height:auto;flex-direction:row;align-items:center;gap:1rem;padding:.625rem 0;background:#ffffffe6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--hairline);overflow:visible}
+  .rail .kicker,.rail .cta-box .meta{display:none}
+  .rail nav{min-width:0;flex:1;overflow-x:auto;scrollbar-width:none}
+  .toc{display:flex;margin:0;gap:.25rem}
+  .toc a{white-space:nowrap;border-left:0;border-radius:9999px;padding:.375rem .75rem}
+  .toc a[aria-current=true]{border-radius:9999px}
+  .rail .cta-box{margin:0;border:0;padding:0}
+  .rail .cta-box .btn{height:2rem;padding-inline:.75rem}
+  .rail .cta-box .btn svg{display:none}
+}
+@media(max-width:520px){.rail .cta-box{display:none}}
+
+/* buttons: the app's pill */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:2rem;padding-inline:.875rem;border-radius:9999px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:700 .6875rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:background-color .12s var(--ease),border-color .12s}
+.btn:hover{background:color-mix(in oklab,var(--ink),transparent 12%)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--hairline)}
+.btn.ghost:hover{background:var(--tint)}
+.btn.cta{height:2.75rem;padding-inline:1.5rem;font-size:.8125rem}
+.btn svg{width:14px;height:14px;transition:transform .16s var(--ease)}.btn:hover svg{transform:translateX(2px)}
+
+/* type */
+.label{font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.h2{font-size:1.4375rem;line-height:1.25;font-weight:700;letter-spacing:-.006em;color:var(--ink)}
+.name{font-size:.9375rem;line-height:1.3;font-weight:700;color:var(--ink)}
+.txt{font-size:.8125rem;line-height:1.65;color:var(--body)}
+.meta{font-size:.8125rem;color:var(--muted)}
+.tag{font-size:.625rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi{font-size:1.6875rem;line-height:1.1;font-weight:700;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums}
+.link{text-decoration:underline;text-decoration-color:color-mix(in oklch,currentcolor 45%,transparent);text-decoration-thickness:1px;text-underline-offset:.2em;color:var(--ink)}
+
+/* sections */
+main{min-width:0}
+.sec{padding-block:4rem 4.5rem;border-top:1px solid var(--hairline)}
+.sec:first-child{border-top:0;padding-top:2.25rem}
+.sec-head{display:flex;align-items:baseline;gap:.75rem;margin-bottom:1.5rem}
+.sec-head .label{flex:none}.sec-head::after{content:"";flex:1;height:1px;background:var(--hairline);transform:translateY(-.2em)}
+.lead{font-size:.9375rem;line-height:1.75;max-width:62ch}
+
+/* overview header */
+.lockup{display:flex;align-items:center;gap:.34em;font-size:clamp(2rem,5vw,3.25rem);color:#000;margin-bottom:1.5rem;animation:settle 3s var(--glide) both;--shift:calc((.34em + 3.89em)/2);width:fit-content}
+.lockup .mk{width:1.32em;height:1.32em;overflow:visible;animation:glide 1.05s 1.85s var(--glide) both}
+.lockup .word{font-weight:600;letter-spacing:-.021em;line-height:1;padding-block:.1em;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 42%,transparent 58%);mask-image:linear-gradient(90deg,#000 42%,transparent 58%);-webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:word 1.05s 1.95s var(--glide) both}
+.lockup .outline{stroke-dasharray:1 1;animation:draw .85s .1s var(--draw) both,fadeout .4s 1.05s var(--ease) forwards}
+.lockup .f{animation:face .7s var(--glide) both}
+.lockup .f-top{--from:translate(0,-3px);animation-delay:.6s}.lockup .f-left{--from:translate(-2.6px,1.5px);animation-delay:.7s}.lockup .f-right{--from:translate(2.6px,1.5px);animation-delay:.8s}
+.lockup .cut{stroke-dasharray:1 1}.lockup .cut-ring{animation:cut .55s 1.3s var(--draw) both}.lockup .cut-handle{animation:cut .3s 1.78s var(--glide) both}
+.lockup .lens{animation:fadein .55s 1.55s var(--ease) both}
+.lockup .sheen{animation:sheen 1s 2.45s cubic-bezier(.45,0,.25,1) both}
+.rail .mk .outline,.rail .mk .sheen{display:none}.rail .mk .f,.rail .mk .cut{animation:none}
+h1{font-size:clamp(2rem,4.4vw,2.875rem);line-height:1.04;font-weight:700;letter-spacing:-.016em;text-transform:uppercase;color:var(--ink);max-width:20ch}
+.sub{font-size:clamp(1.0625rem,1.8vw,1.25rem);line-height:1.4;font-weight:500;letter-spacing:-.005em;color:var(--muted);margin-top:1rem;max-width:40ch}
+.lead.first{margin-top:1.5rem}
+.actions{margin-top:2rem;display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.25rem}
+
+/* specimen */
+.spec{margin-top:2.5rem;border:1px solid var(--hairline);border-radius:.5rem;background:#fff;box-shadow:0 1px 2px #0000000a,0 12px 32px -12px #00000024;overflow:hidden}
+.spec .bar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.625rem 1rem;border-bottom:1px solid var(--hairline);background:var(--tint)}
+.pill{display:inline-block;border:1px solid var(--hairline);border-radius:9999px;background:#fff;padding:.125rem .5rem;font-size:.5625rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{position:relative;padding:.875rem 1rem .875rem 1.25rem;border-bottom:1px solid var(--divider)}
+.row::before{content:"";position:absolute;inset-block:0;left:0;width:2px;background:var(--hairline)}
+.row.high::before{background:var(--red-b)}.row.medium::before{background:color-mix(in oklch,var(--red-b) 55%,orange 45%)}
+.row .top{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.row p.s{margin-top:.5rem;font-size:.8125rem;line-height:1.45;color:var(--ink)}
+.row p.q{margin-top:.5rem;font-size:.75rem;line-height:1.5;color:var(--muted);border-left:1px solid var(--hairline);padding-left:.625rem;font-style:italic}
+.row .src{margin-top:.5rem;display:inline-flex;font-size:.6875rem;color:var(--muted)}
+.foot-note{padding:.625rem 1rem;font-size:.6875rem;color:var(--muted);background:var(--tint)}
+
+/* at a glance */
+.glance{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--hairline);border-radius:.5rem;background:var(--tint);margin-top:2.5rem}
+.glance div{padding:1.125rem 1.25rem;border-left:1px solid var(--hairline)}.glance div:first-child{border-left:0}
+@media(max-width:640px){.glance{grid-template-columns:1fr}.glance div{border-left:0!important}.glance div+div{border-top:1px solid var(--hairline)}}
+
+/* chips + severity table */
+.chip{display:inline-flex;align-items:center;gap:.4375rem;border:1px solid var(--hairline);border-radius:9999px;padding:.1875rem .625rem;font-size:.625rem;font-weight:700;letter-spacing:.08em;line-height:1.4;text-transform:uppercase;white-space:nowrap;color:var(--ink);background:#fff;--pip:#9b9b9b}
+.chip::before{content:"";width:.3125rem;height:.3125rem;border-radius:9999px;background:var(--pip);flex:none}
+.chip[data-s=high]{border-color:var(--red-b);color:var(--red-t);--pip:var(--red-b)}
+.chip[data-s=medium]{border-color:var(--amber-b);color:var(--amber-t);--pip:var(--amber-b)}
+.tiers-sev{border:1px solid var(--hairline);border-radius:.5rem;overflow:hidden}
+.sev{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:.75rem 2rem;padding:1.25rem 1.25rem;border-top:1px solid var(--divider)}
+.sev:first-child{border-top:0}
+.sev>div:first-child{position:relative;padding-left:.875rem}
+.sev>div:first-child::before{content:"";position:absolute;left:0;top:.125rem;bottom:.125rem;width:2px;background:var(--hairline)}
+.sev[data-s=high]>div:first-child::before{background:var(--red-b)}.sev[data-s=medium]>div:first-child::before{background:var(--amber-b)}
+.chips{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:.5rem}
+@media(max-width:640px){.sev{grid-template-columns:1fr}}
+
+/* steps: horizontal-ish stage list in a ruled table */
+.steps{list-style:none;padding:0;border-top:1px solid var(--ink)}
+.steps li{display:grid;grid-template-columns:2.5rem minmax(0,15rem) minmax(0,1fr);gap:.5rem 1.5rem;padding:1.25rem 0;border-bottom:1px solid var(--divider)}
+.steps .n{font:700 .6875rem var(--mono);color:var(--muted);padding-top:.25rem}
+@media(max-width:700px){.steps li{grid-template-columns:2rem 1fr}.steps li .txt{grid-column:2}}
+
+/* drift */
+.two{display:grid;gap:2rem 3rem;grid-template-columns:minmax(0,1fr) minmax(0,21rem)}
+@media(max-width:1060px){.two{grid-template-columns:1fr}}
+.card{border:1px solid color-mix(in oklab,var(--hairline),var(--ink) 25%);border-radius:.5rem;background:var(--tint);padding:1.5rem;align-self:start}
+.drift{list-style:none;padding:1.25rem 0 0;margin-top:1.25rem;border-top:1px solid var(--hairline)}
+.drift li{display:grid;grid-template-columns:6.25rem minmax(0,1fr) 2.75rem;align-items:center;gap:.75rem;margin-top:.625rem}
+.drift .lab{font-size:.75rem;color:var(--muted)}.drift .top .lab{font-weight:600;color:var(--ink)}
+.trk{position:relative;height:6px;border-radius:9999px;background:var(--track)}
+.trk i{position:absolute;inset-block:0;border-radius:9999px;background:#8a8a8a;width:0;transition:width .9s var(--glide)}
+.in-view .trk i{width:var(--w)}
+.trk b{position:absolute;top:50%;left:50%;width:1px;height:12px;background:var(--hairline);transform:translate(-50%,-50%)}
+.top .trk i{background:var(--ink)}
+.val{text-align:right;font:400 .6875rem var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}.top .val{font-weight:600;color:var(--ink)}
+.axis{display:grid;grid-template-columns:6.25rem minmax(0,1fr) 2.75rem;gap:.75rem;margin-top:.5rem}
+.axis>span{display:flex;justify-content:space-between;font-size:.5625rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.method{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--divider)}
+
+/* spec tables (sources, verification) */
+.specs{list-style:none;padding:0;border-top:1px solid var(--ink)}
+.specs li{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:.5rem 2rem;padding:1.125rem 0;border-bottom:1px solid var(--divider)}
+.specs .txt{max-width:62ch}
+.formtag{font:600 .75rem var(--mono);letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);padding-top:.125rem}
+@media(max-width:640px){.specs li{grid-template-columns:1fr}}
+
+/* plans table */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--hairline);border-radius:.5rem}
+table{width:100%;min-width:34rem;border-collapse:collapse;font-size:.8125rem}
+th,td{padding:.75rem 1rem;text-align:left;vertical-align:top;border-top:1px solid var(--divider);line-height:1.45}
+thead th{border-top:0;background:var(--tint);vertical-align:bottom;padding-block:1.25rem}
+tbody th{font-weight:500;color:var(--ink);width:40%}
+td.y::before{content:"";display:inline-block;width:.375rem;height:.375rem;border-radius:9999px;background:var(--ink);margin-right:.5rem;vertical-align:middle}
+td.n{color:#8a8a8a}
+.pname{font-size:.9375rem;font-weight:700;color:var(--ink)}
+.price{margin-top:.5rem;font:700 1.625rem/1 var(--mono);letter-spacing:-.019em;color:var(--ink);font-variant-numeric:tabular-nums slashed-zero}
+.price small{font:400 .75rem var(--sans);letter-spacing:0;color:var(--muted)}
+.feat{background:#fbfbfa}
+thead .feat{box-shadow:inset 0 2px 0 var(--ink)}
+tfoot td{background:var(--tint);padding-block:1rem}
+tfoot .btn{width:100%}
+
+/* closing + footer */
+.close{border-block:1px solid var(--hairline);background:var(--tint);border-radius:.5rem;padding:2.5rem;margin-block:1rem 3rem}
+@media(max-width:520px){.close{padding:1.5rem}}
+.legal{font-size:.75rem;line-height:1.6;max-width:70ch}
+.fl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.5rem;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--divider)}
+.fl span a{margin-left:1rem;text-decoration:none}.fl a:hover{text-decoration:underline}
+footer{padding-bottom:2.5rem}
+
+.js [data-r]{opacity:0;transform:translate3d(1.5rem,0,0) rotate(3deg);transform-origin:100% 50%;transition:opacity .45s var(--glide),transform .8s var(--glide);transition-delay:calc(var(--i,0)*45ms)}
+.js [data-r].in-view{opacity:1;transform:none}
+@keyframes settle{from{transform:scale(1.035)}to{transform:scale(1)}}
+@keyframes glide{from{transform:translateX(var(--shift))}to{transform:none}}
+@keyframes word{from{opacity:0;transform:translateX(-.18em);filter:blur(.12em);-webkit-mask-position:100% 0;mask-position:100% 0}to{opacity:1;transform:none;filter:none;-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes draw{0%{stroke-dashoffset:1;opacity:0}6%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+@keyframes fadeout{to{opacity:0}}@keyframes fadein{from{opacity:0}}
+@keyframes face{from{opacity:0;transform:var(--from)}to{opacity:1;transform:translate(0,0)}}
+@keyframes cut{0%{stroke-dashoffset:1;opacity:0}4%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+@keyframes sheen{from{transform:translateX(0)}to{transform:translateX(78px)}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .lockup .outline,.lockup .sheen{display:none}.lockup .word{-webkit-mask-image:none;mask-image:none}
+  .js [data-r]{opacity:1;transform:none}.trk i{width:var(--w)}
+}
+</style>
+<div class="shell">
+<aside class="rail">
+  <a class="brand" href="#overview" aria-label="Material — overview"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><defs>
+<linearGradient id="lgm-top" x1="24" y1="4" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7c7c83"/><stop offset="1" stop-color="#3b3b41"/></linearGradient>
+<linearGradient id="lgm-left" x1="6" y1="14" x2="24" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2c2c31"/><stop offset="1" stop-color="#1a1a1d"/></linearGradient>
+<linearGradient id="lgm-right" x1="42" y1="14" x2="24" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0e0e10"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="lgm-chamfer" x1="24" y1="4" x2="24" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="rgb(255 255 255 / 50%)"/><stop offset="1" stop-color="rgb(255 255 255 / 50%)" stop-opacity="0"/></linearGradient>
+<radialGradient id="lgm-sheen" cx="18.04" cy="17.66" r="14.080000000000002" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="lgm-depth" cx="25.08" cy="26.02" r="11" gradientUnits="userSpaceOnUse"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+<clipPath id="lgm-cube"><path d="M22.095 5.1Q24 4 25.905 5.1L39.415 12.9Q41.321 14 41.321 16.2L41.321 31.8Q41.321 34 39.415 35.1L25.905 42.9Q24 44 22.095 42.9L8.585 35.1Q6.679 34 6.679 31.8L6.679 16.2Q6.679 14 8.585 12.9Z"/></clipPath><clipPath id="lgm-lens"><circle cx="22" cy="22.5" r="8.8"/></clipPath>
+<mask id="lgm-cut" maskUnits="userSpaceOnUse" x="-4" y="-4" width="56" height="56"><rect x="-4" y="-4" width="56" height="56" fill="#fff"/>
+<path class="cut cut-ring" d="M28.824 29.324A9.65 9.65 0 1 0 15.176 15.676A9.65 9.65 0 1 0 28.824 29.324" fill="none" stroke="#000" stroke-width="1.7" pathLength="1"/><path class="cut cut-handle" d="M29.425 29.925L40 40.5" stroke="#000" stroke-width="3.2" stroke-linecap="round" pathLength="1"/></mask>
+<linearGradient id="lgm-band" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<path class="outline" d="M22.095 5.1Q24 4 25.905 5.1L39.415 12.9Q41.321 14 41.321 16.2L41.321 31.8Q41.321 34 39.415 35.1L25.905 42.9Q24 44 22.095 42.9L8.585 35.1Q6.679 34 6.679 31.8L6.679 16.2Q6.679 14 8.585 12.9Z" fill="none" stroke="#111" stroke-width="1.3" pathLength="1"/>
+<g mask="url(#lgm-cut)"><g clip-path="url(#lgm-cube)"><g><path class="f f-top" d="M24 4L41.321 14L24 24L6.679 14Z" fill="url(#lgm-top)"/><path class="f f-left" d="M6.679 14L24 24L24 44L6.679 34Z" fill="url(#lgm-left)"/><path class="f f-right" d="M24 24L41.321 14L41.321 34L24 44Z" fill="url(#lgm-right)"/><path d="M6.679 14L24 24L41.321 14" fill="none" stroke="rgb(255 255 255 / 34%)" stroke-width=".5"/><path d="M24 24L24 44" fill="none" stroke="rgb(255 255 255 / 8%)" stroke-width=".5"/><path d="M22.095 5.1Q24 4 25.905 5.1L39.415 12.9Q41.321 14 41.321 16.2L41.321 31.8Q41.321 34 39.415 35.1L25.905 42.9Q24 44 22.095 42.9L8.585 35.1Q6.679 34 6.679 31.8L6.679 16.2Q6.679 14 8.585 12.9Z" fill="none" stroke="url(#lgm-chamfer)" stroke-width="1.1"/></g>
+<g class="lens" clip-path="url(#lgm-lens)"><g transform="translate(22 22.5) scale(1.55) translate(-22 -22.5)"><path  d="M24 4L41.321 14L24 24L6.679 14Z" fill="url(#lgm-top)"/><path  d="M6.679 14L24 24L24 44L6.679 34Z" fill="url(#lgm-left)"/><path  d="M24 24L41.321 14L41.321 34L24 44Z" fill="url(#lgm-right)"/><path d="M6.679 14L24 24L41.321 14" fill="none" stroke="rgb(255 255 255 / 34%)" stroke-width=".35" opacity=".5"/></g><circle cx="22" cy="22.5" r="8.8" fill="url(#lgm-sheen)"/><circle cx="22" cy="22.5" r="8.8" fill="url(#lgm-depth)"/><path d="M16.048 20.327A6.336 6.336 0 0 1 19.827 16.548" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/></g>
+<g transform="rotate(22 24 24)"><rect class="sheen" x="-22" y="-10" width="14" height="68" fill="url(#lgm-band)"/></g></g></g></svg><span>Material</span></a>
+  <nav aria-label="Sections">
+    <p class="kicker">Product overview</p>
+    <ul class="toc" id="toc">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#watch">What we watch for</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#drift">Drift score</a></li>
+      <li><a href="#sources">What we read</a></li>
+      <li><a href="#verified">Checked, not guessed</a></li>
+      <li><a href="#plans">Plans &amp; pricing</a></li>
+    </ul>
+  </nav>
+  <div class="cta-box">
+    <a class="btn" data-app="/login" href="#">Track a company <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="btn ghost" data-app="/login" href="#">Sign in</a>
+  </div>
+</aside>
+
+<main id="main">
+  <section class="sec" id="overview">
+    <div class="lockup" role="img" aria-label="Material"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><defs>
+<linearGradient id="lg-top" x1="24" y1="4" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7c7c83"/><stop offset="1" stop-color="#3b3b41"/></linearGradient>
+<linearGradient id="lg-left" x1="6" y1="14" x2="24" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2c2c31"/><stop offset="1" stop-color="#1a1a1d"/></linearGradient>
+<linearGradient id="lg-right" x1="42" y1="14" x2="24" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0e0e10"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="lg-chamfer" x1="24" y1="4" x2="24" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="rgb(255 255 255 / 50%)"/><stop offset="1" stop-color="rgb(255 255 255 / 50%)" stop-opacity="0"/></linearGradient>
+<radialGradient id="lg-sheen" cx="18.04" cy="17.66" r="14.080000000000002" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="lg-depth" cx="25.08" cy="26.02" r="11" gradientUnits="userSpaceOnUse"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+<clipPath id="lg-cube"><path d="M22.095 5.1Q24 4 25.905 5.1L39.415 12.9Q41.321 14 41.321 16.2L41.321 31.8Q41.321 34 39.415 35.1L25.905 42.9Q24 44 22.095 42.9L8.585 35.1Q6.679 34 6.679 31.8L6.679 16.2Q6.679 14 8.585 12.9Z"/></clipPath><clipPath id="lg-lens"><circle cx="22" cy="22.5" r="8.8"/></clipPath>
+<mask id="lg-cut" maskUnits="userSpaceOnUse" x="-4" y="-4" width="56" height="56"><rect x="-4" y="-4" width="56" height="56" fill="#fff"/>
+<path class="cut cut-ring" d="M28.824 29.324A9.65 9.65 0 1 0 15.176 15.676A9.65 9.65 0 1 0 28.824 29.324" fill="none" stroke="#000" stroke-width="1.7" pathLength="1"/><path class="cut cut-handle" d="M29.425 29.925L40 40.5" stroke="#000" stroke-width="3.2" stroke-linecap="round" pathLength="1"/></mask>
+<linearGradient id="lg-band" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<path class="outline" d="M22.095 5.1Q24 4 25.905 5.1L39.415 12.9Q41.321 14 41.321 16.2L41.321 31.8Q41.321 34 39.415 35.1L25.905 42.9Q24 44 22.095 42.9L8.585 35.1Q6.679 34 6.679 31.8L6.679 16.2Q6.679 14 8.585 12.9Z" fill="none" stroke="#111" stroke-width="1.3" pathLength="1"/>
+<g mask="url(#lg-cut)"><g clip-path="url(#lg-cube)"><g><path class="f f-top" d="M24 4L41.321 14L24 24L6.679 14Z" fill="url(#lg-top)"/><path class="f f-left" d="M6.679 14L24 24L24 44L6.679 34Z" fill="url(#lg-left)"/><path class="f f-right" d="M24 24L41.321 14L41.321 34L24 44Z" fill="url(#lg-right)"/><path d="M6.679 14L24 24L41.321 14" fill="none" stroke="rgb(255 255 255 / 34%)" stroke-width=".5"/><path d="M24 24L24 44" fill="none" stroke="rgb(255 255 255 / 8%)" stroke-width=".5"/><path d="M22.095 5.1Q24 4 25.905 5.1L39.415 12.9Q41.321 14 41.321 16.2L41.321 31.8Q41.321 34 39.415 35.1L25.905 42.9Q24 44 22.095 42.9L8.585 35.1Q6.679 34 6.679 31.8L6.679 16.2Q6.679 14 8.585 12.9Z" fill="none" stroke="url(#lg-chamfer)" stroke-width="1.1"/></g>
+<g class="lens" clip-path="url(#lg-lens)"><g transform="translate(22 22.5) scale(1.55) translate(-22 -22.5)"><path  d="M24 4L41.321 14L24 24L6.679 14Z" fill="url(#lg-top)"/><path  d="M6.679 14L24 24L24 44L6.679 34Z" fill="url(#lg-left)"/><path  d="M24 24L41.321 14L41.321 34L24 44Z" fill="url(#lg-right)"/><path d="M6.679 14L24 24L41.321 14" fill="none" stroke="rgb(255 255 255 / 34%)" stroke-width=".35" opacity=".5"/></g><circle cx="22" cy="22.5" r="8.8" fill="url(#lg-sheen)"/><circle cx="22" cy="22.5" r="8.8" fill="url(#lg-depth)"/><path d="M16.048 20.327A6.336 6.336 0 0 1 19.827 16.548" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/></g>
+<g transform="rotate(22 24 24)"><rect class="sheen" x="-22" y="-10" width="14" height="68" fill="url(#lg-band)"/></g></g></g></svg><span class="word" aria-hidden="true">Material</span></div>
+    <h1>Know what changed in a&nbsp;company&rsquo;s latest SEC filing.</h1>
+    <p class="sub">Every change links back to the exact passage.</p>
+    <p class="lead first">Material watches public companies&rsquo; SEC filings so you don&rsquo;t have to read them yourself. Every new filing is checked against its own words and compared with the right prior period &mdash; then you see exactly what changed: litigation, leadership, agreements, restatements, and the disclosures that quietly disappeared.</p>
+    <div class="actions">
+      <a class="btn cta" data-app="/login" href="#">Track a company <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="link meta" href="#plans">See pricing</a>
+    </div>
+
+    <div class="glance" aria-label="At a glance">
+      <div><p class="kpi">9</p><p class="tag" style="margin-top:.375rem">EDGAR form types read</p></div>
+      <div><p class="kpi">16</p><p class="tag" style="margin-top:.375rem">Kinds of change flagged</p></div>
+      <div><p class="kpi">6<span style="font-size:1rem;font-weight:600">h</span></p><p class="tag" style="margin-top:.375rem">Between filing checks</p></div>
+          </div>
+
+    <figure class="spec" aria-label="Example of a Material change alert">
+      <div class="bar"><span class="tag">What lands in your feed</span><span class="pill">Example</span></div>
+      <div class="row high">
+        <div class="top"><span class="chip" data-s="high">Removed language</span><span class="tag">10-K &middot; vs. prior year</span></div>
+        <p class="s">A going-concern risk disclosure present in last year&rsquo;s Risk Factors no longer appears.</p>
+        <p class="q">&ldquo;&hellip;substantial doubt about our ability to continue as a going concern&hellip;&rdquo;</p>
+        <span class="src">View passage on EDGAR &#8599;</span>
+      </div>
+      <div class="row high">
+        <div class="top"><span class="chip" data-s="high">Auditor change</span><span class="tag">8-K &middot; Item 4.01</span></div>
+        <p class="s">The company&rsquo;s independent accountant changed. Detected from the 8-K item code itself.</p>
+        <span class="src">View filing on EDGAR &#8599;</span>
+      </div>
+      <div class="row medium">
+        <div class="top"><span class="chip" data-s="medium">Promise vanished</span><span class="tag">10-Q &middot; MD&amp;A</span></div>
+        <p class="s">A forward-looking commitment from the prior comparable filing is no longer restated.</p>
+        <span class="src">View passage on EDGAR &#8599;</span>
+      </div>
+      <div class="foot-note">Illustrative alert. In the product, every item comes from a real filing and carries its own source link.</div>
+    </figure>
+  </section>
+
+  <section class="sec" id="watch">
+    <div class="sec-head"><span class="label">What we watch for</span></div>
+    <p class="h2" style="max-width:24ch;margin-bottom:1.5rem">Sixteen kinds of change, ranked by how much they matter.</p>
+    <div class="tiers-sev" id="sev"></div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="sec-head"><span class="label">How it works</span></div>
+    <ol class="steps">
+      <li data-r><span class="n">01</span><p class="name">Add a company</p><p class="txt">A ticker or an SEC CIK number. Companies only &mdash; an individual SEC filer is refused rather than tracked, because a person has no 10-K to read.</p></li>
+      <li data-r><span class="n">02</span><p class="name">Material reads the filing so you don&rsquo;t have to</p><p class="txt">Leadership, litigation, material agreements, forward-looking commitments, the basis of consolidation &mdash; pulled straight out of the filing text, each fact tagged with the verbatim sentence it came from.</p></li>
+      <li data-r><span class="n">03</span><p class="name">Everything is checked against the filing&rsquo;s own words</p><p class="txt">If the filing doesn&rsquo;t support a fact, Material doesn&rsquo;t report it. A claim is stored only once the filing&rsquo;s own text backs it up &mdash; a fabricated officer that reached the database would reach your inbox, so it never reaches the database.</p></li>
+      <li data-r><span class="n">04</span><p class="name">Compared with the right prior filing</p><p class="txt">Quarter against the same quarter a year earlier, annual against annual &mdash; never a quarter against a full year &mdash; so what you see is what actually changed. What a company stopped saying counts as a change too.</p></li>
+      <li data-r><span class="n">05</span><p class="name">Stop checking the SEC yourself</p><p class="txt">Material watches for new filings and changes so you don&rsquo;t have to keep refreshing EDGAR &mdash; it checks every 6 hours. By default an alert goes out as soon as something turns up; a daily or weekly digest at 9am in your own timezone is the alternative.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec" id="drift">
+    <div class="sec-head"><span class="label">Drift score</span></div>
+    <div class="two">
+      <div>
+        <p class="h2" style="max-width:20ch">How far a filing&rsquo;s language moved, in one number.</p>
+        <p class="txt" style="margin-top:1rem;font-size:.875rem;line-height:1.7;max-width:56ch">Every 10&#8209;K and 10&#8209;Q&rsquo;s Management&rsquo;s Discussion and Analysis is measured across seven categories of financial language and compared with the prior quarter or the same period a year earlier. You get a score from 0 to 100 and the category that moved most &mdash; so a rewrite that slips past a read-through doesn&rsquo;t slip past this.</p>
+        <p class="meta" style="margin-top:.75rem;font-style:italic;max-width:56ch">A measure of the language, not a verdict on the company.</p>
+        <div class="method">
+          <p class="tag">The method</p>
+          <p class="name" style="margin-top:.625rem">Loughran-McDonald financial sentiment word lists</p>
+          <p class="txt" style="margin-top:.5rem;max-width:56ch">The standard vocabulary of academic finance research. General-purpose sentiment tools read words like &ldquo;liability&rdquo; and &ldquo;tax&rdquo; as bad news; these lists were built from 10&#8209;K filings themselves, so ordinary accounting language isn&rsquo;t mistaken for a warning sign. Used with the authors&rsquo; permission.</p>
+        </div>
+      </div>
+      <figure class="card" data-r>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem"><p class="tag">Filing language drift</p><span class="pill">Example</span></div>
+        <p style="margin-top:1rem;display:flex;align-items:baseline;gap:.5rem"><span class="kpi" style="font-size:2.75rem;line-height:1" id="score">0</span><span class="meta">/ 100</span></p>
+        <p class="txt" style="margin-top:.625rem;line-height:1.55">vs. the same period a year earlier &mdash; largest shift in <strong style="font-weight:600;color:var(--ink)">Uncertainty</strong> word usage.</p>
+        <ul class="drift" id="drift-bars"></ul>
+        <div class="axis" aria-hidden="true"><span></span><span><span>Used less</span><span>Used more</span></span><span></span></div>
+        <figcaption class="meta" style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--hairline);font-size:.6875rem;line-height:1.55">Illustrative figures. On a real dossier, the score is computed from the company&rsquo;s own filings.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" id="sources">
+    <div class="sec-head"><span class="label">What we read</span></div>
+    <ul class="specs">
+      <li data-r><p class="formtag">10-K</p><p class="txt">The annual report. Facts extracted and diffed against last year&rsquo;s, and the only form the independent auditor&rsquo;s report is read from &mdash; its identity, its PCAOB ID, and that year&rsquo;s Critical Audit Matters.</p></li>
+      <li data-r><p class="formtag">10-Q</p><p class="txt">The quarterly report. Diffed against both the prior quarter and the same quarter a year earlier, so a figure is never compared against a period it doesn&rsquo;t belong beside.</p></li>
+      <li data-r><p class="formtag">8-K</p><p class="txt">Read for new facts, and separately for its own item codes &mdash; bankruptcy (1.03), non-reliance on a past financial statement (4.02), an auditor change (4.01), a debt-covenant trigger (2.04). No model needed for those; the item number is the disclosure.</p></li>
+      <li data-r><p class="formtag">NT 10-K / NT 10-Q</p><p class="txt">The company telling the SEC its periodic report will be late. Flagged from the form type alone &mdash; a filing that hasn&rsquo;t arrived is itself the signal.</p></li>
+      <li data-r><p class="formtag">DEF 14A</p><p class="txt">The proxy statement, read for one thing: related-party transactions, diffed year over year. Its other content is already covered by the same company&rsquo;s 10-K.</p></li>
+      <li data-r><p class="formtag">Form 4</p><p class="txt">Officer and director trades, checked against the company&rsquo;s own CIK so an affiliate&rsquo;s shares are never counted as the issuer&rsquo;s, then joined to changes disclosed near them.</p></li>
+      <li data-r><p class="formtag">UPLOAD / CORRESP</p><p class="txt">SEC staff comment letters and the company&rsquo;s written replies &mdash; the regulator&rsquo;s own questions about a filing, matched to the change nearest each letter&rsquo;s date.</p></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="verified">
+    <div class="sec-head"><span class="label">Checked, not guessed</span></div>
+    <p class="h2" style="max-width:18ch;margin-bottom:1.5rem">AI reads it. The filing proves it.</p>
+    <ul class="specs">
+      <li data-r><p class="name" style="font-size:.875rem">A fact that isn&rsquo;t in the filing never gets stored</p><p class="txt">Material doesn&rsquo;t treat an AI response as evidence. Every fact carries the verbatim sentence that backs it up, and anything the filing&rsquo;s own text doesn&rsquo;t support is dropped before it&rsquo;s ever stored &mdash; not after.</p></li>
+      <li data-r><p class="name" style="font-size:.875rem">The headline figures come from SEC&rsquo;s data, not from prose</p><p class="txt">The four financial-highlight figures are read from SEC&rsquo;s own XBRL company-facts data. A language model is used only for a figure XBRL has no value for.</p></li>
+      <li data-r><p class="name" style="font-size:.875rem">Every item links back to the filing on EDGAR</p><p class="txt">Where the quote is specific enough, the link lands on that exact passage instead of the top of a 300-page document. Where it isn&rsquo;t, it opens the filing itself. Nothing here asks to be taken on faith.</p></li>
+      <li data-r><p class="name" style="font-size:.875rem">What a company stopped saying counts as a change</p><p class="txt">MD&amp;A, Risk Factors and Legal Proceedings are diffed sentence by sentence against the prior comparable filing. When a forward-looking commitment quietly stops being repeated, that&rsquo;s flagged too &mdash; the filing never says why, and neither do we.</p></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="plans">
+    <div class="sec-head"><span class="label">Plans &amp; pricing</span></div>
+    <p class="h2" style="margin-bottom:1.5rem">Simple, transparent pricing.</p>
+    <div class="tbl-wrap" role="region" aria-label="Plan comparison" tabindex="0">
+    <table>
+      <thead><tr>
+        <th scope="col"><span class="tag">Compare plans</span></th>
+        <th scope="col" class="feat"><p class="pname">Pro</p><p class="price">$39<small> /month</small></p><p class="meta" style="margin-top:.5rem;font-size:.6875rem;font-weight:400">or $390/year, billed annually (2 months free)</p></th>
+        <th scope="col"><p class="pname">Enterprise</p><p class="price" style="font-family:var(--sans);font-size:1.125rem;line-height:1.2">Contact us</p></th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row">Best for</th><td class="feat">Every company, full history, instant alerts, and the full analysis</td><td>Custom terms for teams that need SSO, API access, and dedicated support</td></tr>
+        <tr><th scope="row">Companies on your watchlist</th><td class="y feat">Unlimited</td><td class="y">Everything in Pro</td></tr>
+        <tr><th scope="row">Dossiers</th><td class="y feat">Any company&rsquo;s</td><td class="y">Everything in Pro</td></tr>
+        <tr><th scope="row">Filing history</th><td class="y feat">Full history</td><td class="y">Everything in Pro</td></tr>
+        <tr><th scope="row">Alerts</th><td class="y feat">Instant alerts, plus daily or weekly digests</td><td class="y">Everything in Pro</td></tr>
+        <tr><th scope="row">Change feed and financial highlights</th><td class="y feat">Included</td><td class="y">Included</td></tr>
+        <tr><th scope="row">Drift score with full category breakdown</th><td class="y feat">Included</td><td class="y">Included</td></tr>
+        <tr><th scope="row">Severity ranking and &ldquo;what they stopped saying&rdquo;</th><td class="y feat">Included</td><td class="y">Included</td></tr>
+        <tr><th scope="row">Promise ledger and SEC comment letters</th><td class="y feat">Included</td><td class="y">Included</td></tr>
+        <tr><th scope="row">Related-party transactions, critical audit matters and auditor tracking</th><td class="y feat">Included</td><td class="y">Included</td></tr>
+        <tr><th scope="row">Insider-trade alerts</th><td class="y feat">Included</td><td class="y">Included</td></tr>
+        <tr><th scope="row">CSV export, memo export and weekly report</th><td class="y feat">Included</td><td class="y">Included</td></tr>
+        <tr><th scope="row">Single sign-on (SSO), API access, custom seats</th><td class="n feat">&mdash;</td><td class="y">Included</td></tr>
+        <tr><th scope="row">Custom volume &amp; support</th><td class="n feat">&mdash;</td><td class="y">Terms tailored per deal</td></tr>
+      </tbody>
+      <tfoot><tr>
+        <td></td>
+        <td class="feat"><a class="btn" data-app="/pricing" href="#">Upgrade to Pro</a></td>
+        <td><a class="btn ghost" href="mailto:sales@material.app">Contact us</a></td>
+      </tr></tfoot>
+    </table>
+    </div>
+    <p class="meta" style="margin-top:.75rem;font-size:.75rem">Enterprise contact: sales@material.app</p>
+  </section>
+
+  <section class="close" style="border-top:1px solid var(--hairline)">
+    <p class="h2" style="max-width:24ch">Start with one company you already care about.</p>
+    <p class="txt" style="max-width:52ch;margin-top:1rem">Its most recent filing is read the moment you add it, and every filing after that is compared against the one before it.</p>
+    <div style="margin-top:1.75rem"><a class="btn cta" data-app="/login" href="#">Track a company <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </section>
+
+  <footer>
+    <p class="legal meta">Material reports what companies disclosed in their own filings to the SEC, with a link to the source for every item. It is not investment advice, and it is not affiliated with or endorsed by the U.S. Securities and Exchange Commission.</p>
+    <div class="fl meta"><span>Material &copy; <span id="yr">2026</span></span><span><a href="#plans">Pricing</a><a data-app="/login" href="#">Sign in</a></span></div>
+  </footer>
+</main>
+</div>
+
+<script>
+/* ONE place to point every button at the real app. The live app. */
+var APP_URL = "https://material.promptworkstudio.com";
+document.documentElement.classList.add("js");
+document.querySelectorAll("[data-app]").forEach(function(a){a.href = APP_URL + a.getAttribute("data-app")});
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+/* Severity groups: labels, severities and copy are the app's own CHANGE_CATEGORIES (lib/change-badge.ts). */
+var GROUPS = [
+ {k:"high",t:"High",n:"Sorted to the top of your feed and worth opening the day it lands.",c:["Litigation","Leadership","Bankruptcy","Non-reliance","Restatement","Auditor change","Late filing","Debt trigger","Removed language"]},
+ {k:"medium",t:"Medium",n:"A real signal, but usually one the company disclosed on purpose and through its own governance.",c:["Agreement","Audit matter","Related-party txn","Promise vanished"]},
+ {k:"low",t:"Low",n:"Context. Tracked so the record is complete, not because it’s an alarm.",c:["Basis of consolidation","Financials","Promise restated"]}
+];
+document.getElementById("sev").innerHTML = GROUPS.map(function(g){
+  return '<div class="sev" data-s="'+g.k+'"><div><p class="name">'+g.t+'</p><p class="txt" style="margin-top:.375rem">'+g.n+'</p></div><div class="chips">'+
+    g.c.map(function(c){return '<span class="chip" data-s="'+g.k+'">'+c+'</span>'}).join("")+'</div></div>';
+}).join("");
+
+/* Drift specimen: score computed from the bars with the app's formula (RMS of shifts), not typed in. Bar values are illustrative. */
+var D = [["Negative",38],["Positive",-12],["Uncertainty",61],["Litigious",24],["Constraining",9],["Strong modal",-5],["Weak modal",17]];
+var score = Math.min(100, 100*Math.sqrt(D.reduce(function(s,d){return s+Math.pow(d[1]/100,2)},0)/D.length));
+var max = Math.max.apply(null, D.map(function(d){return Math.abs(d[1])}));
+var top = D.reduce(function(a,d){return Math.abs(d[1])>Math.abs(a[1])?d:a});
+document.getElementById("drift-bars").innerHTML = D.map(function(d){
+  var w = (Math.abs(d[1])/max*50)+"%", pos = d[1]>=0;
+  return '<li class="'+(d===top?"top":"")+'"><span class="lab">'+d[0]+'</span><span class="trk" aria-hidden="true"><b></b><i style="--w:'+w+';'+(pos?'left:50%':'right:50%')+'"></i></span><span class="val">'+(d[1]>0?"+":"−")+Math.abs(d[1])+'%</span></li>';
+}).join("");
+document.getElementById("score").textContent = score.toFixed(1);
+
+/* Reveal once; stagger within a section. */
+var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.querySelectorAll(".sec").forEach(function(s){s.querySelectorAll("[data-r]").forEach(function(el,i){el.style.setProperty("--i",Math.min(i,8))})});
+var targets = document.querySelectorAll("[data-r]");
+if(reduce || !("IntersectionObserver" in window)){targets.forEach(function(el){el.classList.add("in-view")})}
+else{var io = new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in-view");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:.05});targets.forEach(function(el){io.observe(el)})}
+
+/* Rail scrollspy: the section crossing the upper third is current. */
+var links = {}, secs = [];
+document.querySelectorAll("#toc a").forEach(function(a){links[a.getAttribute("href").slice(1)] = a});
+Object.keys(links).forEach(function(id){var s=document.getElementById(id); if(s) secs.push(s)});
+function spy(){
+  var cur = secs[0];
+  secs.forEach(function(s){ if(s.getBoundingClientRect().top <= innerHeight*0.33) cur = s });
+  Object.keys(links).forEach(function(id){ links[id].setAttribute("aria-current", id===cur.id ? "true" : "false") });
+}
+addEventListener("scroll", spy, {passive:true}); addEventListener("resize", spy); spy();
+</script>
+
+</body></html>

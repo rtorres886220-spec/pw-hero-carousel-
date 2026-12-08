@@ -110,7 +110,10 @@ function wake(): void {
 }
 
 function isScrollLocked(): boolean {
-  return document.body.style.overflow === 'hidden';
+  return (
+    document.documentElement.style.overflow === 'hidden' ||
+    document.body.style.overflow === 'hidden'
+  );
 }
 
 /** True when the wheel is over something that scrolls on its own (drawer, textarea…). */

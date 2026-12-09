@@ -116,8 +116,22 @@ function isScrollLocked(): boolean {
   );
 }
 
+// One wheel gesture fires many events on the same target; remember the answer
+// for it while a glide runs instead of re-walking ancestors on every event.
+let scrollerCacheTarget: EventTarget | null = null;
+let scrollerCacheResult = false;
+
 /** True when the wheel is over something that scrolls on its own (drawer, textarea…). */
 function hasNativeScroller(start: EventTarget | null): boolean {
+  if (rafId !== null && start !== null && start === scrollerCacheTarget) {
+    return scrollerCacheResult;
+  }
+  scrollerCacheTarget = start;
+  scrollerCacheResult = findNativeScroller(start);
+  return scrollerCacheResult;
+}
+
+function findNativeScroller(start: EventTarget | null): boolean {
   let el = start instanceof Element ? start : null;
   while (el && el !== document.body && el !== document.documentElement) {
     if (el.scrollHeight > el.clientHeight + 1) {

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import {
+  AnimatePresence,
+  LazyMotion,
+  MotionConfig,
+  domAnimation,
+  m,
+} from 'framer-motion';
 import {
   DAYLIGHT_BG,
   EDITORIAL_EASE,
@@ -19,7 +25,26 @@ import {
 } from './utils/carouselMath';
 import { useSunScroll } from './hooks/useSunScroll';
 import { getScrollBehavior, setRootSurfaceBackground } from './utils/scroll';
-import { installSmoothScroll, scrollToY } from './utils/smoothScroll';
+import {
+  getScrollY,
+  installSmoothScroll,
+  scrollToY,
+} from './utils/smoothScroll';
+
+/** Stores the current scroll position on the current history entry. */
+function rememberScrollPosition(): void {
+  const state = window.history.state;
+  const base = state && typeof state === 'object' ? state : {};
+  window.history.replaceState({ ...base, scrollY: getScrollY() }, '');
+}
+
+function readSavedScrollY(state: unknown): number {
+  if (state && typeof state === 'object' && 'scrollY' in state) {
+    const y = (state as { scrollY: unknown }).scrollY;
+    if (typeof y === 'number' && Number.isFinite(y)) return y;
+  }
+  return 0;
+}
 
 function readViewFromHash(): StudioView {
   if (typeof window === 'undefined') return 'hero';
@@ -32,10 +57,16 @@ export default function App() {
     null
   );
   const pendingScrollToCarouselRef = useRef<boolean>(false);
+  // Scroll position to restore once a view swapped in by Back/Forward mounts
+  const pendingRestoreYRef = useRef<number | null>(null);
+  const activeViewRef = useRef<StudioView>(activeView);
+  useEffect(() => {
+    activeViewRef.current = activeView;
+  }, [activeView]);
   const baseTitleRef = useRef<string>(
     typeof document !== 'undefined' && document.title
       ? document.title
-      : 'Promptworks Studio'
+      : 'PromptWorks Studio'
   );
 
   useEffect(() => installSmoothScroll(), []);
@@ -60,12 +91,20 @@ export default function App() {
   // popstate fires for Back/Forward over pushState entries and for hash-only
   // navigations (it precedes hashchange), so it alone covers every case; also
   // listening to hashchange ran this sync twice per navigation.
+  // Back/Forward returns to the scroll position saved on that history entry.
   useEffect(() => {
-    const syncViewFromLocation = () => {
+    const syncViewFromLocation = (e: PopStateEvent) => {
       const nextView = readViewFromHash();
+      const savedY = readSavedScrollY(e.state);
       pendingScrollToCarouselRef.current = false;
       setActiveNavModal(null);
       setRootSurfaceBackground(DAYLIGHT_BG);
+      if (nextView === activeViewRef.current) {
+        pendingRestoreYRef.current = null;
+        scrollToY(savedY, false);
+        return;
+      }
+      pendingRestoreYRef.current = savedY > 0 ? savedY : null;
       setActiveView(nextView);
       scrollToY(0, false);
     };
@@ -93,7 +132,7 @@ export default function App() {
   useEffect(() => {
     if (activeView === 'prices') {
       setRootSurfaceBackground(DAYLIGHT_BG);
-      document.title = 'Prices — Promptworks Studio';
+      document.title = 'Prices — PromptWorks Studio';
     } else {
       document.title = baseTitleRef.current;
     }
@@ -110,6 +149,7 @@ export default function App() {
     }
 
     if (window.location.hash.toLowerCase() !== '#prices') {
+      rememberScrollPosition();
       window.history.pushState(null, '', '#prices');
     }
     setActiveView('prices');
@@ -133,6 +173,7 @@ export default function App() {
 
       setRootSurfaceBackground(DAYLIGHT_BG);
       if (window.location.hash) {
+        rememberScrollPosition();
         window.history.pushState(
           null,
           '',
@@ -174,10 +215,33 @@ export default function App() {
     [openHero, openPrices]
   );
 
+  // Once a view swapped in by Back/Forward mounts (and has measured its
+  // height), return to the scroll position saved on that history entry.
+  const restorePendingScroll = useCallback((): boolean => {
+    const y = pendingRestoreYRef.current;
+    if (y === null) return false;
+    pendingRestoreYRef.current = null;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        scrollToY(y, false);
+      });
+    });
+    return true;
+  }, []);
+
+  const handlePricesContainerRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (node) restorePendingScroll();
+    },
+    [restorePendingScroll]
+  );
+
   // Trigger deferred scroll to darkroom carousel once AnimatePresence mounts StudioHero
   const handleHeroContainerRef = useCallback(
     (node: HTMLDivElement | null) => {
-      if (!node || !pendingScrollToCarouselRef.current) return;
+      if (!node) return;
+      if (restorePendingScroll()) return;
+      if (!pendingScrollToCarouselRef.current) return;
       pendingScrollToCarouselRef.current = false;
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
@@ -185,55 +249,59 @@ export default function App() {
         });
       });
     },
-    [scrollToFieldNotes]
+    [restorePendingScroll, scrollToFieldNotes]
   );
 
   return (
     <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
-        <main className="w-full min-h-dvh bg-daylight">
-          {/* Opacity-only view wrapper preserves position: sticky inside StudioHero */}
-          <AnimatePresence mode="wait" initial={false}>
-            {activeView === 'prices' ? (
-              <motion.div
-                key="prices-view"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-                className="w-full"
-              >
-                <PricesPage
-                  onBackHome={() => openHero(false)}
-                  onNavSelect={handleNavSelect}
-                  isModalOpen={Boolean(activeNavModal)}
-                />
-              </motion.div>
-            ) : (
-              <motion.div
-                key="hero-view"
-                ref={handleHeroContainerRef}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-                className="w-full"
-              >
-                <StudioHero
-                  onNavSelect={handleNavSelect}
-                  externalModalOpen={Boolean(activeNavModal)}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
+      {/* LazyMotion + m loads only the animation features this site uses */}
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion="user">
+          <main className="w-full min-h-dvh bg-daylight">
+            {/* Opacity-only view wrapper preserves position: sticky inside StudioHero */}
+            <AnimatePresence mode="wait" initial={false}>
+              {activeView === 'prices' ? (
+                <m.div
+                  key="prices-view"
+                  ref={handlePricesContainerRef}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+                  className="w-full"
+                >
+                  <PricesPage
+                    onBackHome={() => openHero(false)}
+                    onNavSelect={handleNavSelect}
+                    isModalOpen={Boolean(activeNavModal)}
+                  />
+                </m.div>
+              ) : (
+                <m.div
+                  key="hero-view"
+                  ref={handleHeroContainerRef}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+                  className="w-full"
+                >
+                  <StudioHero
+                    onNavSelect={handleNavSelect}
+                    externalModalOpen={Boolean(activeNavModal)}
+                  />
+                </m.div>
+              )}
+            </AnimatePresence>
 
-          <NavPreviewModal
-            modalInfo={activeNavModal}
-            onClose={handleCloseNavModal}
-            onAction={handleNavAction}
-          />
-        </main>
-      </MotionConfig>
+            <NavPreviewModal
+              modalInfo={activeNavModal}
+              onClose={handleCloseNavModal}
+              onAction={handleNavAction}
+            />
+          </main>
+        </MotionConfig>
+      </LazyMotion>
     </ErrorBoundary>
   );
 }

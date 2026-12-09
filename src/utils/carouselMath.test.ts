@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -8,13 +9,13 @@ import {
   clampProgress,
   computeCardTransform,
   computeDepthStackEntryTransform,
+  computeDepthStackSettledFrame,
+  PHONE_LAYOUT_MAX_WIDTH,
   computeHeroStageLayout,
   computeHeroStageScale,
   computeHeroViewportMetrics,
   computeHeroWingCardTransform,
   computeInitialTrackHeightVh,
-  computeLightboxFlipDelta,
-  computeLightboxTargetFrame,
   computeUnifiedScrollMetrics,
   computeUnifiedStagePhases,
   formatIndexFraction,
@@ -111,7 +112,7 @@ test('computeUnifiedStagePhases responds immediately at pixel 1 with bounded, mo
   assert.equal(end.eStackSettle, 1);
 });
 
-test('unified native scroll timeline maps hero transition and all 8 cards continuously', () => {
+test('unified native scroll timeline maps the hero transition and every card continuously', () => {
   const metrics = computeUnifiedScrollMetrics(900, 8);
   assert.equal(
     metrics.heroTransitionPx,
@@ -226,7 +227,10 @@ test('computeDepthStackEntryTransform aligns resting front card bottom with hero
         0,
         reducedMotion
       );
-      const deckW = Math.min(560, Math.max(280, viewW * 0.5));
+      const deckW =
+        viewW < PHONE_LAYOUT_MAX_WIDTH
+          ? viewW - 40
+          : Math.min(560, Math.max(280, viewW * 0.5));
       const deckH = (deckW * 9) / 16;
       const proj = perspectivePx / (perspectivePx - entry.translateZ);
       const stackBottom = (entry.translateY + (deckH / 2) * entry.scale) * proj;
@@ -235,6 +239,31 @@ test('computeDepthStackEntryTransform aligns resting front card bottom with hero
       assert.ok(Math.abs(stackBottom - wingBottom) < 1e-6);
     }
   }
+});
+
+test('computeDepthStackSettledFrame keeps roomy screens unchanged and fits short ones between header and index', () => {
+  // Desktop and laptop: default framing, untouched
+  for (const [h, deckH, top, bottom] of [
+    [900, 315, 80, 814],
+    [720, 315, 72, 634],
+    [620, 288, 64, 534],
+  ]) {
+    assert.deepEqual(computeDepthStackSettledFrame(h, deckH, top, bottom), {
+      targetY: 70,
+      targetScale: 1,
+    });
+  }
+  // Phone held sideways: the stack shrinks and sits fully inside the band
+  const h = 390;
+  const deckH = (422 * 9) / 16;
+  const top = 58;
+  const bottom = 390 - 70;
+  const { targetY, targetScale } = computeDepthStackSettledFrame(h, deckH, top, bottom);
+  assert.ok(targetScale < 1 && targetScale > 0.5);
+  const frontBottom = h / 2 + targetY + (deckH * targetScale) / 2;
+  const stackTop = frontBottom - (deckH + 120) * targetScale;
+  assert.ok(frontBottom <= bottom + 1e-6, `front card ${frontBottom} under index ${bottom}`);
+  assert.ok(stackTop >= top - 1e-6, `stack top ${stackTop} under header ${top}`);
 });
 
 test('computeCardTransform handles active front card (d = 0)', () => {
@@ -335,12 +364,20 @@ test('computeHeroViewportMetrics maintains proportional ratios, $150 half-headli
   assert.ok(split.priceFontPx > 35 && split.priceFontPx < split.headlineFontPx);
   assert.ok(split.watermarkFontPx < split.headlineFontPx);
 
+  assert.equal(desktop.isPhoneLayout, false);
+  assert.equal(split.isPhoneLayout, false);
+
   const mobile = computeHeroViewportMetrics(390, 844);
   assert.ok(Math.abs(computeHeroStageScale(390, 844) - 390 / 1440) < 1e-6);
+  assert.equal(mobile.isPhoneLayout, true);
   assert.ok(mobile.priceFontPx <= mobile.headlineFontPx * 1.15);
   assert.ok(mobile.watermarkFontPx < mobile.headlineFontPx);
   assert.ok(mobile.headerScale >= 0.56 && mobile.headerScale < 1);
-  assert.ok(mobile.conversionScale >= 0.35 && mobile.conversionScale < 1);
+  // Phone copy stays readable: the headline fills the content width and body
+  // text never drops below 14px
+  assert.ok(mobile.headlineFontPx * 8.6 <= 390 - mobile.marginX * 2 + 0.1);
+  assert.ok(mobile.headlineFontPx >= 36);
+  assert.ok(mobile.bodyFontPx >= 14 && mobile.ctaFontPx >= 12);
 
   // Smooth stage width progression across 640px boundary (no mobile jump)
   const below640 = computeHeroStageLayout(638, 900, 0);
@@ -352,40 +389,4 @@ test('computeHeroViewportMetrics maintains proportional ratios, $150 half-headli
 test('formatIndexFraction pads zero cleanly even for double digits', () => {
   assert.equal(formatIndexFraction(0, 7), '01 / 07');
   assert.equal(formatIndexFraction(9, 12), '10 / 12');
-});
-
-test('computeLightboxTargetFrame preserves 16:10 ratio and editorial viewport margins', () => {
-  const desktop = computeLightboxTargetFrame(1440, 900);
-  assert.equal(desktop.width, 1040);
-  assert.ok(Math.abs(desktop.height - 650) < 1e-6);
-  assert.ok(Math.abs(desktop.left - 200) < 1e-6);
-  assert.ok(Math.abs(desktop.top - 125) < 1e-6);
-  assert.equal(desktop.borderRadius, 12);
-
-  const laptop = computeLightboxTargetFrame(1280, 640);
-  assert.ok(laptop.height <= 640 * 0.78 + 1e-6);
-  assert.ok(Math.abs(laptop.width / laptop.height - 1.6) < 1e-6);
-  assert.ok(laptop.left >= 64 - 1e-6);
-
-  const mobile = computeLightboxTargetFrame(390, 844);
-  assert.equal(mobile.width, 350);
-  assert.equal(mobile.left, 20);
-  assert.ok(Math.abs(mobile.width / mobile.height - 1.6) < 1e-6);
-});
-
-test('computeLightboxFlipDelta computes exact center-origin inverse transform', () => {
-  const target = computeLightboxTargetFrame(1440, 900);
-  const source = { left: 500, top: 300, width: 520, height: 325 };
-  const delta = computeLightboxFlipDelta(source, target);
-  assert.ok(delta);
-  assert.ok(Math.abs(delta.scaleX - 0.5) < 1e-6);
-  assert.ok(Math.abs(delta.scaleY - 0.5) < 1e-6);
-  assert.ok(Math.abs(delta.translateX - (760 - 720)) < 1e-6);
-  assert.ok(Math.abs(delta.translateY - (462.5 - 450)) < 1e-6);
-
-  assert.equal(computeLightboxFlipDelta(null, target), null);
-  assert.equal(
-    computeLightboxFlipDelta({ left: 0, top: 0, width: 0, height: 100 }, target),
-    null
-  );
 });

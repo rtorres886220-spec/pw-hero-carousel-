@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { EDITORIAL_EASE, type PortfolioProject } from '../data/studioData';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { formatIndexFraction } from '../utils/carouselMath';
@@ -82,7 +82,7 @@ export default function CaseStudyDrawer({
   return createPortal(
     <AnimatePresence>
       {selectedProject && (
-        <motion.div
+        <m.div
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
@@ -133,7 +133,7 @@ export default function CaseStudyDrawer({
 
             {/* Asymmetric Hero-Matched Display Header & Showcase Grid */}
             <div className="w-full flex-1 flex flex-col justify-center gap-7 md:gap-9">
-              <motion.div
+              <m.div
                 key={`header-${selectedProject.id}`}
                 initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -157,9 +157,9 @@ export default function CaseStudyDrawer({
                     </p>
                   )}
                 </div>
-              </motion.div>
+              </m.div>
 
-              <motion.div
+              <m.div
                 key={`content-${selectedProject.id}`}
                 initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -237,7 +237,7 @@ export default function CaseStudyDrawer({
                     </dl>
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             </div>
 
             {/* Bottom Plate Stepping Footer */}
@@ -265,7 +265,7 @@ export default function CaseStudyDrawer({
               </button>
             </footer>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>,
     document.body

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { EDITORIAL_EASE, type NavModalInfo } from '../data/studioData';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { PrismaticActionButton } from './PrismaticContactButton';
@@ -21,7 +21,7 @@ export default function NavPreviewModal({
   return (
     <AnimatePresence>
       {modalInfo && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -29,7 +29,7 @@ export default function NavPreviewModal({
           className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs font-sans flex items-center justify-center p-6"
           onClick={onClose}
         >
-          <motion.div
+          <m.div
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
@@ -98,8 +98,8 @@ export default function NavPreviewModal({
                 icon={modalInfo.id === 'CONTACT' ? 'mail' : 'arrow-right'}
               />
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

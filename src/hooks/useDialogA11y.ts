@@ -36,6 +36,33 @@ function releaseScrollLock(): void {
   }
 }
 
+/**
+ * Makes everything outside the dialog inert (no focus, clicks or screen-reader
+ * access) by marking the siblings of each of its ancestors up to <body>.
+ * Returns the elements it changed so they can be restored.
+ */
+function makeOutsideInert(dialog: HTMLElement): HTMLElement[] {
+  const changed: HTMLElement[] = [];
+  let node: HTMLElement | null = dialog;
+  while (node && node !== document.body) {
+    const parent: HTMLElement | null = node.parentElement;
+    if (!parent) break;
+    for (const sibling of Array.from(parent.children)) {
+      if (
+        sibling !== node &&
+        sibling instanceof HTMLElement &&
+        !sibling.inert &&
+        sibling.tagName !== 'SCRIPT'
+      ) {
+        sibling.inert = true;
+        changed.push(sibling);
+      }
+    }
+    node = parent;
+  }
+  return changed;
+}
+
 function isElementFocusableVisible(el: HTMLElement): boolean {
   const style = window.getComputedStyle(el);
   if (style.display === 'none' || style.visibility === 'hidden') {
@@ -64,6 +91,9 @@ export function useDialogA11y(
         : null;
 
     acquireScrollLock();
+    const inertElements = dialogRef.current
+      ? makeOutsideInert(dialogRef.current)
+      : [];
 
     const focusDialog = window.requestAnimationFrame(() => {
       const container = dialogRef.current;
@@ -120,6 +150,7 @@ export function useDialogA11y(
       window.cancelAnimationFrame(focusDialog);
       window.removeEventListener('keydown', handleKeyDown);
       releaseScrollLock();
+      for (const el of inertElements) el.inert = false;
       if (previouslyFocused && previouslyFocused.isConnected) {
         previouslyFocused.focus({ preventScroll: true });
       }

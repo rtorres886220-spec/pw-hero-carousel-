@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Browser regression tests for interaction bugs that the unit tests can't see.
  * Runs against the production build: `npm run test:e2e` builds first, then this
@@ -6,7 +7,12 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { chromium, type Browser, type Page } from 'playwright';
+import {
+  chromium,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from 'playwright';
 import { FIELD_NOTE_CARDS, WORK_PROJECTS } from '../src/data/studioData';
 import {
   computeUnifiedScrollMetrics,
@@ -34,8 +40,51 @@ async function waitForServer(url: string, timeoutMs = 20_000): Promise<void> {
   throw new Error(`vite preview did not start at ${url}`);
 }
 
+// tsx compiles this file with esbuild's keepNames, which wraps named functions
+// in `__name(...)`. Functions passed to page.evaluate run in the browser, where
+// that helper does not exist, so define a no-op version there.
+async function newContext(
+  options: Parameters<Browser['newContext']>[0]
+): Promise<BrowserContext> {
+  const context = await browser.newContext(options);
+  await context.addInitScript({ content: 'globalThis.__name = (fn) => fn;' });
+  return context;
+}
+
+/** Resolves once scroll has stopped moving for 20 consecutive frames. */
+async function waitForScrollSettled(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let lastY = -1;
+        let stableFrames = 0;
+        const tick = () => {
+          const y = window.scrollY;
+          const scrolling =
+            document.documentElement.classList.contains('is-scrolling');
+          stableFrames = y === lastY && !scrolling ? stableFrames + 1 : 0;
+          lastY = y;
+          if (stableFrames >= 20) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      })
+  );
+}
+
+async function scrollToCard(page: Page, cardIndex: number): Promise<void> {
+  const sectionTop = await page.evaluate(
+    () => document.getElementById('studio-hero')!.offsetTop
+  );
+  const viewportHeight = await page.evaluate(() => window.innerHeight);
+  const metrics = computeUnifiedScrollMetrics(viewportHeight, FIELD_NOTE_CARDS.length);
+  const top = mapCardIndexToScrollY(cardIndex, sectionTop, metrics, FIELD_NOTE_CARDS.length);
+  await page.evaluate((y) => window.scrollTo(0, y), top);
+  await waitForScrollSettled(page);
+}
+
 async function openPage(viewport = DESKTOP): Promise<Page> {
-  const context = await browser.newContext({ viewport });
+  const context = await newContext({ viewport });
   const page = await context.newPage();
   await page.goto(BASE_URL, { waitUntil: 'load' });
   await page.waitForSelector('#studio-hero');
@@ -45,7 +94,9 @@ async function openPage(viewport = DESKTOP): Promise<Page> {
 async function openContactModal(page: Page): Promise<void> {
   await page.click('button[aria-label="Contact"]');
   await page.waitForSelector('[role="dialog"]');
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() =>
+    document.querySelector('[role="dialog"]')?.contains(document.activeElement)
+  );
 }
 
 before(async () => {
@@ -68,14 +119,13 @@ test('an open dialog locks page scroll, and closing it restores scroll', async (
   await openContactModal(page);
   await page.mouse.move(100, 100);
   await page.mouse.wheel(0, 800);
-  await page.waitForTimeout(400);
+  await waitForScrollSettled(page);
   assert.equal(await page.evaluate(() => window.scrollY), 0);
 
   await page.keyboard.press('Escape');
   await page.waitForSelector('[role="dialog"]', { state: 'detached' });
   await page.mouse.wheel(0, 800);
-  await page.waitForTimeout(400);
-  assert.ok((await page.evaluate(() => window.scrollY)) > 0);
+  await page.waitForFunction(() => window.scrollY > 0);
   await page.context().close();
 });
 
@@ -95,35 +145,30 @@ test('arrow keys with a modifier are left to the browser', async () => {
   );
   assert.deepEqual(prevented, [false, false, false, false]);
 
-  // Control: the plain key is still handled by the carousel
-  const plainPrevented = await page.evaluate(() => {
-    const ev = new KeyboardEvent('keydown', {
-      key: 'ArrowLeft',
-      bubbles: true,
-      cancelable: true,
+  const pressPlainArrowLeft = () =>
+    page.evaluate(() => {
+      const ev = new KeyboardEvent('keydown', {
+        key: 'ArrowLeft',
+        bubbles: true,
+        cancelable: true,
+      });
+      document.body.dispatchEvent(ev);
+      return ev.defaultPrevented;
     });
-    document.body.dispatchEvent(ev);
-    return ev.defaultPrevented;
-  });
-  assert.equal(plainPrevented, true);
+
+  // On the hero the stack is out of view, so arrow keys stay with the page
+  assert.equal(await pressPlainArrowLeft(), false);
+
+  // Control: in the stack the plain key is handled by the carousel
+  await scrollToCard(page, FIELD_NOTE_CARDS.length - 1);
+  assert.equal(await pressPlainArrowLeft(), true);
   await page.context().close();
 });
 
 test('opening and closing a dialog does not re-enable hidden carousel cards', async () => {
   const page = await openPage();
-  const sectionTop = await page.evaluate(
-    () => document.getElementById('studio-hero')!.offsetTop
-  );
-  const metrics = computeUnifiedScrollMetrics(DESKTOP.height, FIELD_NOTE_CARDS.length);
   // Two cards behind the front, so the front cards have exited and are hidden
-  const top = mapCardIndexToScrollY(
-    FIELD_NOTE_CARDS.length - 3,
-    sectionTop,
-    metrics,
-    FIELD_NOTE_CARDS.length
-  );
-  await page.evaluate((y) => window.scrollTo(0, y), top);
-  await page.waitForTimeout(600);
+  await scrollToCard(page, FIELD_NOTE_CARDS.length - 3);
 
   const readCards = () =>
     page.evaluate(() =>
@@ -143,12 +188,12 @@ test('opening and closing a dialog does not re-enable hidden carousel cards', as
   await page.waitForSelector('[role="dialog"]');
   await page.keyboard.press('Escape');
   await page.waitForSelector('[role="dialog"]', { state: 'detached' });
-  await page.waitForTimeout(400);
+  await waitForScrollSettled(page);
   assert.deepEqual(await readCards(), beforeToggle);
   await page.context().close();
 });
 
-test('hero preserves single-row header, side-by-side columns, $150 hierarchy, and centered watermark across viewports', async () => {
+test('hero keeps the desktop header and side-by-side columns (two-row header and stacked copy on phones), $150 hierarchy, and centered watermark across viewports', async () => {
   const viewports = [
     { width: 1440, height: 900 },
     { width: 1024, height: 620 },
@@ -159,7 +204,7 @@ test('hero preserves single-row header, side-by-side columns, $150 hierarchy, an
   for (const vp of viewports) {
     const page = await openPage(vp);
     await page.evaluate(() => document.fonts?.ready);
-    await page.waitForTimeout(250);
+    await waitForScrollSettled(page);
 
     const report = await page.evaluate(() => {
       const mobileToggle = document.querySelector(
@@ -218,6 +263,11 @@ test('hero preserves single-row header, side-by-side columns, $150 hierarchy, an
 
       return {
         hasMobileToggle: Boolean(mobileToggle),
+        minHeaderFontPx: Math.min(
+          ...navButtons.map((el) =>
+            parseFloat(getComputedStyle(el.querySelector('span') ?? el).fontSize)
+          )
+        ),
         docScrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
         navCount: navRects.length,
@@ -266,31 +316,70 @@ test('hero preserves single-row header, side-by-side columns, $150 hierarchy, an
     );
     assert.equal(report.navCount, 7, `expected 7 header items at ${vp.width}x${vp.height}`);
 
-    // All 7 header items aligned on one horizontal row with no overlap
-    const firstCenterY = report.navRects[0].centerY;
-    for (let i = 0; i < report.navRects.length; i += 1) {
-      const item = report.navRects[i];
-      assert.ok(
-        Math.abs(item.centerY - firstCenterY) < 6,
-        `header item "${item.text}" wrapped vertically at ${vp.width}x${vp.height}`
-      );
-      if (i > 0) {
+    const isPhone = vp.width < 600;
+    const noOverlapInRow = (row: typeof report.navRects, label: string) => {
+      for (let i = 0; i < row.length; i += 1) {
         assert.ok(
-          item.left >= report.navRects[i - 1].right - 0.5,
-          `header item "${item.text}" overlapped previous item at ${vp.width}x${vp.height}`
+          Math.abs(row[i].centerY - row[0].centerY) < 6,
+          `header item "${row[i].text}" wrapped out of ${label} at ${vp.width}x${vp.height}`
+        );
+        if (i > 0) {
+          assert.ok(
+            row[i].left >= row[i - 1].right - 0.5,
+            `header item "${row[i].text}" overlapped "${row[i - 1].text}" at ${vp.width}x${vp.height}`
+          );
+        }
+      }
+    };
+
+    if (isPhone) {
+      // Phones: contact, prices and signature on top; section links below
+      const [contact, prices, studio, talents, services, gallery, home] =
+        report.navRects;
+      noOverlapInRow([contact, prices, home], 'the top row');
+      noOverlapInRow([studio, talents, services, gallery], 'the link row');
+      assert.ok(
+        studio.top >= prices.bottom - 1,
+        `section links not below the top row at ${vp.width}x${vp.height}`
+      );
+      for (const item of [prices, studio, talents, services, gallery, home]) {
+        assert.ok(
+          item.height >= 44,
+          `header item "${item.text}" tap target ${item.height}px < 44px at ${vp.width}x${vp.height}`
         );
       }
-    }
+      assert.ok(
+        report.minHeaderFontPx >= 11,
+        `header text ${report.minHeaderFontPx}px < 11px at ${vp.width}x${vp.height}`
+      );
 
-    // Two-column hero stays side-by-side and clears the 3D strip
-    assert.ok(
-      report.conversionRect.left >= report.h1Rect.right - 1,
-      `conversion block stacked or overlapped headline at ${vp.width}x${vp.height}`
-    );
-    assert.ok(
-      report.conversionRect.top < report.h1Rect.bottom,
-      `conversion block dropped below headline at ${vp.width}x${vp.height}`
-    );
+      // Stacked hero: headline above the offer, both clear of the 3D strip
+      assert.ok(
+        report.conversionRect.top >= report.h1Rect.bottom - 1,
+        `conversion block not below headline at ${vp.width}x${vp.height}`
+      );
+      assert.ok(
+        report.h1Rect.right <= vp.width + 1,
+        `headline overflowed at ${vp.width}x${vp.height}`
+      );
+      assert.ok(
+        report.bodyFontPx >= 14,
+        `body copy ${report.bodyFontPx}px < 14px at ${vp.width}x${vp.height}`
+      );
+    } else {
+      // All 7 header items aligned on one horizontal row with no overlap
+      noOverlapInRow(report.navRects, 'the header row');
+
+      // Two-column hero stays side-by-side
+      assert.ok(
+        report.conversionRect.left >= report.h1Rect.right - 1,
+        `conversion block stacked or overlapped headline at ${vp.width}x${vp.height}`
+      );
+      assert.ok(
+        report.conversionRect.top < report.h1Rect.bottom,
+        `conversion block dropped below headline at ${vp.width}x${vp.height}`
+      );
+    }
     assert.ok(
       report.conversionRect.bottom <= report.stageRect.top + 4,
       `conversion block collided with 3D strip at ${vp.width}x${vp.height}`
@@ -306,7 +395,7 @@ test('hero preserves single-row header, side-by-side columns, $150 hierarchy, an
       `$150 not on standalone line below eyebrow at ${vp.width}x${vp.height}`
     );
     assert.ok(
-      report.priceFontPx > report.bodyFontPx * 2.5 &&
+      report.priceFontPx > report.bodyFontPx * (isPhone ? 2 : 2.5) &&
         report.priceFontPx <= report.h1FontPx * 1.15,
       `$150 font size hierarchy off at ${vp.width}x${vp.height}: price=${report.priceFontPx}, h1=${report.h1FontPx}`
     );
@@ -344,7 +433,7 @@ test('hero preserves single-row header, side-by-side columns, $150 hierarchy, an
 
 test('each hero project is a single keyboard stop', async () => {
   const page = await openPage();
-  await page.waitForTimeout(300);
+  await waitForScrollSettled(page);
   const labels = await page.evaluate(() =>
     Array.from(
       document.querySelectorAll<HTMLButtonElement>('[aria-label="Featured Web Design Works"] button')
@@ -359,21 +448,16 @@ test('each hero project is a single keyboard stop', async () => {
 
 test('every project card in the carousel opens its own case study', async () => {
   const page = await openPage();
-  const sectionTop = await page.evaluate(
-    () => document.getElementById('studio-hero')!.offsetTop
-  );
-  const metrics = computeUnifiedScrollMetrics(DESKTOP.height, FIELD_NOTE_CARDS.length);
 
   for (const project of WORK_PROJECTS) {
     const cardIndex = FIELD_NOTE_CARDS.findIndex((c) => c.projectId === project.id);
     assert.ok(cardIndex >= 0, `${project.title} is missing from the carousel`);
-    const top = mapCardIndexToScrollY(cardIndex, sectionTop, metrics, FIELD_NOTE_CARDS.length);
-    await page.evaluate((y) => window.scrollTo(0, y), top);
-    await page.waitForTimeout(700);
+    await scrollToCard(page, cardIndex);
 
+    // A real mouse click, so hit-testing and pointer-events are exercised too
     await page
       .locator(`#field-notes-carousel button[aria-label$="${project.title}"]`)
-      .dispatchEvent('click');
+      .click();
     const dialog = page.getByRole('dialog');
     await dialog.waitFor();
     assert.equal(await dialog.locator('h2').innerText(), project.title);
@@ -383,7 +467,7 @@ test('every project card in the carousel opens its own case study', async () => 
     );
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'detached' });
-    await page.waitForTimeout(300);
+    await waitForScrollSettled(page);
   }
   await page.context().close();
 });
@@ -391,7 +475,7 @@ test('every project card in the carousel opens its own case study', async () => 
 test('single-light-source --sun drives window parallax, headline/card shadows, reduced-motion freeze, and keeps $150 clear of shadow bars', async () => {
   const page = await openPage(DESKTOP);
   await page.evaluate(() => document.fonts?.ready);
-  await page.waitForTimeout(250);
+  await waitForScrollSettled(page);
 
   const initialCheck = await page.evaluate(() => {
     const rootStyle = getComputedStyle(document.documentElement);
@@ -488,7 +572,12 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
     const maxY = document.documentElement.scrollHeight - window.innerHeight;
     window.scrollTo(0, maxY);
   });
-  await page.waitForTimeout(300);
+  await page.waitForFunction(
+    () =>
+      parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--sun') || '0'
+      ) >= 0.99
+  );
 
   const scrolledCheck = await page.evaluate(() => {
     const rootStyle = getComputedStyle(document.documentElement);
@@ -556,7 +645,7 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
   await page.context().close();
 
   // Reduced-motion: --sun stays frozen at 0 on scroll
-  const rmContext = await browser.newContext({
+  const rmContext = await newContext({
     viewport: DESKTOP,
     reducedMotion: 'reduce',
   });
@@ -567,7 +656,7 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
     const maxY = document.documentElement.scrollHeight - window.innerHeight;
     window.scrollTo(0, maxY);
   });
-  await rmPage.waitForTimeout(250);
+  await waitForScrollSettled(rmPage);
   const rmSun = await rmPage.evaluate(() =>
     parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sun').trim() || '0')
   );
@@ -575,3 +664,55 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
   await rmContext.close();
 });
 
+test('hidden stack cards are not keyboard stops while on the hero', async () => {
+  const page = await openPage();
+  await waitForScrollSettled(page);
+  const tabbableStackCards = await page.evaluate(
+    () =>
+      Array.from(
+        document.querySelectorAll<HTMLButtonElement>('#field-notes-carousel button')
+      ).filter((b) => b.tabIndex >= 0 || b.getAttribute('aria-hidden') !== 'true')
+        .length
+  );
+  assert.equal(tabbableStackCards, 0);
+
+  // Once in the stack, the front card is reachable again
+  await scrollToCard(page, FIELD_NOTE_CARDS.length - 1);
+  const frontCard = await page.evaluate(() => {
+    const cards = document.querySelectorAll<HTMLButtonElement>(
+      '#field-notes-carousel button'
+    );
+    const front = cards[cards.length - 1];
+    return { tab: front.tabIndex, hidden: front.getAttribute('aria-hidden') };
+  });
+  assert.deepEqual(frontCard, { tab: 0, hidden: null });
+  await page.context().close();
+});
+
+test('the page behind an open dialog is inert, and is restored on close', async () => {
+  const page = await openPage();
+  await openContactModal(page);
+  const heroInert = await page.evaluate(
+    () => (document.getElementById('studio-hero')!.closest('[inert]') !== null)
+  );
+  assert.equal(heroInert, true);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[role="dialog"]', { state: 'detached' });
+  const anyInert = await page.evaluate(() => document.querySelectorAll('[inert]').length);
+  assert.equal(anyInert, 0);
+  await page.context().close();
+});
+
+test('Back from the prices view returns to the previous scroll position', async () => {
+  const page = await openPage();
+  await scrollToCard(page, FIELD_NOTE_CARDS.length - 2);
+  const yBefore = await page.evaluate(() => window.scrollY);
+  assert.ok(yBefore > 0);
+
+  await page.click('header button:has-text("PRICES")');
+  await page.waitForSelector('#prices-page');
+  await page.goBack();
+  await page.waitForSelector('#studio-hero');
+  await page.waitForFunction((y) => Math.abs(window.scrollY - y) <= 2, yBefore);
+  await page.context().close();
+});

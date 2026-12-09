@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DARKROOM_BG,
-  DARKROOM_DRAWER_PROJECTS,
-  DAYLIGHT_BG,
+    DAYLIGHT_BG,
   FIELD_NOTE_CARDS,
   HERO_RIGHT_SHOWCASE_PLATES,
   PRICING_TIERS,
   STUDIO_PROJECTS,
+  WORK_PROJECTS,
   type NavActionKey,
   type PortfolioProject,
 } from '../data/studioData';
-const TILT_X_RANGE = 3.6;
-const TILT_Y_RANGE = 3.0;
-const TILT_LERP_SPEED = 8;
 import { useReducedMotionRef } from '../hooks/useReducedMotionRef';
 import { useWordmarkFit } from '../hooks/useWordmarkFit';
 import {
@@ -49,6 +46,10 @@ import PerspectiveHeadline3D from './PerspectiveHeadline3D';
 import { PrismaticActionButton } from './PrismaticContactButton';
 import StudioHeader, { type StudioHeaderTone } from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
+
+const TILT_X_RANGE = 3.6;
+const TILT_Y_RANGE = 3.0;
+const TILT_LERP_SPEED = 8;
 
 const FRONT_CARD_INDEX = FIELD_NOTE_CARDS.length - 1;
 const INITIAL_TRACK_HEIGHT_VH = computeInitialTrackHeightVh(
@@ -175,6 +176,8 @@ export default function StudioHero({
     computeUnifiedScrollMetrics(initialHeight, FIELD_NOTE_CARDS.length)
   );
   const headerBottomRef = useRef<number>(76);
+  // Space the bottom project index takes up, so the settled stack clears it
+  const indexReserveRef = useRef<number>(86);
   const lastSurfaceDarkRef = useRef<boolean | null>(null);
   const lastBackdropOccludedRef = useRef<boolean | null>(null);
   const lastStageVisRef = useRef<string>('');
@@ -192,9 +195,6 @@ export default function StudioHero({
   const lastInDarkroomRef = useRef<boolean>(false);
   const darkroomSnapTimerRef = useRef<number | null>(null);
   const snapTargetYRef = useRef<number | null>(null);
-  const pageHiddenRef = useRef<boolean>(
-    typeof document !== 'undefined' ? document.hidden : false
-  );
   const lastTimelineKeyRef = useRef<string>('');
   const lastCameraTransformRef = useRef<string>('');
 
@@ -259,14 +259,14 @@ export default function StudioHero({
 
   const closeSelectedProject = useCallback(() => setSelectedProject(null), []);
   const handleOpenWorkProject = useCallback((projectId: string) => {
-    const project = DARKROOM_DRAWER_PROJECTS.find((p) => p.id === projectId);
+    const project = WORK_PROJECTS.find((p) => p.id === projectId);
     if (project) setSelectedProject(project);
   }, []);
   // Prev/Next in the drawer steps through the list the open project belongs to
   const drawerProjects =
     selectedProject &&
-    DARKROOM_DRAWER_PROJECTS.some((p) => p.id === selectedProject.id)
-      ? DARKROOM_DRAWER_PROJECTS
+    WORK_PROJECTS.some((p) => p.id === selectedProject.id)
+      ? WORK_PROJECTS
       : STUDIO_PROJECTS;
 
   const renderFrame = useCallback(
@@ -607,7 +607,12 @@ export default function StudioHero({
           layout.currentScale,
           layout.currentY,
           phases.eStackSettle,
-          reducedMotion
+          reducedMotion,
+          {
+            viewportHeight: viewH,
+            bandTop: headerBottomRef.current + 8,
+            bandBottom: viewH - indexReserveRef.current,
+          }
         );
         if (!entry.visible) {
           if (lastDeckDisplayRef.current !== 'none') {
@@ -803,6 +808,7 @@ export default function StudioHero({
     const syncViewportMetrics = (viewW: number, viewH: number) => {
       const next = computeHeroViewportMetrics(viewW, viewH);
       setViewportMetrics((prev) =>
+        prev.isPhoneLayout === next.isPhoneLayout &&
         prev.stageScale === next.stageScale &&
         prev.headerScale === next.headerScale &&
         prev.marginX === next.marginX
@@ -828,6 +834,12 @@ export default function StudioHero({
       }
       if (headerRef.current) {
         headerBottomRef.current = headerRef.current.offsetHeight;
+      }
+      if (bottomIndexRef.current) {
+        const indexBottom =
+          parseFloat(getComputedStyle(bottomIndexRef.current).bottom) || 0;
+        indexReserveRef.current =
+          bottomIndexRef.current.offsetHeight + indexBottom + 8;
       }
       applyStaticStageDimensions();
     };
@@ -870,7 +882,6 @@ export default function StudioHero({
       clearDarkroomSnapTimer();
       snapTargetYRef.current = null;
     };
-
 
     const coarsePointerQuery = window.matchMedia?.('(pointer: coarse)');
 
@@ -923,11 +934,6 @@ export default function StudioHero({
       headerObserver?.observe(headerRef.current);
     }
 
-    const handleVisibilityChange = () => {
-      pageHiddenRef.current = document.hidden;
-      wakeLoop();
-    };
-
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('wheel', cancelAutoSnapOnInput, { passive: true });
     window.addEventListener('touchstart', cancelAutoSnapOnInput, {
@@ -941,7 +947,6 @@ export default function StudioHero({
     window.addEventListener('pointermove', handleStageMouseMove, {
       passive: true,
     });
-    document.addEventListener('visibilitychange', handleVisibilityChange);
     const unsubscribeLeave = subscribeViewportPointerLeave(
       handleStageMouseLeave
     );
@@ -957,7 +962,6 @@ export default function StudioHero({
       window.removeEventListener('keydown', cancelAutoSnapOnInput);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handleStageMouseMove);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
       unsubscribeLeave();
       if (rafIdRef.current !== null) {
         window.cancelAnimationFrame(rafIdRef.current);
@@ -982,7 +986,7 @@ export default function StudioHero({
     <section
       id="studio-hero"
       ref={sectionRef}
-      aria-label="Promptworks Studio Interactive 3D Hero & Archive"
+      aria-label="PromptWorks Studio Interactive 3D Hero & Archive"
       className="relative w-full bg-daylight text-ink font-sans"
       style={{ height: `${INITIAL_TRACK_HEIGHT_VH}vh` }}
     >
@@ -1095,6 +1099,13 @@ export default function StudioHero({
           </div>
         </nav>
 
+        {/* Screen-reader announcement of the card at the front of the stack */}
+        <p className="sr-only" aria-live="polite" aria-atomic="true">
+          {headerTone === 'darkroom'
+            ? `Project ${FIELD_NOTE_CARDS.length - activeCardIndex} of ${FIELD_NOTE_CARDS.length}: ${FIELD_NOTE_CARDS[activeCardIndex]?.title ?? ''}`
+            : ''}
+        </p>
+
         <StudioHeader
           headerRef={headerRef}
           activeView="hero"
@@ -1116,21 +1127,33 @@ export default function StudioHero({
         >
           <div ref={topBlockWrapperRef} className="w-full flex items-center">
             <div
-              className="w-full flex flex-row items-end justify-between"
-              style={{
-                columnGap: `${Math.max(8, Math.round(24 * viewportMetrics.stageScale))}px`,
-              }}
+              className={`w-full flex ${
+                viewportMetrics.isPhoneLayout
+                  ? 'flex-col items-start'
+                  : 'flex-row items-end justify-between'
+              }`}
+              style={
+                viewportMetrics.isPhoneLayout
+                  ? { rowGap: '28px' }
+                  : {
+                      columnGap: `${Math.max(8, Math.round(24 * viewportMetrics.stageScale))}px`,
+                    }
+              }
             >
               <PerspectiveHeadline3D fontSizePx={viewportMetrics.headlineFontPx} />
 
               <div
                 ref={conversionBlockRef}
                 className="min-w-0 flex-1 flex flex-col items-start text-left pointer-events-auto"
-                style={{
-                  maxWidth: `${Math.round(486 * viewportMetrics.conversionScale)}px`,
-                  marginRight: `${Math.round(28 * viewportMetrics.stageScale)}px`,
-                  paddingBottom: `${Math.round(7 * viewportMetrics.stageScale)}px`,
-                }}
+                style={
+                  viewportMetrics.isPhoneLayout
+                    ? { maxWidth: '340px' }
+                    : {
+                        maxWidth: `${Math.round(486 * viewportMetrics.conversionScale)}px`,
+                        marginRight: `${Math.round(28 * viewportMetrics.stageScale)}px`,
+                        paddingBottom: `${Math.round(7 * viewportMetrics.stageScale)}px`,
+                      }
+                }
               >
                 <p
                   className="font-mono font-light tracking-[0.07em] uppercase text-ink/85 whitespace-nowrap"
@@ -1178,7 +1201,10 @@ export default function StudioHero({
                     className="relative py-1 font-mono font-light tracking-[0.03em] text-ink/80 hover:text-ink underline underline-offset-4 decoration-ink/35 hover:decoration-ink whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/45 after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1"
                     style={{
                       fontSize: `${viewportMetrics.ctaFontPx}px`,
-                      minHeight: `${Math.max(24, Math.round(40 * viewportMetrics.ctaScale))}px`,
+                      minHeight: `${Math.max(
+                        viewportMetrics.isPhoneLayout ? 44 : 24,
+                        Math.round(40 * viewportMetrics.ctaScale)
+                      )}px`,
                     }}
                   >
                     See What’s Included

@@ -77,30 +77,6 @@ interface UnifiedTimelineState {
   isInDarkroom: boolean;
 }
 
-export interface CardRectSnapshot {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  scrimAlpha: number;
-  borderRadius: number;
-}
-
-interface LightboxTargetFrame {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  borderRadius: number;
-}
-
-interface LightboxFlipDelta {
-  translateX: number;
-  translateY: number;
-  scaleX: number;
-  scaleY: number;
-}
-
 // ---------------------------------------------------------------------------
 // Clamping, interpolation & input normalization
 // ---------------------------------------------------------------------------
@@ -324,7 +300,14 @@ export interface HeroViewportMetrics {
   watermarkCapHeightPx: number;
   watermarkBottomPadPx: number;
   ctaScale: number;
+  /** Narrow portrait screens: two-row header, headline stacked above the offer */
+  isPhoneLayout: boolean;
 }
+
+/** Below this width the hero stacks and the header wraps to two rows. */
+export const PHONE_LAYOUT_MAX_WIDTH = 600;
+/** Smallest header/nav text size, so links stay readable on small screens. */
+export const MIN_UI_FONT_PX = 11;
 
 export function computeHeroStageScale(
   viewportWidth: number,
@@ -350,7 +333,38 @@ export function computeHeroViewportMetrics(
     0.35,
     Math.min(1.08, stageScale * 0.86 + 0.14)
   );
-  const marginX = Math.round(64 * stageScale * 10) / 10;
+  const isPhoneLayout = viewportWidth < PHONE_LAYOUT_MAX_WIDTH;
+  const marginX = isPhoneLayout
+    ? 20
+    : Math.round(64 * stageScale * 10) / 10;
+  const watermarkFontPx =
+    Math.round(HERO_WATERMARK_DESKTOP_PX * stageScale * 100) / 100;
+  const watermarkCapHeightPx = watermarkFontPx * HERO_CAP_HEIGHT_RATIO;
+  const watermarkBottomPadPx = Math.max(8, Math.round(watermarkFontPx * 0.16));
+
+  if (isPhoneLayout) {
+    // Stacked phone hero: the headline spans the content width (its widest
+    // line, indented "DEVELOPMENT", is ~8.6em) and the offer sits below it.
+    const contentW = Math.max(1, viewportWidth - marginX * 2);
+    const headlineFontPx = Math.round(Math.min(48, contentW / 8.6) * 100) / 100;
+    return {
+      stageScale,
+      headerScale,
+      conversionScale,
+      marginX,
+      headlineFontPx,
+      priceFontPx: Math.round(headlineFontPx * 0.9 * 100) / 100,
+      eyebrowFontPx: 11,
+      bodyFontPx: 15,
+      ctaFontPx: 12.5,
+      watermarkFontPx,
+      watermarkCapHeightPx,
+      watermarkBottomPadPx,
+      ctaScale: 1.2,
+      isPhoneLayout,
+    };
+  }
+
   const headlineFontPx =
     Math.round(HERO_HEADLINE_DESKTOP_PX * stageScale * 100) / 100;
   const priceFontPx =
@@ -358,10 +372,6 @@ export function computeHeroViewportMetrics(
   const eyebrowFontPx = Math.round(16.25 * conversionScale * 100) / 100;
   const bodyFontPx = Math.round(20.8 * conversionScale * 100) / 100;
   const ctaFontPx = Math.round(16.25 * conversionScale * 100) / 100;
-  const watermarkFontPx =
-    Math.round(HERO_WATERMARK_DESKTOP_PX * stageScale * 100) / 100;
-  const watermarkCapHeightPx = watermarkFontPx * HERO_CAP_HEIGHT_RATIO;
-  const watermarkBottomPadPx = Math.max(8, Math.round(watermarkFontPx * 0.16));
   const ctaScale = Math.round(1.3 * conversionScale * 1000) / 1000;
 
   return {
@@ -378,6 +388,7 @@ export function computeHeroViewportMetrics(
     watermarkCapHeightPx,
     watermarkBottomPadPx,
     ctaScale,
+    isPhoneLayout,
   };
 }
 
@@ -514,16 +525,54 @@ export function computeHeroWingCardTransform(
 // Depth-stack entry & per-card physics
 // ---------------------------------------------------------------------------
 
+/** How far the stack's rear cards rise above the front card, in deck px. */
+const DEPTH_STACK_REAR_RISE_PX = 120;
+
+/**
+ * Settled darkroom framing: full size 70px below center, unless that would
+ * push the stack under the header or the bottom project index (short
+ * screens such as a phone held sideways). Then it shrinks to fit between them.
+ */
+export function computeDepthStackSettledFrame(
+  viewportHeight: number,
+  deckH: number,
+  bandTop: number,
+  bandBottom: number
+): { targetY: number; targetScale: number } {
+  const defaultY = 70;
+  const stackH = deckH + DEPTH_STACK_REAR_RISE_PX;
+  const frontBottom = viewportHeight / 2 + defaultY + deckH / 2;
+  const stackTop = frontBottom - stackH;
+  if (
+    viewportHeight <= 0 ||
+    bandBottom <= bandTop ||
+    (frontBottom <= bandBottom && stackTop >= bandTop)
+  ) {
+    return { targetY: defaultY, targetScale: 1 };
+  }
+  const band = bandBottom - bandTop;
+  const targetScale = Math.min(1, band / stackH);
+  const fittedFrontBottom = (bandTop + bandBottom) / 2 + (stackH * targetScale) / 2;
+  const targetY = fittedFrontBottom - (deckH * targetScale) / 2 - viewportHeight / 2;
+  return { targetY, targetScale };
+}
+
 export function computeDepthStackEntryTransform(
   viewportWidth: number,
   heroFullW: number,
   heroCurrentScale: number,
   heroCurrentY: number,
   eStackSettle: number,
-  reducedMotion: boolean
+  reducedMotion: boolean,
+  fit?: { viewportHeight: number; bandTop: number; bandBottom: number }
 ): DepthStackEntryState {
   const perspectivePx = 1400;
-  const deckW = Math.min(560, Math.max(280, viewportWidth * 0.5));
+  // Matches the deck's CSS width: clamp(280px, 50vw, 560px), or the full
+  // content width (viewport minus 20px margins) on phone layouts.
+  const deckW =
+    viewportWidth < PHONE_LAYOUT_MAX_WIDTH
+      ? viewportWidth - 40
+      : Math.min(560, Math.max(280, viewportWidth * 0.5));
   const deckH = (deckW * 9) / 16;
   const heroDisplaySize = heroFullW * heroCurrentScale;
   const heroDisplayH = ((heroFullW * 9) / 16) * heroCurrentScale;
@@ -541,8 +590,14 @@ export function computeDepthStackEntryTransform(
   const restingTransformCenterY =
     restingVisualCenterY * perspectiveCompensation;
 
-  const targetY = 70;
-  const targetScale = 1;
+  const { targetY, targetScale } = fit
+    ? computeDepthStackSettledFrame(
+        fit.viewportHeight,
+        deckH,
+        fit.bandTop,
+        fit.bandBottom
+      )
+    : { targetY: 70, targetScale: 1 };
   const targetZ = 0;
 
   if (reducedMotion) {
@@ -635,68 +690,8 @@ export function computeCardTransform(
 }
 
 // ---------------------------------------------------------------------------
-// Lightbox FLIP geometry & formatting
+// Formatting
 // ---------------------------------------------------------------------------
-
-export function computeLightboxTargetFrame(
-  viewportWidth: number,
-  viewportHeight: number,
-  aspectRatio = 16 / 10,
-  borderRadius = 12
-): LightboxTargetFrame {
-  const safeW = Math.max(1, viewportWidth);
-  const safeH = Math.max(1, viewportHeight);
-  const safeRatio = aspectRatio > 0 ? aspectRatio : 16 / 10;
-
-  // Match the site's horizontal editorial margin hierarchy: px-5 / md:px-10 / lg:px-[64px]
-  const marginX = safeW >= 1024 ? 64 : safeW >= 768 ? 40 : 20;
-  const marginY = safeH >= 700 ? Math.max(48, safeH * 0.11) : 24;
-
-  const maxW = Math.max(1, Math.min(1040, safeW - marginX * 2));
-  const maxH = Math.max(1, Math.min(safeH * 0.78, safeH - marginY * 2));
-
-  let width = maxW;
-  let height = width / safeRatio;
-  if (height > maxH) {
-    height = maxH;
-    width = height * safeRatio;
-  }
-
-  return {
-    left: (safeW - width) / 2,
-    top: (safeH - height) / 2,
-    width,
-    height,
-    borderRadius,
-  };
-}
-
-export function computeLightboxFlipDelta(
-  source: Pick<CardRectSnapshot, 'left' | 'top' | 'width' | 'height'> | null,
-  target: Pick<LightboxTargetFrame, 'left' | 'top' | 'width' | 'height'>
-): LightboxFlipDelta | null {
-  if (
-    !source ||
-    source.width <= 1 ||
-    source.height <= 1 ||
-    target.width <= 1 ||
-    target.height <= 1
-  ) {
-    return null;
-  }
-
-  const sourceCenterX = source.left + source.width / 2;
-  const sourceCenterY = source.top + source.height / 2;
-  const targetCenterX = target.left + target.width / 2;
-  const targetCenterY = target.top + target.height / 2;
-
-  return {
-    translateX: sourceCenterX - targetCenterX,
-    translateY: sourceCenterY - targetCenterY,
-    scaleX: source.width / target.width,
-    scaleY: source.height / target.height,
-  };
-}
 
 export function formatIndexFraction(index: number, total: number): string {
   const safeTotal = Math.max(1, total);

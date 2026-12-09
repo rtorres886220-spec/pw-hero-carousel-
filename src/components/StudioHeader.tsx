@@ -2,6 +2,7 @@ import { useEffect, useState, type RefObject } from 'react';
 import { NAV_LINKS, type NavActionKey } from '../data/studioData';
 import {
   computeHeroViewportMetrics,
+  MIN_UI_FONT_PX,
   type HeroViewportMetrics,
 } from '../utils/carouselMath';
 import PrismaticContactButton from './PrismaticContactButton';
@@ -50,16 +51,33 @@ export default function StudioHeader({
   }, [viewportMetrics]);
 
   const metrics = viewportMetrics ?? measuredMetrics;
-  const { stageScale, headerScale, marginX } = metrics;
+  const { stageScale, headerScale, marginX, isPhoneLayout } = metrics;
 
+  // Phones: two rows (contact, prices, signature / section links) at readable
+  // sizes. Wider screens keep the single desktop row, scaled, with a floor on
+  // text size and tap height.
   const padY = Math.max(8, Math.round(16 * headerScale));
-  const linkFontPx = Math.round(13 * headerScale * 100) / 100;
-  const contactFontPx = Math.round(12 * headerScale * 100) / 100;
-  const signatureHeightPx = Math.round(28 * headerScale * 100) / 100;
-  const leftGapPx = Math.max(6, Math.round(18 * stageScale));
-  const navGapPx = Math.max(6, Math.round(44 * stageScale));
+  // Laptop sizes stay as designed; only text that would drop below the
+  // floor (small landscape phones, tiny windows) is raised to it.
+  const minFontPx = isPhoneLayout ? MIN_UI_FONT_PX : 10;
+  const linkFontPx = Math.max(
+    minFontPx,
+    Math.round(13 * headerScale * 100) / 100
+  );
+  const contactScale = isPhoneLayout ? 1 : headerScale;
+  const contactFontPx = Math.max(
+    minFontPx,
+    Math.round(12 * headerScale * 100) / 100
+  );
+  const signatureHeightPx = isPhoneLayout
+    ? 24
+    : Math.round(28 * headerScale * 100) / 100;
+  const leftGapPx = isPhoneLayout ? 18 : Math.max(6, Math.round(18 * stageScale));
+  const navGapPx = isPhoneLayout ? 22 : Math.max(6, Math.round(44 * stageScale));
   const zoneGapPx = Math.max(6, Math.round(16 * stageScale));
-  const linkMinHeightPx = Math.max(28, Math.round(40 * headerScale));
+  const linkMinHeightPx = isPhoneLayout
+    ? 44
+    : Math.max(28, Math.round(40 * headerScale));
 
   const isDark = tone === 'darkroom';
   const textToneClass = isDark ? 'text-white' : 'text-ink';
@@ -71,9 +89,9 @@ export default function StudioHeader({
   return (
     <header
       ref={headerRef}
-      className={`grid grid-cols-[1fr_auto_1fr] items-center relative z-30 ${
-        paused ? 'chrome-paused' : ''
-      }`}
+      className={`grid items-center relative z-30 ${
+        isPhoneLayout ? 'grid-cols-[1fr_auto]' : 'grid-cols-[1fr_auto_1fr]'
+      } ${paused ? 'chrome-paused' : ''}`}
       style={{
         paddingLeft: `${marginX}px`,
         paddingRight: `${marginX}px`,
@@ -83,12 +101,12 @@ export default function StudioHeader({
       }}
     >
       <div
-        className={`justify-self-start flex items-center font-mono font-light tracking-[0.05em] ${textToneClass} shrink-0`}
+        className={`justify-self-start row-start-1 col-start-1 flex items-center font-mono font-light tracking-[0.05em] ${textToneClass} shrink-0`}
         style={{ gap: `${leftGapPx}px` }}
       >
         <PrismaticContactButton
           onClick={() => onNavSelect('CONTACT')}
-          uiScale={headerScale}
+          uiScale={contactScale}
           labelFontPx={contactFontPx}
           tone={tone}
         />
@@ -122,7 +140,9 @@ export default function StudioHeader({
 
       <nav
         aria-label="Primary Navigation"
-        className={`justify-self-center flex items-center font-mono font-light tracking-[0.06em] ${textToneClass} shrink-0`}
+        className={`justify-self-center flex items-center font-mono ${
+          isPhoneLayout ? 'row-start-2 col-span-2' : 'row-start-1 col-start-2'
+        } font-light tracking-[0.06em] ${textToneClass} shrink-0`}
         style={{ gap: `${navGapPx}px`, fontSize: `${linkFontPx}px` }}
       >
         {NAV_LINKS.filter((link) => link !== 'PRICES').map((link) => {
@@ -155,10 +175,14 @@ export default function StudioHeader({
         })}
       </nav>
 
-      <div className="justify-self-end flex items-center shrink-0">
+      <div
+        className={`justify-self-end row-start-1 flex items-center shrink-0 ${
+          isPhoneLayout ? 'col-start-2' : 'col-start-3'
+        }`}
+      >
         <a
           href="#studio-hero"
-          aria-label={isDark ? 'Back to Top' : 'Promptworks Studio Home'}
+          aria-label={isDark ? 'Back to Top' : 'PromptWorks Studio Home'}
           onClick={(e) => {
             e.preventDefault();
             onHomeClick();

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://promptworks.studio/sitemap.xml
+Sitemap: https://promptworkstudio.com/sitemap.xml

@@ -2,6 +2,24 @@
 
 Branch `claude/busy-bohr-yxfor6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 
+## Round 5: domain switch to promptworkstudio.com
+
+### PROVEN
+
+| Claim | Evidence |
+| --- | --- |
+| Canonical, og:url, og:image, twitter:image, sitemap and robots point at `https://promptworkstudio.com/` | `grep -n promptworkstudio dist/index.html dist/robots.txt dist/sitemap.xml` after `npm run build` (exit 0): 6 lines; `grep -rn "promptworks\.studio" index.html public` returns nothing |
+| Nothing else broke | `npm run lint` exit 0; `npm test`: 17 pass; `npm run test:e2e -- --trace off`: 10 pass |
+
+### Not changed
+- Contact email `hello@promptworks.studio` (`src/data/studioData.ts:3`). Switching it to the new domain would bounce mail unless that mailbox exists.
+
+### BLOCKED
+- Whether `https://promptworkstudio.com/` serves this site and `og-image.jpg`: unreachable from this environment (curl code 000). Check from a browser, or with Facebook's Sharing Debugger after deploy.
+
+### Next action
+- Contact button (finding 61).
+
 ## Round 4: Osmolality case-study page
 
 Source: `rtorres886220-spec/smart-bottle-` @ `dd85079` (public; cloned read-only). The live page tells the story on a scroll-driven three.js model. Here it uses the same four renders and three lid-screen faces that page ships for its no-WebGL version, converted to webp under `public/assets/work/osmolality-*.webp` (188 KB total). three.js is not pulled into this site.

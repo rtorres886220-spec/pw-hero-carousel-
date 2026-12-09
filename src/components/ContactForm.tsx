@@ -1,0 +1,290 @@
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { BODY, MONO_SMALL, TITLE } from './caseStudy/kit';
+import { PrismaticActionButton } from './PrismaticContactButton';
+import {
+  ALLOWED_SCOPES,
+  ALLOWED_TIMELINES,
+  INQUIRY_ENDPOINT,
+  generateInquiryId,
+  sanitizeInquiryPayload,
+  validateContactForm,
+} from '../utils/inquiry';
+
+/*
+ * The contact form inside the Contact window. Same type, hairlines and pill
+ * as the rest of the site: Geist Mono labels, underline fields on daylight,
+ * ink only. Inputs are 16px so iOS Safari does not zoom in on focus.
+ */
+
+const FIELD =
+  'w-full rounded-none bg-transparent border-0 border-b border-ink/30 focus:border-ink px-0 py-2 text-[16px] font-light text-ink placeholder:text-ink/45 focus:outline-none transition-colors disabled:opacity-60';
+
+const SEND_FAILED = "Your inquiry didn't go through just now. Please wait a minute and try again.";
+
+async function submitInquiry(input: {
+  name: string;
+  email: string;
+  scope: string;
+  timeline: string;
+  message: string;
+  website: string;
+}): Promise<void> {
+  // Honeypot filled: act as if sent, send nothing.
+  if (input.website.trim()) return;
+  const res = await fetch(INQUIRY_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      inquiryId: generateInquiryId(),
+      ...sanitizeInquiryPayload(input),
+      website: input.website,
+    }),
+  });
+  // Email is the only delivery channel: anything but 2xx means it was not delivered.
+  if (!res.ok) throw new Error(`Inquiry not delivered (${res.status})`);
+}
+
+function Chevron() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="10"
+      height="10"
+      viewBox="0 0 12 12"
+      fill="none"
+      className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-ink/60"
+    >
+      <path
+        d="M2.5 4.5L6 8L9.5 4.5"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export default function ContactForm({ onClose }: { onClose: () => void }) {
+  const uid = useId().replace(/:/g, '');
+  const ids = {
+    name: `contact-name-${uid}`,
+    email: `contact-email-${uid}`,
+    scope: `contact-scope-${uid}`,
+    timeline: `contact-timeline-${uid}`,
+    message: `contact-message-${uid}`,
+    website: `contact-website-${uid}`,
+  };
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [scope, setScope] = useState<string>(ALLOWED_SCOPES[0]);
+  const [timeline, setTimeline] = useState<string>(ALLOWED_TIMELINES[0]);
+  const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const confirmRef = useRef<HTMLHeadingElement | null>(null);
+  const footerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (submitted) confirmRef.current?.focus();
+  }, [submitted]);
+
+  // The message appears above the Send button: keep both in view.
+  useEffect(() => {
+    if (error) footerRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [error]);
+
+  const clearError = () => {
+    if (error) setError(null);
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    const check = validateContactForm({ name, email, message });
+    if (!check.valid) {
+      setError(check.error);
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+    try {
+      await submitInquiry({ name, email, scope, timeline, message, website });
+      setSubmitted(true);
+    } catch {
+      setError(SEND_FAILED);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (submitted) {
+    return (
+      <div role="status" className="mt-7">
+        <h3 ref={confirmRef} tabIndex={-1} className={`${TITLE} focus:outline-none`}>
+          Message received, {name.trim().split(/\s+/)[0]}.
+        </h3>
+        <p className={`mt-3 ${BODY}`}>
+          Your inquiry about <span className="text-ink">{scope}</span> on a{' '}
+          <span className="text-ink">{timeline}</span> timeline is in. Expect a direct reply
+          within 24–48 hours.
+        </p>
+        <div className="mt-7 flex justify-end">
+          <PrismaticActionButton label="Back to Site" onClick={onClose} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate aria-label="Start a conversation" className="mt-7">
+      {/* Honeypot: hidden from people and assistive tech; bots fill it in. */}
+      <div aria-hidden="true" className="hidden">
+        <label htmlFor={ids.website}>Website</label>
+        <input
+          id={ids.website}
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div>
+          <label htmlFor={ids.name} className={MONO_SMALL}>
+            Name
+          </label>
+          <input
+            id={ids.name}
+            name="name"
+            type="text"
+            autoComplete="name"
+            required
+            maxLength={120}
+            disabled={submitting}
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              clearError();
+            }}
+            placeholder="Your name"
+            className={`mt-1 ${FIELD}`}
+          />
+        </div>
+        <div>
+          <label htmlFor={ids.email} className={MONO_SMALL}>
+            Email
+          </label>
+          <input
+            id={ids.email}
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            required
+            maxLength={254}
+            disabled={submitting}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              clearError();
+            }}
+            placeholder="you@company.com"
+            className={`mt-1 ${FIELD}`}
+          />
+        </div>
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 gap-5">
+        <div>
+          <label htmlFor={ids.scope} className={MONO_SMALL}>
+            Scope
+          </label>
+          <div className="relative mt-1">
+            <select
+              id={ids.scope}
+              name="scope"
+              disabled={submitting}
+              value={scope}
+              onChange={(e) => setScope(e.target.value)}
+              className={`${FIELD} appearance-none pr-6 cursor-pointer`}
+            >
+              {ALLOWED_SCOPES.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+            <Chevron />
+          </div>
+        </div>
+        <div>
+          <label htmlFor={ids.timeline} className={MONO_SMALL}>
+            Target timeline
+          </label>
+          <div className="relative mt-1">
+            <select
+              id={ids.timeline}
+              name="timeline"
+              disabled={submitting}
+              value={timeline}
+              onChange={(e) => setTimeline(e.target.value)}
+              className={`${FIELD} appearance-none pr-6 cursor-pointer`}
+            >
+              {ALLOWED_TIMELINES.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+            <Chevron />
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <label htmlFor={ids.message} className={MONO_SMALL}>
+          Project brief
+        </label>
+        <textarea
+          id={ids.message}
+          name="message"
+          rows={3}
+          maxLength={3000}
+          disabled={submitting}
+          value={message}
+          onChange={(e) => {
+            setMessage(e.target.value);
+            clearError();
+          }}
+          placeholder="Goals, links, or a quick hello…"
+          className={`mt-1 resize-none leading-[1.5] ${FIELD}`}
+        />
+      </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-5 border border-ink/15 px-3.5 py-3 text-[12.5px] font-light leading-[1.5] text-ink"
+        >
+          {error}
+        </p>
+      )}
+
+      <div ref={footerRef} className="mt-7 scroll-mb-7 md:scroll-mb-9 flex flex-wrap items-center justify-between gap-4">
+        <span className={MONO_SMALL}>No spam. No mailing list.</span>
+        <PrismaticActionButton
+          type="submit"
+          label={submitting ? 'Sending…' : 'Send Inquiry'}
+          icon="mail"
+          disabled={submitting}
+        />
+      </div>
+    </form>
+  );
+}

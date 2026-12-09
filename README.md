@@ -34,7 +34,21 @@ CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests and `test:e2e` 
 - `src/hooks/useDialogA11y.ts`: shared dialog focus trap, Escape and scroll lock.
 - `src/data/studioData.ts`: all copy, projects, pricing tiers and nav content.
 - `public/assets/work/`: hero and project images. `public/assets/showcase/`: the standalone showcase pages each case study links to, with their fonts.
+- `src/components/ContactForm.tsx`: the contact form in the Contact window. `src/utils/inquiry.ts` (validation, email text) and `src/utils/inquiryHandler.ts` (the endpoint) are unit-tested.
+- `functions/api/inquiries/notify.ts`: Cloudflare Pages Function that emails each inquiry through Resend.
 - `docs/`: internal planning notes (not served).
+
+## Contact form settings (Cloudflare Pages)
+
+Set these on the Pages project (Settings → Variables and Secrets), then redeploy:
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Secret | Your Resend API key |
+| `INQUIRY_TO_EMAIL` | Text | The inbox that receives inquiries |
+| `RESEND_FROM_EMAIL` | Text | Optional sender on a domain verified in Resend, e.g. `PromptWorks Studio <hello@promptworkstudio.com>`. Without it, Resend's shared `onboarding@resend.dev` is used |
+
+Until `RESEND_API_KEY` and `INQUIRY_TO_EMAIL` are set, the form shows "didn't go through" and sends nothing. Pages has no rate-limit binding here, so add a WAF rate-limiting rule for `/api/inquiries/notify` (the endpoint also checks the Origin, size and a honeypot field). `vite dev` and `vite preview` do not run the Function.
 
 ## Before launch
 

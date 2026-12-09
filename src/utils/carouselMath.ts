@@ -1,5 +1,8 @@
 export const HERO_TRANSITION_VIEWPORTS = 1.95;
-export const CARD_SCROLL_VIEWPORTS = 0.46;
+export const CARD_SCROLL_VIEWPORTS = 0.95;
+
+const DWELL_SHOULDER = 0.18;
+const DWELL_CREEP = 0.04;
 
 interface CardTransformState {
   visible: boolean;
@@ -170,6 +173,41 @@ export function computeUnifiedScrollMetrics(
   };
 }
 
+/**
+ * Shapes linear per-card scroll progress [0, 1] with soft dwell plateaus at
+ * both card endpoints so each card lingers gently before transitioning.
+ */
+export function applyCardDwellCurve(fraction: number): number {
+  const u = clamp01(fraction);
+  if (u === 0 || u === 1) return u;
+
+  const span = 1 - 2 * DWELL_SHOULDER;
+  const s = clamp01((u - DWELL_SHOULDER) / span);
+  const eased = s * s * (3 - 2 * s);
+  return DWELL_CREEP * u + (1 - DWELL_CREEP) * eased;
+}
+
+/**
+ * Exact monotonic inverse of applyCardDwellCurve so fractional progress
+ * requests (horizontal drag/wheel) align 1:1 with the scroll timeline.
+ */
+export function invertCardDwellCurve(shaped: number): number {
+  const target = clamp01(shaped);
+  if (target === 0 || target === 1) return target;
+
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 16; i += 1) {
+    const mid = (lo + hi) * 0.5;
+    if (applyCardDwellCurve(mid) < target) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return (lo + hi) * 0.5;
+}
+
 export function mapScrollYToTimeline(
   scrollY: number,
   sectionTop: number,
@@ -190,10 +228,19 @@ export function mapScrollYToTimeline(
     metrics.stackScrollPx > 0
       ? clamp01(stackScrolled / metrics.stackScrollPx)
       : 0;
-  const rawCardProgress =
-    metrics.cardSpanPx > 0
-      ? maxIndex - stackScrolled / metrics.cardSpanPx
-      : maxIndex;
+
+  let rawCardProgress = maxIndex;
+  if (metrics.cardSpanPx > 0 && maxIndex > 0) {
+    const exactStep = Math.min(maxIndex, stackScrolled / metrics.cardSpanPx);
+    const stepIndex = Math.floor(exactStep);
+    const stepFraction = exactStep - stepIndex;
+    const shapedStep =
+      stepIndex >= maxIndex
+        ? maxIndex
+        : stepIndex + applyCardDwellCurve(stepFraction);
+    rawCardProgress = maxIndex - shapedStep;
+  }
+
   const cardProgress = clampProgress(rawCardProgress, cardCount);
   const isInDarkroom = scrolledPx >= metrics.heroTransitionPx - 1;
 
@@ -214,9 +261,17 @@ export function mapCardIndexToScrollY(
 ): number {
   const maxIndex = Math.max(0, cardCount - 1);
   const clamped = clampProgress(cardIndex, cardCount);
-  const stepsFromFront = maxIndex - clamped;
+  const shapedStepsFromFront = maxIndex - clamped;
+  const stepIndex = Math.floor(shapedStepsFromFront);
+  const shapedFraction = shapedStepsFromFront - stepIndex;
+  const linearStepsFromFront =
+    shapedFraction === 0
+      ? stepIndex
+      : stepIndex + invertCardDwellCurve(shapedFraction);
   return Math.round(
-    sectionTop + metrics.heroTransitionPx + stepsFromFront * metrics.cardSpanPx
+    sectionTop +
+      metrics.heroTransitionPx +
+      linearStepsFromFront * metrics.cardSpanPx
   );
 }
 
@@ -263,7 +318,7 @@ export function computeHeroStageLayout(
           Math.max(260, Math.min(viewportWidth * 0.34, viewportHeight * 0.46))
         )
       );
-  const fullH = fullW;
+  const fullH = Math.round((fullW * 9) / 16);
   const compactH = isMobile
     ? Math.round(Math.min(210, Math.max(176, viewportHeight * 0.225)))
     : Math.round(Math.min(236, Math.max(188, viewportHeight * 0.255)));
@@ -274,13 +329,13 @@ export function computeHeroStageLayout(
   const cardDisplayH0 = fullH * scale0;
   const marginX = viewportWidth >= 1024 ? 64 : viewportWidth >= 768 ? 40 : 20;
   const fallbackFontPx = Math.max(
-    24,
-    (viewportWidth - marginX * 2) * (163.6 / 1691)
+    22,
+    (viewportWidth - marginX * 2) * (120 / 1691)
   );
   const capHeight =
     measuredCapHeight && measuredCapHeight > 0
       ? measuredCapHeight
-      : fallbackFontPx * (112 / 163.6);
+      : fallbackFontPx * 0.71;
   const bottomReserve = capHeight + 8;
   const y0 = Math.max(0, viewportHeight / 2 - bottomReserve - cardDisplayH0 / 2);
 
@@ -391,17 +446,22 @@ export function computeDepthStackEntryTransform(
 ): DepthStackEntryState {
   const perspectivePx = 1400;
   const deckW = Math.min(560, Math.max(280, viewportWidth * 0.5));
+  const deckH = (deckW * 9) / 16;
   const heroDisplaySize = heroFullW * heroCurrentScale;
+  const heroDisplayH = ((heroFullW * 9) / 16) * heroCurrentScale;
 
-  // Frame the entire depth stack (front card + stacked edges behind it) cleanly
-  // inside the open center bay of the hero ribbon.
+  // Frame the depth stack inside the open center bay with its front card's
+  // bottom edge aligned to the flanking hero wing cards' bottom baseline.
   const restingZ = reducedMotion ? 0 : -60;
   const perspectiveCompensation = (perspectivePx - restingZ) / perspectivePx;
   const restingVisualScale = (heroDisplaySize * 0.91) / deckW;
   const restingTransformScale = restingVisualScale * perspectiveCompensation;
 
-  const stackExtraTop = 105 * restingVisualScale;
-  const restingCenterY = heroCurrentY + stackExtraTop * 0.5;
+  const deckDisplayH = deckH * restingVisualScale;
+  const restingVisualCenterY =
+    heroCurrentY + (heroDisplayH - deckDisplayH) * 0.5;
+  const restingTransformCenterY =
+    restingVisualCenterY * perspectiveCompensation;
 
   const targetY = 70;
   const targetScale = 1;
@@ -411,7 +471,8 @@ export function computeDepthStackEntryTransform(
     const settle = clamp01(eStackSettle);
     return {
       visible: true,
-      translateY: restingCenterY + (targetY - restingCenterY) * settle,
+      translateY:
+        restingVisualCenterY + (targetY - restingVisualCenterY) * settle,
       translateZ: 0,
       rotateX: 0,
       scale: restingVisualScale + (targetScale - restingVisualScale) * settle,
@@ -422,7 +483,8 @@ export function computeDepthStackEntryTransform(
 
   const remaining = 1 - eStackSettle;
   const translateZ = restingZ * remaining + targetZ * eStackSettle;
-  const translateY = restingCenterY + (targetY - restingCenterY) * eStackSettle;
+  const translateY =
+    restingTransformCenterY + (targetY - restingTransformCenterY) * eStackSettle;
   const scale =
     restingTransformScale + (targetScale - restingTransformScale) * eStackSettle;
   const rotateX = Math.sin(Math.PI * eStackSettle) * 6;

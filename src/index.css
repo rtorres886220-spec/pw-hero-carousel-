@@ -1,17 +1,17 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo/wdth.css";
-@import "@fontsource-variable/plus-jakarta-sans/index.css";
-@import "@fontsource/cormorant-garamond/latin-500-italic.css";
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
 
 @theme {
-  --color-daylight: #ede6db;
+  --color-daylight: #e9d8bf;
   --color-ink: #111111;
   --color-darkroom: #000000;
   --color-charcoal-face: #252421;
   --color-charcoal-extrude: #1f1e1c;
-  --font-sans: 'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Archivo Variable', sans-serif;
-  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html,
@@ -33,15 +33,15 @@ html {
   min-height: 100%;
 }
 
-/* Display typography variable axes */
+/* Display typography variable axes (Geist thin / extra-light) */
 .display-hero-axis {
-  font-weight: 315;
-  font-variation-settings: 'wght' 315, 'wdth' 92;
+  font-weight: 200;
+  font-variation-settings: 'wght' 200;
 }
 
 .display-prices-axis {
-  font-weight: 230;
-  font-variation-settings: 'wght' 230, 'wdth' 92;
+  font-weight: 200;
+  font-variation-settings: 'wght' 200;
 }
 
 @keyframes prism-orbit {
@@ -133,35 +133,35 @@ html {
   }
 }
 
-/* Sunlit cotton-paper backdrop layers */
+/* Warm sunlit sand & oat-cream paper backdrop layers */
 .backdrop-paper-keylight {
   background: radial-gradient(
-    ellipse 64% 62% at 38% 50%,
-    #f6efe4 0%,
-    #eee4d4 46%,
-    #e1d4c1 84%,
-    #d5c6b0 100%
+    ellipse 68% 66% at 66% 44%,
+    #f7efe2 0%,
+    #efe2ce 46%,
+    #e7d5bc 82%,
+    #dcc7aa 100%
   );
 }
 
 .backdrop-daylight-shaft {
   background: linear-gradient(
-    126deg,
-    rgba(164, 146, 122, 0.34) 0%,
-    rgba(255, 250, 242, 0.45) 28%,
-    rgba(246, 238, 224, 0.22) 50%,
-    rgba(182, 164, 140, 0.28) 76%,
-    rgba(154, 136, 114, 0.42) 100%
+    226deg,
+    rgba(255, 247, 230, 0.56) 0%,
+    rgba(250, 238, 216, 0.32) 32%,
+    rgba(232, 214, 188, 0.14) 58%,
+    rgba(205, 182, 150, 0.24) 84%,
+    rgba(188, 162, 128, 0.32) 100%
   );
 }
 
-/* Seamless 256x256 pre-tiled cotton-paper mineral grain (avoids full-viewport feTurbulence filter) */
+/* Seamless 256x256 pre-tiled fine warm oat-linen paper grain */
 .backdrop-paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.18 0 0 0 0.80 0 0.16 0 0 0.77 0 0 0.13 0 0.72 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.14 0 0 0 0.89 0 0.14 0 0 0.82 0 0 0.14 0 0.72 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size: 256px 256px;
   background-repeat: repeat;
   mix-blend-mode: multiply;
-  opacity: 0.2;
+  opacity: 0.16;
 }
 
 .darkroom-vignette {
@@ -271,7 +271,6 @@ html {
 /* Flat-Faced Stationary Oblique 3D Satin-Charcoal Hero Typography */
 .matte-3d-wall-shadow {
   color: transparent;
-  mix-blend-mode: multiply;
 }
 
 .matte-3d-extrude {

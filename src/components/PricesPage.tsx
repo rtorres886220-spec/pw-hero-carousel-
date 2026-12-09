@@ -7,6 +7,7 @@ import {
   type NavActionKey,
 } from '../data/studioData';
 import { useGoboParallax } from '../hooks/useGoboParallax';
+import { PrismaticActionLink } from './PrismaticContactButton';
 import StudioHeader from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
 
@@ -61,7 +62,7 @@ export default function PricesPage({
           transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
           className="w-full flex flex-col sm:flex-row sm:items-stretch justify-between gap-6"
         >
-          <h1 className="font-display display-prices-axis text-[clamp(2.5rem,5.7vw,6.25rem)] leading-[0.85] tracking-[-0.05em] -ml-[0.03em] uppercase text-ink select-none">
+          <h1 className="font-display display-hero-axis text-[clamp(2.35rem,5.2vw,5.5rem)] leading-[0.9] tracking-[-0.04em] -ml-[0.03em] uppercase text-ink select-none">
             <span className="block">STUDIO</span>
             <span className="block">
               <span className="invisible select-none" aria-hidden="true">
@@ -71,8 +72,8 @@ export default function PricesPage({
             </span>
           </h1>
 
-          <div className="flex flex-col justify-between sm:items-end gap-4">
-            <p className="max-w-[265px] text-[10.5px] leading-[1.35] font-medium tracking-[0.01em] uppercase text-ink sm:text-right">
+          <div className="flex flex-col justify-between sm:items-end gap-3">
+            <p className="max-w-[300px] font-mono text-[10.5px] leading-[1.5] font-light tracking-[0.02em] uppercase text-ink sm:text-right">
               TRANSPARENT INVESTMENT TIERS FOR INDEPENDENT BRANDS, EDITORIAL
               LAUNCHES, AND CUSTOM DIGITAL FLAGSHIPS.
             </p>
@@ -80,7 +81,7 @@ export default function PricesPage({
             <button
               type="button"
               onClick={onBackHome}
-              className="self-start sm:self-end text-[10.5px] font-medium tracking-[0.06em] uppercase text-ink/70 hover:text-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+              className="self-start sm:self-end min-h-[40px] px-2 -mx-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink/80 hover:text-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
             >
               ← Back to Showcase
             </button>
@@ -117,25 +118,25 @@ export default function PricesPage({
               }`}
             >
               <div>
-                <div className="flex items-center justify-between gap-4 text-[10.5px] font-medium tracking-[0.07em] uppercase text-ink/70">
+                <div className="flex items-center justify-between gap-4 font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink/80">
                   <span>{tier.kicker}</span>
                   <span>{tier.title}</span>
                 </div>
 
                 <div className="mt-7 md:mt-9">
                   <p
-                    className={`font-display display-prices-axis text-[clamp(2.6rem,9vw,3.5rem)] md:text-[clamp(1.9rem,3.5vw,4.35rem)] leading-[0.9] tracking-[-0.045em] -ml-[0.025em] uppercase text-ink whitespace-nowrap ${
+                    className={`font-display display-hero-axis text-[clamp(2.4rem,8vw,3.25rem)] md:text-[clamp(1.75rem,3.1vw,3.35rem)] leading-[0.92] tracking-[-0.035em] -ml-[0.025em] uppercase text-ink whitespace-nowrap ${
                       tier.priceIsNumeric ? 'tabular-nums' : ''
                     }`}
                   >
                     {tier.priceDisplay}
                   </p>
-                  <p className="mt-3 text-[10.5px] font-medium tracking-[0.05em] uppercase text-ink/70">
+                  <p className="mt-3 font-mono text-[11px] font-light tracking-[0.04em] uppercase text-ink/75">
                     {tier.priceNote}
                   </p>
                 </div>
 
-                <p className="mt-6 text-[12.5px] leading-[1.6] text-ink/75 max-w-[34ch]">
+                <p className="mt-6 text-[13.5px] font-light leading-[1.6] text-ink/85 max-w-[34ch]">
                   {tier.description}
                 </p>
               </div>
@@ -145,24 +146,21 @@ export default function PricesPage({
                   {tier.deliverables.map((item) => (
                     <li
                       key={item}
-                      className="py-2.5 text-[11.5px] tracking-[0.01em] text-ink/82"
+                      className="py-2.5 text-[12.5px] font-light tracking-[0.01em] text-ink/85"
                     >
                       {item}
                     </li>
                   ))}
                 </ul>
 
-                <a
-                  href={buildTierMailto(tier)}
-                  className={`mt-6 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-[11.5px] font-medium tracking-[0.02em] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/45 focus-visible:ring-offset-2 focus-visible:ring-offset-daylight ${
-                    tier.featured
-                      ? 'bg-ink text-daylight hover:bg-ink/85'
-                      : 'border border-ink/70 text-ink hover:bg-ink hover:text-daylight'
-                  }`}
-                >
-                  {tier.ctaLabel}
-                  <span aria-hidden="true">→</span>
-                </a>
+                <div className="mt-7">
+                  <PrismaticActionLink
+                    href={buildTierMailto(tier)}
+                    label={tier.ctaLabel}
+                    icon="arrow-right"
+                    external={false}
+                  />
+                </div>
               </div>
             </motion.article>
           ))}
@@ -177,7 +175,7 @@ export default function PricesPage({
             delay: prefersReducedMotion ? 0 : 0.2,
             ease: EDITORIAL_EASE,
           }}
-          className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10.5px] font-medium tracking-[0.04em] uppercase text-ink/70"
+          className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-[11px] font-light tracking-[0.03em] uppercase text-ink/80"
         >
           <span>
             Custom Inquiry · Bespoke builds, motion direction &amp; ongoing
@@ -185,7 +183,7 @@ export default function PricesPage({
           </span>
           <a
             href={`mailto:${STUDIO_EMAIL}`}
-            className="text-ink tracking-[0.03em] whitespace-nowrap underline underline-offset-4 decoration-ink/25 hover:decoration-ink transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+            className="min-h-[36px] inline-flex items-center text-ink tracking-[0.02em] whitespace-nowrap underline underline-offset-4 decoration-ink/30 hover:decoration-ink transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
           >
             {STUDIO_EMAIL}
           </a>

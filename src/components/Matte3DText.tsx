@@ -17,27 +17,27 @@ function lerpChannel(a: number, b: number, t: number): number {
 }
 
 /**
- * Shaded warm satin-graphite extrusion wall (darker than the uniform front face
- * for crisp separation, with gentle warm plaster bounce near the back seam).
+ * Shaded warm satin-charcoal extrusion wall (darker than the uniform front face
+ * for crisp separation, with subtle warm ambient bounce near the back seam).
  */
 function sampleObliqueWallColor(t: number): string {
   if (t <= 0.8) {
     const k = t / 0.8;
-    const r = lerpChannel(31, 19, k);
-    const g = lerpChannel(30, 18, k);
-    const b = lerpChannel(28, 17, k);
+    const r = lerpChannel(31, 20, k);
+    const g = lerpChannel(29, 18, k);
+    const b = lerpChannel(26, 16, k);
     return `rgb(${r}, ${g}, ${b})`;
   }
   const k = (t - 0.8) / 0.2;
-  const r = lerpChannel(19, 25, k);
-  const g = lerpChannel(18, 23, k);
-  const b = lerpChannel(17, 20, k);
+  const r = lerpChannel(20, 28, k);
+  const g = lerpChannel(18, 25, k);
+  const b = lerpChannel(16, 21, k);
   return `rgb(${r}, ${g}, ${b})`;
 }
 
 /**
  * Renders flat, stationary 0°-tilt 2D display typography with a uniform oblique
- * 3D extrusion and warm two-layer sunlit wall shadow seated directly behind it.
+ * 3D extrusion and warm two-layer sunlit linen cast shadow seated directly behind it.
  */
 export default function Matte3DText({
   children,
@@ -60,9 +60,7 @@ export default function Matte3DText({
     const bx = extrudeXEm;
     const by = extrudeYEm;
     return [
-      `${(bx + 0.006).toFixed(4)}em ${(by + 0.008).toFixed(4)}em 0.018em rgba(56, 45, 34, 0.42)`,
-      `${(bx + 0.026).toFixed(4)}em ${(by + 0.036).toFixed(4)}em 0.085em rgba(107, 91, 72, 0.25)`,
-      `${(bx + 0.064).toFixed(4)}em ${(by + 0.088).toFixed(4)}em 0.20em rgba(115, 99, 80, 0.16)`,
+      `${bx.toFixed(4)}em ${(by + 0.035).toFixed(4)}em 0.145em rgba(118, 100, 78, 0.24)`,
     ].join(', ');
   }, [extrudeXEm, extrudeYEm]);
 

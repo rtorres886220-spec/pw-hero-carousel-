@@ -163,15 +163,13 @@ export default function App() {
       setActiveNavModal(null);
       if (modalInfo.id === 'GALLERY') {
         openHero(true);
-      } else if (
-        modalInfo.id === 'STUDIO' ||
-        modalInfo.id === 'TALENTS' ||
-        modalInfo.id === 'SERVICES'
-      ) {
+      } else if (modalInfo.id === 'SERVICES') {
+        openPrices();
+      } else if (modalInfo.id === 'STUDIO' || modalInfo.id === 'TALENTS') {
         openHero(false);
       }
     },
-    [openHero]
+    [openHero, openPrices]
   );
 
   // Trigger deferred scroll to darkroom carousel once AnimatePresence mounts StudioHero

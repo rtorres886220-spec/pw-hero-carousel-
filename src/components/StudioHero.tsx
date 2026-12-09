@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DARKROOM_BG,
+  DARKROOM_DRAWER_PROJECTS,
   DAYLIGHT_BG,
   FIELD_NOTE_CARDS,
+  HERO_RIGHT_SHOWCASE_PLATES,
+  PRICING_TIERS,
   STUDIO_PROJECTS,
-  WORK_PROJECTS,
   type NavActionKey,
   type PortfolioProject,
 } from '../data/studioData';
@@ -42,11 +44,11 @@ import {
   subscribeScrollFrames,
 } from '../utils/smoothScroll';
 import CaseStudyDrawer from './CaseStudyDrawer';
-import { type LightboxBackdropTone } from './FieldNoteLightbox';
 import FieldNotesCarousel, {
   type DepthStackController,
 } from './FieldNotesCarousel';
 import Matte3DText from './Matte3DText';
+import { PrismaticActionButton } from './PrismaticContactButton';
 import StudioHeader from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
 
@@ -54,6 +56,16 @@ const FRONT_CARD_INDEX = FIELD_NOTE_CARDS.length - 1;
 const INITIAL_TRACK_HEIGHT_VH = computeInitialTrackHeightVh(
   FIELD_NOTE_CARDS.length
 );
+const DARKROOM_SNAP_DELAY_MS = 220;
+const DARKROOM_SNAP_THRESHOLD = 0.015;
+
+const DARKROOM_INDEX_ITEMS = [...FIELD_NOTE_CARDS]
+  .map((card, cardIndex) => ({
+    id: card.id,
+    title: card.title,
+    cardIndex,
+  }))
+  .reverse();
 
 interface WingCardDomCache {
   display: string;
@@ -63,29 +75,36 @@ interface WingCardDomCache {
   ariaHidden: boolean;
 }
 
-interface HeroWingSlot {
+interface HeroProjectWingSlot {
+  kind: 'project';
   offset: number;
   project: PortfolioProject;
-  /** Only decode live looping video on visible inner slot (+1), never on far off-screen duplicate (-4) */
-  allowVideo: boolean;
   /**
-   * The strip repeats projects to fill the wings; only the innermost copy of each
-   * project is a keyboard / screen-reader stop, so each project is announced once.
+   * The strip repeats projects to fill the wings; only one copy of each
+   * interactive project is a keyboard / screen-reader stop.
    */
   primary: boolean;
 }
 
+interface HeroPlateWingSlot {
+  kind: 'plate';
+  offset: number;
+  plate: (typeof HERO_RIGHT_SHOWCASE_PLATES)[number];
+}
+
+type HeroWingSlot = HeroProjectWingSlot | HeroPlateWingSlot;
+
 const HERO_WING_SLOTS: readonly HeroWingSlot[] = [
-  { offset: -5, project: STUDIO_PROJECTS[2], allowVideo: false, primary: false },
-  { offset: -4, project: STUDIO_PROJECTS[1], allowVideo: false, primary: false },
-  { offset: -3, project: STUDIO_PROJECTS[3], allowVideo: false, primary: false },
-  { offset: -2, project: STUDIO_PROJECTS[0], allowVideo: false, primary: true },
-  { offset: -1, project: STUDIO_PROJECTS[2], allowVideo: false, primary: true },
-  { offset: 1, project: STUDIO_PROJECTS[1], allowVideo: true, primary: true },
-  { offset: 2, project: STUDIO_PROJECTS[3], allowVideo: false, primary: true },
-  { offset: 3, project: STUDIO_PROJECTS[0], allowVideo: false, primary: false },
-  { offset: 4, project: STUDIO_PROJECTS[2], allowVideo: false, primary: false },
-  { offset: 5, project: STUDIO_PROJECTS[3], allowVideo: false, primary: false },
+  { kind: 'project', offset: -5, project: STUDIO_PROJECTS[1], primary: false },
+  { kind: 'project', offset: -4, project: STUDIO_PROJECTS[0], primary: false },
+  { kind: 'project', offset: -3, project: STUDIO_PROJECTS[1], primary: false },
+  { kind: 'project', offset: -2, project: STUDIO_PROJECTS[0], primary: true },
+  { kind: 'project', offset: -1, project: STUDIO_PROJECTS[1], primary: true },
+  { kind: 'plate', offset: 1, plate: HERO_RIGHT_SHOWCASE_PLATES[0] },
+  { kind: 'plate', offset: 2, plate: HERO_RIGHT_SHOWCASE_PLATES[1] },
+  { kind: 'plate', offset: 3, plate: HERO_RIGHT_SHOWCASE_PLATES[0] },
+  { kind: 'plate', offset: 4, plate: HERO_RIGHT_SHOWCASE_PLATES[1] },
+  { kind: 'plate', offset: 5, plate: HERO_RIGHT_SHOWCASE_PLATES[0] },
 ];
 
 // Phone address bars resize the viewport height constantly while scrolling.
@@ -103,13 +122,15 @@ export default function StudioHero({
   externalModalOpen = false,
 }: StudioHeroProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const [failedVideos, setFailedVideos] = useState<Record<string, boolean>>({});
   const [selectedProject, setSelectedProject] =
     useState<PortfolioProject | null>(null);
-  const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   // Mirrors the per-frame chrome fade so StudioHeader alone owns `chrome-paused`
   const [chromeFaded, setChromeFaded] = useState<boolean>(false);
+  const [activeCardIndex, setActiveCardIndex] =
+    useState<number>(FRONT_CARD_INDEX);
+  const [hangingAmpOffsetEm, setHangingAmpOffsetEm] = useState<number>(-0.78);
+  const tier1Package = PRICING_TIERS[0];
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const backdropContainerRef = useRef<HTMLDivElement | null>(null);
@@ -120,18 +141,20 @@ export default function StudioHero({
   const headerRef = useRef<HTMLElement | null>(null);
   const typoGridRef = useRef<HTMLDivElement | null>(null);
   const returnTopCueRef = useRef<HTMLButtonElement | null>(null);
+  const bottomIndexRef = useRef<HTMLElement | null>(null);
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
   const depthStackLayerRef = useRef<HTMLDivElement | null>(null);
   const deckControllerRef = useRef<DepthStackController | null>(null);
   const topBlockWrapperRef = useRef<HTMLDivElement | null>(null);
+  const headlineRef = useRef<HTMLHeadingElement | null>(null);
+  const conversionBlockRef = useRef<HTMLDivElement | null>(null);
   const wordmarkContainerRef = useRef<HTMLDivElement | null>(null);
   const wordmarkTextRef = useRef<HTMLParagraphElement | null>(null);
   const baselineProbeRef = useRef<HTMLSpanElement | null>(null);
   const wordmarkCapHeightRef = useRef<number>(0);
 
-  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const scrimRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const wingCacheRef = useRef<(WingCardDomCache | null)[]>([]);
 
   const initialWidth =
@@ -162,10 +185,14 @@ export default function StudioHero({
   const lastChromePointerRef = useRef<string>('');
   const lastBackHiddenRef = useRef<boolean | null>(null);
   const lastBackPointerRef = useRef<string>('');
+  const lastIndexHiddenRef = useRef<boolean | null>(null);
+  const lastIndexPointerRef = useRef<string>('');
+  const lastActiveCardIndexRef = useRef<number>(FRONT_CARD_INDEX);
   const lastDeckDisplayRef = useRef<string>('');
   const lastDeckPointerRef = useRef<string>('');
   const lastInDarkroomRef = useRef<boolean>(false);
-  const heroVideosPausedRef = useRef<boolean>(false);
+  const darkroomSnapTimerRef = useRef<number | null>(null);
+  const snapTargetYRef = useRef<number | null>(null);
   const pageHiddenRef = useRef<boolean>(
     typeof document !== 'undefined' ? document.hidden : false
   );
@@ -186,7 +213,7 @@ export default function StudioHero({
   const runLoopRef = useRef<((now: number) => void) | null>(null);
 
   const hasModalOpen = Boolean(
-    selectedProject || externalModalOpen || lightboxOpen || mobileMenuOpen
+    selectedProject || externalModalOpen || mobileMenuOpen
   );
   const hasModalOpenRef = useRef<boolean>(hasModalOpen);
 
@@ -199,18 +226,6 @@ export default function StudioHero({
   const handleImageError = useCallback((id: string) => {
     setFailedImages((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   }, []);
-
-  const handleVideoError = useCallback((id: string) => {
-    setFailedVideos((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
-  }, []);
-
-  const getLightboxBackdropTone = useCallback(
-    (): LightboxBackdropTone =>
-      computeUnifiedStagePhases(scrollTRef.current).tExpand < 0.5
-        ? 'daylight'
-        : 'darkroom',
-    []
-  );
 
   const getIsDarkroomSettled = useCallback((): boolean => {
     const timeline = mapScrollYToTimeline(
@@ -246,30 +261,15 @@ export default function StudioHero({
 
   const closeSelectedProject = useCallback(() => setSelectedProject(null), []);
   const handleOpenWorkProject = useCallback((projectId: string) => {
-    const project = WORK_PROJECTS.find((p) => p.id === projectId);
+    const project = DARKROOM_DRAWER_PROJECTS.find((p) => p.id === projectId);
     if (project) setSelectedProject(project);
   }, []);
   // Prev/Next in the drawer steps through the list the open project belongs to
   const drawerProjects =
-    selectedProject && WORK_PROJECTS.some((p) => p.id === selectedProject.id)
-      ? WORK_PROJECTS
+    selectedProject &&
+    DARKROOM_DRAWER_PROJECTS.some((p) => p.id === selectedProject.id)
+      ? DARKROOM_DRAWER_PROJECTS
       : STUDIO_PROJECTS;
-
-  const syncHeroVideos = useCallback((shouldPause: boolean) => {
-    if (heroVideosPausedRef.current === shouldPause) return;
-    heroVideosPausedRef.current = shouldPause;
-    for (let i = 0; i < videoRefs.current.length; i += 1) {
-      const vid = videoRefs.current[i];
-      if (!vid) continue;
-      if (shouldPause) {
-        if (!vid.paused) vid.pause();
-      } else if (vid.paused) {
-        vid.play().catch(() => {
-          // Ignore autoplay restriction errors
-        });
-      }
-    }
-  }, []);
 
   const renderFrame = useCallback(
     (dtMs: number, reducedMotion: boolean): boolean => {
@@ -343,12 +343,6 @@ export default function StudioHero({
       }
 
       const heroGone = !reducedMotion && phases.eFly >= 0.99;
-      syncHeroVideos(
-        heroGone ||
-          reducedMotion ||
-          hasModalOpenRef.current ||
-          pageHiddenRef.current
-      );
 
       // Skip all scroll-driven DOM updates on pure mouse-tilt frames
       const timelineKey = `${timeline.scrolledPx.toFixed(1)}|${viewW}|${viewH}|${wordmarkCapHeightRef.current.toFixed(1)}|${reducedMotion ? 1 : 0}|${hasModalOpenRef.current ? 1 : 0}`;
@@ -461,6 +455,9 @@ export default function StudioHero({
 
       syncChromeEl(headerRef.current, 0.5, true);
       syncChromeEl(typoGridRef.current, 1, false);
+      if (conversionBlockRef.current && chromePointerChanged) {
+        conversionBlockRef.current.style.pointerEvents = chromePointer;
+      }
       if (chromeHiddenChanged) {
         setChromeFaded(chromeHidden);
       }
@@ -492,6 +489,39 @@ export default function StudioHero({
           }
           lastBackHiddenRef.current = backHidden;
         }
+      }
+
+      if (bottomIndexRef.current) {
+        const indexOpacity = Math.max(0, (phases.tExpand - 0.72) / 0.28);
+        const indexHidden = indexOpacity <= 0.015;
+        const indexPointer = indexOpacity > 0.2 ? 'auto' : 'none';
+        const indexHiddenChanged = indexHidden !== lastIndexHiddenRef.current;
+        if (!indexHidden || indexHiddenChanged) {
+          bottomIndexRef.current.style.opacity = indexHidden
+            ? '0'
+            : indexOpacity.toFixed(4);
+        }
+        if (indexPointer !== lastIndexPointerRef.current) {
+          bottomIndexRef.current.style.pointerEvents = indexPointer;
+          lastIndexPointerRef.current = indexPointer;
+        }
+        if (indexHiddenChanged) {
+          bottomIndexRef.current.style.visibility = indexHidden
+            ? 'hidden'
+            : 'visible';
+          if (indexHidden) {
+            bottomIndexRef.current.setAttribute('aria-hidden', 'true');
+          } else {
+            bottomIndexRef.current.removeAttribute('aria-hidden');
+          }
+          lastIndexHiddenRef.current = indexHidden;
+        }
+      }
+
+      const nextActiveCard = Math.round(timeline.cardProgress);
+      if (nextActiveCard !== lastActiveCardIndexRef.current) {
+        lastActiveCardIndexRef.current = nextActiveCard;
+        setActiveCardIndex(nextActiveCard);
       }
 
       const heroInteractive = phases.tFly < 0.48;
@@ -531,7 +561,7 @@ export default function StudioHero({
             cardEl.style.display = 'none';
             cache.display = 'none';
           }
-          if (cache.tabIndex !== -1) {
+          if (slot.kind === 'project' && cache.tabIndex !== -1) {
             cardEl.tabIndex = -1;
             cache.tabIndex = -1;
           }
@@ -542,10 +572,14 @@ export default function StudioHero({
           continue;
         }
 
+        const isInteractiveSlot = slot.kind === 'project';
         const nextZ = String(t.zIndex);
-        const nextPointer = heroInteractive ? t.pointerEvents : 'none';
-        const nextTabIndex = heroInteractive && slot.primary ? 0 : -1;
-        const nextAriaHidden = !heroInteractive || !slot.primary;
+        const nextPointer =
+          isInteractiveSlot && heroInteractive ? t.pointerEvents : 'none';
+        const nextTabIndex =
+          isInteractiveSlot && heroInteractive && slot.primary ? 0 : -1;
+        const nextAriaHidden =
+          !isInteractiveSlot || !heroInteractive || !slot.primary;
 
         if (cache.display !== 'block') {
           cardEl.style.display = 'block';
@@ -561,7 +595,7 @@ export default function StudioHero({
           cardEl.style.pointerEvents = nextPointer;
           cache.pointerEvents = nextPointer;
         }
-        if (cache.tabIndex !== nextTabIndex) {
+        if (isInteractiveSlot && cache.tabIndex !== nextTabIndex) {
           cardEl.tabIndex = nextTabIndex;
           cache.tabIndex = nextTabIndex;
         }
@@ -629,7 +663,7 @@ export default function StudioHero({
           Math.abs(tiltYRef.current - targetTiltYRef.current) > 0.01)
       );
     },
-    [syncHeroVideos]
+    []
   );
 
   const runLoop = useCallback(
@@ -660,8 +694,69 @@ export default function StudioHero({
     wakeLoopRef.current = wakeLoop;
   }, [wakeLoop]);
 
+  const clearDarkroomSnapTimer = useCallback(() => {
+    if (darkroomSnapTimerRef.current !== null) {
+      window.clearTimeout(darkroomSnapTimerRef.current);
+      darkroomSnapTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleDarkroomSnap = useCallback(() => {
+    clearDarkroomSnapTimer();
+    if (hasModalOpenRef.current || reducedMotionRef.current) return;
+
+    darkroomSnapTimerRef.current = window.setTimeout(() => {
+      darkroomSnapTimerRef.current = null;
+      if (
+        hasModalOpenRef.current ||
+        reducedMotionRef.current ||
+        isSmoothScrolling()
+      ) {
+        return;
+      }
+
+      const timeline = mapScrollYToTimeline(
+        getScrollY(),
+        sectionTopRef.current,
+        scrollMetricsRef.current,
+        FIELD_NOTE_CARDS.length
+      );
+      if (
+        timeline.scrolledPx <
+        scrollMetricsRef.current.heroTransitionPx + 8
+      ) {
+        return;
+      }
+
+      const nearest = Math.round(timeline.cardProgress);
+      if (Math.abs(timeline.cardProgress - nearest) <= DARKROOM_SNAP_THRESHOLD) {
+        return;
+      }
+
+      const maxY = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const snapY = Math.min(
+        maxY,
+        mapCardIndexToScrollY(
+          nearest,
+          sectionTopRef.current,
+          scrollMetricsRef.current,
+          FIELD_NOTE_CARDS.length
+        )
+      );
+      snapTargetYRef.current = snapY;
+      scrollToY(snapY, true);
+    }, DARKROOM_SNAP_DELAY_MS);
+  }, [clearDarkroomSnapTimer, reducedMotionRef]);
+
   useEffect(() => {
     hasModalOpenRef.current = hasModalOpen;
+    if (hasModalOpen) {
+      clearDarkroomSnapTimer();
+      snapTargetYRef.current = null;
+    }
     if (backdropContainerRef.current) {
       backdropContainerRef.current.classList.toggle(
         'gobo-paused',
@@ -669,10 +764,11 @@ export default function StudioHero({
       );
     }
     wakeLoop();
-  }, [hasModalOpen, wakeLoop]);
+  }, [clearDarkroomSnapTimer, hasModalOpen, wakeLoop]);
 
   const handleRequestCardScroll = useCallback(
     (targetProgress: number, behavior: ScrollBehavior = 'auto') => {
+      clearDarkroomSnapTimer();
       const clamped = clampProgress(targetProgress, FIELD_NOTE_CARDS.length);
       const top = mapCardIndexToScrollY(
         clamped,
@@ -680,6 +776,15 @@ export default function StudioHero({
         scrollMetricsRef.current,
         FIELD_NOTE_CARDS.length
       );
+      if (behavior === 'smooth') {
+        const maxY = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        snapTargetYRef.current = Math.min(maxY, top);
+      } else {
+        snapTargetYRef.current = null;
+      }
       scrollToY(top, behavior === 'smooth');
       if (behavior === 'auto') {
         targetScrollYRef.current = top;
@@ -689,7 +794,7 @@ export default function StudioHero({
         wakeLoop();
       }
     },
-    [wakeLoop]
+    [clearDarkroomSnapTimer, wakeLoop]
   );
 
   const handleCapHeightChange = useCallback(
@@ -707,6 +812,54 @@ export default function StudioHero({
     baselineProbeRef,
     onCapHeightChange: handleCapHeightChange,
   });
+
+  useEffect(() => {
+    const h1 = headlineRef.current;
+    if (!h1) return;
+    let cancelled = false;
+    let rafId: number | null = null;
+    const measureHangingOffset = () => {
+      if (cancelled || !headlineRef.current) return;
+      const el = headlineRef.current;
+      const fontSize = parseFloat(window.getComputedStyle(el).fontSize);
+      if (!Number.isFinite(fontSize) || fontSize <= 0) return;
+      const probe = document.createElement('span');
+      probe.style.position = 'absolute';
+      probe.style.visibility = 'hidden';
+      probe.style.pointerEvents = 'none';
+      probe.style.whiteSpace = 'pre';
+      probe.textContent = '& ';
+      el.appendChild(probe);
+      const ampSpaceW = probe.getBoundingClientRect().width;
+      el.removeChild(probe);
+      if (ampSpaceW > 0) {
+        const nextEm = -(ampSpaceW / fontSize);
+        setHangingAmpOffsetEm((prev) =>
+          Math.abs(prev - nextEm) < 0.001 ? prev : nextEm
+        );
+      }
+    };
+    measureHangingOffset();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(measureHangingOffset);
+    }
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            if (rafId !== null) window.cancelAnimationFrame(rafId);
+            rafId = window.requestAnimationFrame(() => {
+              rafId = null;
+              measureHangingOffset();
+            });
+          })
+        : null;
+    resizeObserver?.observe(h1);
+    return () => {
+      cancelled = true;
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const measureStaticLayout = () => {
@@ -740,6 +893,9 @@ export default function StudioHero({
       if (isSmoothScrolling()) return;
       targetScrollYRef.current = window.scrollY;
       wakeLoop();
+      if (snapTargetYRef.current === null) {
+        scheduleDarkroomSnap();
+      }
     };
 
     // Same-tick path: the scroller writes scrollTop, then we paint that exact value
@@ -751,7 +907,19 @@ export default function StudioHero({
         rafIdRef.current = null;
       }
       runLoopRef.current?.(performance.now());
+      if (snapTargetYRef.current !== null) {
+        if (Math.abs(y - snapTargetYRef.current) <= 1.5) {
+          snapTargetYRef.current = null;
+        }
+      } else {
+        scheduleDarkroomSnap();
+      }
     });
+
+    const cancelAutoSnapOnInput = () => {
+      clearDarkroomSnapTimer();
+      snapTargetYRef.current = null;
+    };
 
 
     const coarsePointerQuery = window.matchMedia?.('(pointer: coarse)');
@@ -810,6 +978,14 @@ export default function StudioHero({
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('wheel', cancelAutoSnapOnInput, { passive: true });
+    window.addEventListener('touchstart', cancelAutoSnapOnInput, {
+      passive: true,
+    });
+    window.addEventListener('pointerdown', cancelAutoSnapOnInput, {
+      passive: true,
+    });
+    window.addEventListener('keydown', cancelAutoSnapOnInput);
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('pointermove', handleStageMouseMove, {
       passive: true,
@@ -822,7 +998,12 @@ export default function StudioHero({
     return () => {
       headerObserver?.disconnect();
       unsubscribeFrames();
+      clearDarkroomSnapTimer();
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('wheel', cancelAutoSnapOnInput);
+      window.removeEventListener('touchstart', cancelAutoSnapOnInput);
+      window.removeEventListener('pointerdown', cancelAutoSnapOnInput);
+      window.removeEventListener('keydown', cancelAutoSnapOnInput);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handleStageMouseMove);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -833,11 +1014,18 @@ export default function StudioHero({
       }
       setRootSurfaceBackground(DAYLIGHT_BG);
     };
-  }, [applyStaticStageDimensions, wakeLoop]);
+  }, [
+    applyStaticStageDimensions,
+    clearDarkroomSnapTimer,
+    scheduleDarkroomSnap,
+    wakeLoop,
+  ]);
 
   const handleBackToHero = useCallback(() => {
+    clearDarkroomSnapTimer();
+    snapTargetYRef.current = 0;
     scrollToY(0, getScrollBehavior() === 'smooth');
-  }, []);
+  }, [clearDarkroomSnapTimer]);
 
   return (
     <section
@@ -867,16 +1055,53 @@ export default function StudioHero({
           className="darkroom-vignette absolute inset-0 pointer-events-none z-10 opacity-0"
         />
 
-        {/* Return to Hero Cue (visible once expanded into the darkroom) */}
+        {/* Return to Hero Cue (aligned top-right to match Header PW) */}
         <button
           ref={returnTopCueRef}
           type="button"
           onClick={handleBackToHero}
-          className="absolute top-6 left-5 md:left-10 lg:left-[64px] z-30 text-[10.5px] font-medium tracking-[0.08em] uppercase text-white/65 hover:text-white transition-colors cursor-pointer whitespace-nowrap opacity-0 pointer-events-none invisible focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+          className="absolute top-3.5 right-5 md:right-10 lg:right-[64px] z-30 min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.08em] uppercase text-white/80 hover:text-white transition-colors cursor-pointer whitespace-nowrap opacity-0 pointer-events-none invisible focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
           aria-hidden="true"
         >
           ↑ PW
         </button>
+
+        {/* Bottom Darkroom Project Index (visible once expanded into the darkroom) */}
+        <nav
+          ref={bottomIndexRef}
+          aria-label="Darkroom Project Index"
+          aria-hidden="true"
+          className="absolute bottom-3 md:bottom-4 left-0 right-0 z-30 px-5 md:px-10 lg:px-[64px] flex flex-wrap md:flex-nowrap items-center justify-center gap-x-4 gap-y-1 md:gap-x-6 opacity-0 pointer-events-none invisible"
+        >
+          {DARKROOM_INDEX_ITEMS.map((item) => {
+            const isActive = activeCardIndex === item.cardIndex;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={isActive ? 'true' : undefined}
+                onClick={() =>
+                  handleRequestCardScroll(item.cardIndex, getScrollBehavior())
+                }
+                className={`relative min-h-[40px] py-2 inline-flex items-center font-mono text-[10.5px] lg:text-[11px] font-light tracking-[0.06em] uppercase whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
+                  isActive
+                    ? 'text-white'
+                    : 'text-white/65 hover:text-white/95'
+                }`}
+              >
+                <span className="relative">
+                  {item.title}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 right-0 -bottom-[4px] h-[1px] bg-white"
+                    />
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
 
         <StudioHeader
           headerRef={headerRef}
@@ -893,11 +1118,14 @@ export default function StudioHero({
           className="flex-1 px-5 md:px-10 lg:px-[64px] flex flex-col justify-between relative z-10 pointer-events-none"
         >
           <div ref={topBlockWrapperRef} className="w-full flex items-center">
-            <div className="w-full flex flex-col sm:flex-row sm:items-stretch justify-between gap-4">
-              <h1 className="font-display display-hero-axis text-[clamp(2.4rem,6.98vw,7.9375rem)] leading-[0.88] tracking-[-0.048em] -ml-[0.03em] uppercase select-none">
+            <div className="w-full flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-8">
+              <h1
+                ref={headlineRef}
+                className="relative font-display display-hero-axis text-[clamp(2.25rem,6.1vw,6.85rem)] leading-[0.80] tracking-[-0.04em] -ml-[0.03em] uppercase select-none"
+              >
                 <Matte3DText
-                  extrudeXEm={0.028}
-                  extrudeYEm={0.033}
+                  extrudeXEm={0.016}
+                  extrudeYEm={0.02}
                 >
                   WEB
                   <br />
@@ -905,15 +1133,44 @@ export default function StudioHero({
                     W
                   </span>
                   DESIGN
+                  <br />
+                  <span className="invisible select-none" aria-hidden="true">
+                    W
+                  </span>
+                  <span
+                    className="whitespace-nowrap"
+                    style={{ marginLeft: `${hangingAmpOffsetEm.toFixed(4)}em` }}
+                  >
+                    &amp; DEVELOPMENT
+                  </span>
                 </Matte3DText>
               </h1>
 
-              <div className="flex flex-col justify-between sm:items-end gap-3">
-                <p className="max-w-[265px] text-[10.5px] leading-[1.35] font-medium tracking-[0.01em] uppercase text-ink sm:text-right">
-                  AT PROMPTWORKS STUDIO, WE&apos;RE MORE THAN JUST A CREATIVE
-                  AGENCY; WE&apos;RE A DYNAMIC PLATFORM DEDICATED TO EMPOWERING
-                  TALENTS.
+              <div
+                ref={conversionBlockRef}
+                className="w-full md:w-auto md:max-w-[300px] lg:max-w-[316px] lg:mr-10 xl:mr-16 md:pb-[0.25rem] lg:pb-[0.45rem] flex flex-col items-start text-left pointer-events-auto"
+              >
+                <p className="font-mono text-[11px] font-light tracking-[0.07em] uppercase text-ink/85 tabular-nums">
+                  {tier1Package.title.toUpperCase()} — {tier1Package.priceDisplay}
                 </p>
+                <p className="mt-2.5 text-[13.5px] md:text-[14px] font-light leading-[1.55] text-ink/85">
+                  Bespoke web design &amp; development, launched fast. Built to
+                  convert from day one.
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <PrismaticActionButton
+                    label="Book Launch Special"
+                    onClick={() => onNavSelect('PRICES')}
+                    icon="arrow-right"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => onNavSelect('PRICES')}
+                    className="min-h-[40px] py-2 font-mono text-[11px] font-light tracking-[0.03em] text-ink/80 hover:text-ink underline underline-offset-4 decoration-ink/35 hover:decoration-ink whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/45"
+                  >
+                    See What’s Included
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -921,24 +1178,14 @@ export default function StudioHero({
           <div ref={wordmarkContainerRef} className="w-full overflow-visible">
             <p
               ref={wordmarkTextRef}
-              className="font-display display-hero-axis inline-block text-[clamp(1.6rem,9vw,10.25rem)] leading-[0.91] tracking-[-0.048em] [word-spacing:0.30em] uppercase select-none whitespace-nowrap"
+              className="font-display display-hero-axis inline-block text-[clamp(1.35rem,7.2vw,8.25rem)] leading-[0.92] tracking-[-0.035em] [word-spacing:0.22em] uppercase select-none whitespace-nowrap text-[rgba(95,80,62,0.20)]"
             >
-              <Matte3DText
-                extrudeXEm={0.023}
-                extrudeYEm={0.027}
-                trailing={
-                  <span
-                    ref={baselineProbeRef}
-                    aria-hidden="true"
-                    className="inline-block w-0 h-0 align-baseline"
-                  />
-                }
-              >
-                PROM
-                <span className="tracking-[-0.025em]">P</span>
-                <span className="tracking-[0.019em]">T</span>
-                WORKS STUDIO
-              </Matte3DText>
+              PROMPTWORKS STUDIO
+              <span
+                ref={baselineProbeRef}
+                aria-hidden="true"
+                className="inline-block w-0 h-0 align-baseline"
+              />
             </p>
           </div>
         </div>
@@ -953,9 +1200,7 @@ export default function StudioHero({
               isActive={!hasModalOpen}
               layerRef={depthStackLayerRef}
               controllerRef={deckControllerRef}
-              onLightboxChange={setLightboxOpen}
               onOpenProject={handleOpenWorkProject}
-              getBackdropTone={getLightboxBackdropTone}
               getIsDarkroomSettled={getIsDarkroomSettled}
               onRequestCardScroll={handleRequestCardScroll}
             />
@@ -963,22 +1208,67 @@ export default function StudioHero({
             <div
               ref={stageBoxRef}
               role="region"
-              aria-label="Featured Creative Agency Works"
-              className="relative z-20 w-[clamp(260px,34vw,410px)] aspect-square origin-center pointer-events-none select-none [transform-style:preserve-3d]"
+              aria-label="Featured Web Design Works"
+              className="relative z-20 w-[clamp(260px,34vw,410px)] aspect-[16/9] origin-center pointer-events-none select-none [transform-style:preserve-3d]"
             >
               {HERO_WING_SLOTS.map((slot, index) => {
-                const { project, offset, allowVideo } = slot;
+                const { offset } = slot;
                 const initial = computeHeroWingCardTransform(
                   offset,
                   initialCardWidth,
                   0,
                   false
                 );
+
+                if (slot.kind === 'plate') {
+                  const { plate } = slot;
+                  const imageFailed = Boolean(failedImages[plate.id]);
+                  return (
+                    <div
+                      key={`${plate.id}-${offset}`}
+                      ref={(el) => {
+                        cardRefs.current[index] = el;
+                      }}
+                      aria-hidden="true"
+                      className="absolute inset-0 m-0 p-0 border-0 rounded-none overflow-visible origin-center bg-transparent pointer-events-none cursor-default"
+                      style={{
+                        zIndex: initial.zIndex,
+                        display: initial.visible ? 'block' : 'none',
+                        transform: `translate3d(${initial.translateX.toFixed(3)}px, 0, 0) scale(${initial.scale.toFixed(5)})`,
+                        opacity: initial.opacity,
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      <div
+                        className="relative w-full h-full rounded-none overflow-hidden"
+                        style={{ background: plate.fallbackGradient }}
+                      >
+                        {!imageFailed && (
+                          <img
+                            src={plate.image}
+                            alt={plate.title}
+                            draggable={false}
+                            decoding="async"
+                            loading={Math.abs(offset) <= 2 ? 'eager' : 'lazy'}
+                            onError={() => handleImageError(plate.id)}
+                            className="w-full h-full object-cover block select-none"
+                          />
+                        )}
+                        <div
+                          ref={(el) => {
+                            scrimRefs.current[index] = el;
+                          }}
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-black pointer-events-none"
+                          style={{ opacity: initial.scrimAlpha }}
+                        />
+                      </div>
+                    </div>
+                  );
+                }
+
+                const { project } = slot;
                 const imageFailed = Boolean(failedImages[project.id]);
-                const renderLiveVideo =
-                  allowVideo &&
-                  Boolean(project.video) &&
-                  !failedVideos[project.id];
 
                 return (
                   <button
@@ -988,6 +1278,7 @@ export default function StudioHero({
                       cardRefs.current[index] = el;
                     }}
                     aria-label={`${project.tag} — ${project.title}`}
+                    tabIndex={slot.primary ? 0 : -1}
                     onClick={() => setSelectedProject(project)}
                     className="absolute inset-0 m-0 p-0 border-0 rounded-none overflow-visible origin-center bg-transparent text-left outline-none focus-visible:ring-1 focus-visible:ring-white/40 cursor-pointer"
                     style={{
@@ -1002,23 +1293,7 @@ export default function StudioHero({
                       className="relative w-full h-full rounded-none overflow-hidden"
                       style={{ background: project.fallbackGradient }}
                     >
-                      {renderLiveVideo && project.video ? (
-                        <video
-                          ref={(el) => {
-                            videoRefs.current[index] = el;
-                          }}
-                          src={project.video}
-                          poster={project.poster}
-                          aria-label={project.title}
-                          preload="metadata"
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          onError={() => handleVideoError(project.id)}
-                          className="w-full h-full object-cover block select-none scale-[1.03]"
-                        />
-                      ) : !imageFailed && project.image ? (
+                      {!imageFailed && project.image ? (
                         <img
                           src={project.image}
                           alt={project.title}
@@ -1026,7 +1301,7 @@ export default function StudioHero({
                           decoding="async"
                           loading={Math.abs(offset) <= 2 ? 'eager' : 'lazy'}
                           onError={() => handleImageError(project.id)}
-                          className="w-full h-full object-cover block select-none scale-[1.03]"
+                          className="w-full h-full object-cover block select-none"
                         />
                       ) : null}
                       <div
@@ -1050,9 +1325,7 @@ export default function StudioHero({
         projects={drawerProjects}
         selectedProject={selectedProject}
         failedImages={failedImages}
-        failedVideos={failedVideos}
         onImageError={handleImageError}
-        onVideoError={handleVideoError}
         onSelectProject={setSelectedProject}
         onClose={closeSelectedProject}
       />

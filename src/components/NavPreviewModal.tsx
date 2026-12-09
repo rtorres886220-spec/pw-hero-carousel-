@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { EDITORIAL_EASE, type NavModalInfo } from '../data/studioData';
 import { useDialogA11y } from '../hooks/useDialogA11y';
+import { PrismaticActionButton } from './PrismaticContactButton';
 
 interface NavPreviewModalProps {
   modalInfo: NavModalInfo | null;
@@ -34,21 +35,21 @@ export default function NavPreviewModal({
             aria-modal="true"
             aria-labelledby="nav-modal-title"
             tabIndex={-1}
-            initial={{ opacity: 0, y: 14, scale: 0.98 }}
+            initial={{ opacity: 0, y: 14, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.98 }}
+            exit={{ opacity: 0, y: 10, scale: 0.985 }}
             transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] bg-daylight text-ink p-7 md:p-9 rounded-[16px] shadow-2xl border border-ink/10 focus:outline-none"
+            className="w-full max-w-[480px] bg-daylight text-ink p-7 md:p-9 rounded-none shadow-2xl border border-ink/15 focus:outline-none"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-ink/10">
-              <span className="text-[10.5px] font-medium tracking-[0.08em] uppercase text-ink/70">
+            <div className="flex items-center justify-between pb-3 border-b border-ink/12">
+              <span className="font-mono text-[11px] font-light tracking-[0.06em] uppercase text-ink/75">
                 {modalInfo.label}
               </span>
               <button
                 type="button"
                 onClick={onClose}
-                className="text-[11px] font-medium tracking-[0.05em] uppercase text-ink/75 hover:text-ink cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+                className="min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink/75 hover:text-ink cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
               >
                 Close
               </button>
@@ -56,12 +57,12 @@ export default function NavPreviewModal({
 
             <h2
               id="nav-modal-title"
-              className="mt-5 text-[22px] font-normal leading-[1.25] tracking-tight text-ink"
+              className="mt-5 font-display display-hero-axis text-[23px] leading-[1.25] tracking-[-0.025em] text-ink text-balance"
             >
               {modalInfo.headline}
             </h2>
 
-            <p className="mt-3 text-[13px] leading-[1.6] text-ink/75">
+            <p className="mt-3 text-[14px] font-light leading-[1.6] text-ink/85">
               {modalInfo.description}
             </p>
 
@@ -69,16 +70,16 @@ export default function NavPreviewModal({
               {modalInfo.highlights.map((item) => (
                 <div
                   key={item.label}
-                  className="py-2.5 flex items-center justify-between text-[12px] gap-4"
+                  className="py-2.5 flex items-center justify-between text-[12.5px] gap-4"
                 >
-                  <dt className="text-ink/70 uppercase tracking-[0.04em] text-[10.5px]">
+                  <dt className="font-mono text-ink/70 font-light uppercase tracking-[0.04em] text-[10.5px]">
                     {item.label}
                   </dt>
-                  <dd className="font-medium text-ink text-right">
+                  <dd className="font-light text-ink text-right">
                     {item.href ? (
                       <a
                         href={item.href}
-                        className="underline underline-offset-4 decoration-ink/30 hover:decoration-ink transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+                        className="inline-flex items-center min-h-[36px] underline underline-offset-4 decoration-ink/30 hover:decoration-ink transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
                       >
                         {item.value}
                       </a>
@@ -90,14 +91,12 @@ export default function NavPreviewModal({
               ))}
             </dl>
 
-            <div className="mt-6 flex justify-end">
-              <button
-                type="button"
+            <div className="mt-7 flex justify-end">
+              <PrismaticActionButton
+                label={modalInfo.actionLabel}
                 onClick={() => onAction(modalInfo)}
-                className="px-5 py-2 rounded-full bg-ink hover:bg-ink/85 text-[#F3F3F2] text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/45"
-              >
-                {modalInfo.actionLabel}
-              </button>
+                icon={modalInfo.id === 'CONTACT' ? 'mail' : 'arrow-right'}
+              />
             </div>
           </motion.div>
         </motion.div>

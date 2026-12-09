@@ -1,4 +1,4 @@
-export const DAYLIGHT_BG = '#ede6db';
+export const DAYLIGHT_BG = '#e9d8bf';
 export const DARKROOM_BG = '#000000';
 export const STUDIO_EMAIL = 'hello@promptworks.studio';
 export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -12,9 +12,7 @@ export interface PortfolioProject {
   id: string;
   tag: string;
   title: string;
-  image?: string;
-  video?: string;
-  poster?: string;
+  image: string;
   fallbackGradient: string;
   year?: string;
   client: string;
@@ -30,8 +28,7 @@ export interface PortfolioProject {
 
 interface FieldNoteCardItem {
   id: string;
-  /** Set when the card is a project: a click opens its case study. */
-  projectId?: string;
+  projectId: string;
   tag: string;
   title: string;
   image: string;
@@ -80,91 +77,69 @@ interface PricingTier {
 
 export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
   {
-    id: 'gdi-marmores',
-    tag: '01 · MADRID',
-    title: 'GDI Mármores & Granitos',
-    image: '/assets/work/gdi-marmores.webp',
+    id: 'promptworks-flagship',
+    tag: '01 · FLAGSHIP',
+    title: 'Promptworks Studio Flagship',
+    image: '/assets/work/promptworks-flagship.webp',
     fallbackGradient:
-      'linear-gradient(145deg, #8b745d 0%, #4d3e30 58%, #1d1712 100%)',
+      'linear-gradient(145deg, #dfd4c3 0%, #9b8c78 58%, #2e2923 100%)',
     year: '2026',
-    client: 'GDI Mármores & Granitos',
-    discipline: 'Brand Identity & Print Craft',
-    location: 'Madrid',
+    client: 'Promptworks Studio',
+    discipline: 'Web Design & Interactive Architecture',
     story:
-      'Tactile architectural stone identity pairing hot-foil gilded serif typography with woven mineral-taupe linen packaging and sculpted directional shadow.',
+      'Editorial studio flagship set in warm sunlit linen, optical typographic hierarchy, and a horizontal 3D portfolio ribbon framed inside a plaster gallery wall.',
     credits: [
       { role: 'Creative Direction', name: 'Promptworks Studio' },
-      { role: 'Brand Identity', name: 'GDI Design Unit' },
-      { role: 'Print Craft', name: 'Atelier Papel' },
-      { role: 'Art Direction', name: 'Madrid Studio' },
+      { role: 'Web Architecture', name: 'Promptworks Engineering' },
+      { role: 'Design System', name: 'Geist Optical Scale' },
     ],
   },
   {
-    id: 'luxury-montage',
-    tag: '02 · MOTION',
-    title: 'Atelier Brand Reel',
-    video: '/assets/work/atelier-brand-reel.mp4',
-    poster: '/assets/work/atelier-brand-reel-poster.jpg',
+    id: 'terra-studio',
+    tag: '02 · SPATIAL',
+    title: 'Terra Studio',
+    image: '/assets/work/terra-studio.webp',
     fallbackGradient:
-      'linear-gradient(145deg, #9f8e7a 0%, #5b4d3e 55%, #1c1814 100%)',
+      'linear-gradient(145deg, #5c656c 0%, #2a3134 58%, #101415 100%)',
     year: '2026',
-    client: 'Promptworks Archive',
-    discipline: 'Motion Direction & Brand Film',
-    location: 'Paris / Milan',
+    client: 'Terra Studio',
+    discipline: 'Architecture & Spatial Web Design',
     story:
-      'A continuous motion showcase capturing warm natural studio light sweeping across embossed stationery, gilded monograms, and architectural cosmetic packaging.',
+      'Atmospheric architectural flagship pairing twilight concrete-and-timber residential photography with balanced geometric display typography and mist-toned palette contrast.',
     credits: [
-      { role: 'Motion Direction', name: 'Promptworks Studio' },
-      { role: 'Cinematography', name: 'Studio Light' },
-      { role: 'Color Grading', name: 'Tone Lab' },
-      { role: 'Production', name: 'Promptworks Film' },
-    ],
-  },
-  {
-    id: 'marysabell-joyeria',
-    tag: '03 · VALENCIA',
-    title: 'Marysabell Joyería',
-    image: '/assets/work/marysabell-joyeria.webp',
-    fallbackGradient:
-      'linear-gradient(145deg, #c2bbb1 0%, #867e73 58%, #34302b 100%)',
-    year: '2026',
-    client: 'Marysabell Joyería y Bisutería',
-    discipline: 'Typography & Packaging Identity',
-    location: 'Valencia',
-    story:
-      'Fine jewelry identity built around razor-thin geometric letterforms impressed into raw cotton stock and anchored by a bespoke metallic ornamental flourish.',
-    credits: [
-      { role: 'Brand Identity', name: 'Promptworks Studio' },
-      { role: 'Custom Type', name: 'Type Foundry' },
-      { role: 'Foil & Paper', name: 'Impresiones Sur' },
-      { role: 'Creative Tech', name: 'Valencia Desk' },
-    ],
-  },
-  {
-    id: 'la-flou-skincare',
-    tag: '04 · WARSAW',
-    title: 'La Flou Face Cream',
-    image: '/assets/work/la-flou-skincare.webp',
-    fallbackGradient:
-      'linear-gradient(145deg, #dfd6cb 0%, #9b8772 58%, #3f352b 100%)',
-    year: '2026',
-    client: 'La Flou Cosmetics',
-    discipline: 'Packaging & Digital Flagship',
-    location: 'Warsaw',
-    story:
-      'Warm alabaster and roasted taupe carton architecture designed with restrained serif typography, crisp wave monogramming, and sunlit botanical shadows.',
-    credits: [
-      { role: 'Packaging Design', name: 'Promptworks Studio' },
-      { role: 'Art Direction', name: 'La Flou Paris' },
-      { role: 'Still Life', name: 'North Light' },
-      { role: 'Production', name: 'Warsaw Lab' },
+      { role: 'Web Design', name: 'Promptworks Studio' },
+      { role: 'Spatial Direction', name: 'Terra Studio' },
+      { role: 'Visual Systems', name: 'Promptworks Engineering' },
     ],
   },
 ];
 
-// Selected work: six case studies transferred from the PW portfolio repo
-// (src/data/portfolio.ts). They are the Field Notes carousel's project cards.
-// Year and location are not in the source, so they are left unset rather than invented.
+interface HeroShowcasePlate {
+  id: string;
+  title: string;
+  image: string;
+  fallbackGradient: string;
+}
+
+export const HERO_RIGHT_SHOWCASE_PLATES: readonly HeroShowcasePlate[] = [
+  {
+    id: 'aura-studio',
+    title: 'Aura Studio',
+    image:
+      '/assets/aistudio/Screenshot_2026-12-08_4.55.58_AM.png_1f2d1002_2K.jpg_2bfbf8e6_a5d5d771.jpg',
+    fallbackGradient:
+      'linear-gradient(145deg, #d7c7b0 0%, #243b44 48%, #0c1418 100%)',
+  },
+  {
+    id: 'oc-detailing',
+    title: 'OC Detailing',
+    image:
+      '/assets/aistudio/Editing_image_for_car_detailing_60264693_2K_a3f7a05e.jpg',
+    fallbackGradient:
+      'linear-gradient(145deg, #d7c7b0 0%, #3a3127 48%, #100e0b 100%)',
+  },
+];
+
 export const WORK_PROJECTS: readonly PortfolioProject[] = [
   {
     id: 'libra-design-system',
@@ -182,7 +157,10 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
       { role: 'Client', name: 'Libra · A Promptworks studio' },
       { role: 'Scope', name: 'Product UI & Design System' },
     ],
-    link: { label: 'View Libra Showcase', href: '/assets/aistudio/Libra_showcase__1__1ed8e1b1.html' },
+    link: {
+      label: 'View Libra Showcase',
+      href: '/assets/aistudio/Libra_showcase__1__1ed8e1b1.html',
+    },
   },
   {
     id: 'agentworks-studio',
@@ -200,7 +178,10 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
       { role: 'Client', name: 'Agentworks · A Promptworks studio' },
       { role: 'Scope', name: 'Product UI & Design System' },
     ],
-    link: { label: 'View Agentworks Showcase', href: '/assets/aistudio/Agentworks_8db8565e.html' },
+    link: {
+      label: 'View Agentworks Showcase',
+      href: '/assets/aistudio/Agentworks_8db8565e.html',
+    },
   },
   {
     id: 'material-product-overview',
@@ -218,7 +199,10 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
       { role: 'Client', name: 'Material' },
       { role: 'Scope', name: 'Product UI & Design System' },
     ],
-    link: { label: 'View Material Showcase', href: '/assets/aistudio/Material_Product_Overview_2f53fc65.html' },
+    link: {
+      label: 'View Material Showcase',
+      href: '/assets/aistudio/Material_Product_Overview_2f53fc65.html',
+    },
   },
   {
     id: 'osmolality-launch',
@@ -236,7 +220,10 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
       { role: 'Client', name: 'Osmolality⁺' },
       { role: 'Scope', name: 'Web Design & Art Direction' },
     ],
-    link: { label: 'Visit Osmolality Site', href: 'https://osmolality.promptworkstudio.com/' },
+    link: {
+      label: 'Visit Osmolality Site',
+      href: 'https://osmolality.promptworkstudio.com/',
+    },
   },
   {
     id: 'vidioai-studio',
@@ -254,7 +241,10 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
       { role: 'Client', name: 'VidioAi · A Promptworks Studio' },
       { role: 'Scope', name: 'Web Design & Art Direction' },
     ],
-    link: { label: 'View VidioAi Showcase', href: '/assets/aistudio/VidioAi_4b0768b1.html' },
+    link: {
+      label: 'View VidioAi Showcase',
+      href: '/assets/aistudio/VidioAi_4b0768b1.html',
+    },
   },
   {
     id: 'sidekick-product-overview',
@@ -272,34 +262,57 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
       { role: 'Client', name: 'PROMPTWORKS' },
       { role: 'Scope', name: 'Product UI & Design System' },
     ],
-    link: { label: 'View Sidekick Showcase', href: '/assets/aistudio/sidekick-product-overview_7e344b90.html' },
+    link: {
+      label: 'View Sidekick Showcase',
+      href: '/assets/aistudio/sidekick-product-overview_7e344b90.html',
+    },
   },
 ];
 
-// FAKE: the seven picsum.photos entries are third-party stock placeholders, not
-// studio work. Swap them for self-hosted images before launch; each card falls
-// back to its gradient if the remote image fails to load.
+export const WINDOW_MODES_PROJECT: PortfolioProject = {
+  id: 'window-modes',
+  tag: 'DEC 07 · STUDIO STUDY',
+  title: 'Window Modes',
+  image: '/assets/work/window-modes.webp',
+  fallbackGradient:
+    'linear-gradient(145deg, #c7b6a1 0%, #6f5f4d 58%, #211c17 100%)',
+  year: '2026',
+  client: 'Promptworks Studio',
+  discipline: 'Daylight Lighting Study · Surface System',
+  detailsHeading: 'Study Details',
+  story:
+    'Architectural light and surface study exploring warm oat-linen paper, natural gobo window shadows, and contrast ratios calibrated for sharp digital exhibition plates.',
+  credits: [
+    { role: 'Lighting & Palette', name: 'Promptworks Studio' },
+    { role: 'System Architecture', name: 'Promptworks Engineering' },
+  ],
+};
+
+export const DARKROOM_DRAWER_PROJECTS: readonly PortfolioProject[] = [
+  ...WORK_PROJECTS,
+  WINDOW_MODES_PROJECT,
+];
+
 // Back to front: the first project sits right behind the front Window Modes
 // card, so scrolling back through the stack walks the work in order.
 export const FIELD_NOTE_CARDS: readonly FieldNoteCardItem[] = [
   ...[...WORK_PROJECTS].reverse().map(
     (project): FieldNoteCardItem => ({
       id: project.id,
+      projectId: project.id,
       tag: project.tag,
       title: project.title,
-      image: project.image ?? '',
+      image: project.image,
       fallbackGradient: project.fallbackGradient,
-      projectId: project.id,
     })
   ),
   {
-    id: 'window-modes',
-    // Date taken from the screenshot's capture date (2026-12-07)
+    id: WINDOW_MODES_PROJECT.id,
+    projectId: WINDOW_MODES_PROJECT.id,
     tag: 'DEC 07',
-    title: 'Window Modes',
-    image: '/assets/work/window-modes.webp',
-    fallbackGradient:
-      'linear-gradient(145deg, #c7b6a1 0%, #6f5f4d 58%, #211c17 100%)',
+    title: WINDOW_MODES_PROJECT.title,
+    image: WINDOW_MODES_PROJECT.image,
+    fallbackGradient: WINDOW_MODES_PROJECT.fallbackGradient,
   },
 ];
 
@@ -363,67 +376,67 @@ export const NAV_MODAL_DATA: Record<NavModalKey, NavModalInfo> = {
     id: 'STUDIO',
     label: '01 / Studio',
     headline:
-      'A multi-disciplinary creative house built around independent voices.',
+      'A focused web design and engineering house built for architectural clarity.',
     description:
-      'Promptworks Studio operates across Paris and Milan, uniting web design, editorial photography, movement direction, and interactive architecture under one roof.',
+      'Promptworks Studio unites bespoke interface design, measured typographic systems, and zero-lag interactive engineering under one roof.',
     highlights: [
-      { label: 'Founded', value: '2021 — Paris & Milan' },
-      { label: 'Disciplines', value: 'Web Design · Direction · Production' },
-      { label: 'Roster', value: '34 Represented Creatives' },
+      { label: 'Focus', value: 'Flagships & Design Systems' },
+      { label: 'Disciplines', value: 'Web Design · Motion · Code' },
+      { label: 'Delivery', value: 'Fast Turnaround & Custom Scope' },
     ],
-    actionLabel: 'Explore Active Works',
+    actionLabel: 'Explore Showcase',
   },
   TALENTS: {
     id: 'TALENTS',
-    label: '03 / Talent Roster',
-    headline: 'Web architects, image-makers, stylists, and motion directors.',
+    label: '03 / Studio Craft',
+    headline: 'Design directors, creative engineers, and motion specialists.',
     description:
-      'We nurture distinct visual signatures rather than house formulas, pairing emerging artists with fashion houses and cultural institutions.',
+      'Senior specialists work directly with founders and independent brands—pairing custom editorial typography with durable production systems.',
     highlights: [
-      { label: 'Digital Directors', value: '14 Global Creatives' },
-      { label: 'Set & Light', value: '8 Spatial Designers' },
-      { label: 'Movement', value: '12 Choreographers & Stylists' },
+      { label: 'Interface', value: 'Typography & Design Systems' },
+      { label: 'Interactive', value: '3D WebGL & Scroll Motion' },
+      { label: 'Engineering', value: 'TypeScript & Speed Optimization' },
     ],
-    actionLabel: 'Browse Portfolio Strip',
+    actionLabel: 'Explore Showcase',
   },
   SERVICES: {
     id: 'SERVICES',
     label: '04 / Capabilities',
     headline:
-      'End-to-end digital conception through interactive flagship launch.',
+      'End-to-end digital conception through launch-ready flagship delivery.',
     description:
-      'Every commission spans visual identity, bespoke web design, spatial 3D capture, color grading, and interactive engineering.',
+      'Every commission spans visual identity, bespoke web design, interactive motion choreography, responsive engineering, and launch tuning.',
     highlights: [
-      { label: 'Digital', value: 'Web Design & Interactive Systems' },
-      { label: 'Production', value: 'Darkroom & Spatial Still Life' },
-      { label: 'Post', value: 'Motion Grading & Sound Design' },
+      { label: 'Flagships', value: 'Launch & Marketing Websites' },
+      { label: 'Systems', value: 'Token & Component Libraries' },
+      { label: 'Motion', value: 'Interactive Stages & Polish' },
     ],
-    actionLabel: 'Return to Showcase',
+    actionLabel: 'View Pricing Packages',
   },
   GALLERY: {
     id: 'GALLERY',
     label: '05 / Gallery Archive',
-    headline: 'Selected plates from recent monographs and interactive flagships.',
+    headline: 'Selected digital flagships, studies, and product interfaces.',
     description:
-      'Step through the centered portfolio band or continue downward to the Field Notes 3D depth-stacked photographic archive.',
+      'Browse the horizontal hero ribbon or descend into the darkroom depth-stack archive to inspect full interactive case studies.',
     highlights: [
-      { label: 'Curated Works', value: '6 Case Studies' },
-      { label: 'Below Fold', value: 'Field Notes 3D Stack' },
-      { label: 'Format', value: 'Optical Still Life & Web' },
+      { label: 'Curated Studies', value: '7 Depth-Stack Plates' },
+      { label: 'Below Fold', value: 'Darkroom 3D Archive' },
+      { label: 'Format', value: 'Web Flagships & Design Systems' },
     ],
     actionLabel: 'Scroll to Field Notes',
   },
   CONTACT: {
     id: 'CONTACT',
-    label: 'New Business & Press',
-    headline: 'Direct lines to our Paris and Milan desks.',
+    label: 'New Business & Commissions',
+    headline: 'Direct desk for web builds, launches, and custom flagships.',
     description:
-      'Reach out for web design commissions, cultural partnerships, print licensing, or press inquiries.',
+      'Reach out to book a Launch Special, scope a full Studio Website, or discuss a bespoke digital product showcase.',
     highlights: [
-      { label: 'Paris Studio', value: '14 Rue de Turenne, 75004' },
-      { label: 'Milan Studio', value: 'Via Solferino 18, 20121' },
+      { label: 'Launch Turnaround', value: 'Fast-Track Single Page Builds' },
+      { label: 'Starting At', value: '$150 Launch Special' },
       {
-        label: 'General',
+        label: 'Direct Email',
         value: STUDIO_EMAIL,
         href: `mailto:${STUDIO_EMAIL}`,
       },

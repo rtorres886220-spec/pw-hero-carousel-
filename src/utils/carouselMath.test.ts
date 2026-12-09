@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   CARD_SCROLL_VIEWPORTS,
   HERO_TRANSITION_VIEWPORTS,
+  applyCardDwellCurve,
   clampProgress,
   computeCardTransform,
   computeDepthStackEntryTransform,
@@ -14,6 +15,7 @@ import {
   computeUnifiedScrollMetrics,
   computeUnifiedStagePhases,
   formatIndexFraction,
+  invertCardDwellCurve,
   mapCardIndexToScrollY,
   mapScrollYToTimeline,
   normalizeWheelDelta,
@@ -28,8 +30,27 @@ test('clampProgress keeps progress within [0, cardCount - 1]', () => {
 });
 
 test('computeInitialTrackHeightVh derives height dynamically from card count', () => {
-  assert.equal(computeInitialTrackHeightVh(8), 617);
+  assert.equal(
+    computeInitialTrackHeightVh(8),
+    Math.round((1 + HERO_TRANSITION_VIEWPORTS + 7 * CARD_SCROLL_VIEWPORTS) * 100)
+  );
   assert.equal(computeInitialTrackHeightVh(1), 295);
+});
+
+test('applyCardDwellCurve creates soft dwell plateaus and invertCardDwellCurve inverts accurately', () => {
+  assert.equal(applyCardDwellCurve(0), 0);
+  assert.equal(applyCardDwellCurve(0.5), 0.5);
+  assert.equal(applyCardDwellCurve(1), 1);
+
+  // Near endpoints, progress lingers close to the active card
+  assert.ok(applyCardDwellCurve(0.15) < 0.02);
+  assert.ok(applyCardDwellCurve(0.85) > 0.98);
+
+  // Monotonic and invertible across fractional steps
+  for (const sample of [0.1, 0.25, 0.37, 0.5, 0.68, 0.9]) {
+    const roundTrip = applyCardDwellCurve(invertCardDwellCurve(sample));
+    assert.ok(Math.abs(roundTrip - sample) < 1e-4);
+  }
 });
 
 test('computeUnifiedStagePhases responds immediately at pixel 1 with bounded, monotonic velocity', () => {
@@ -185,6 +206,34 @@ test('computeDepthStackEntryTransform settles cleanly to full scale at targetY',
   assert.equal(reduced.rotateX, 0);
 });
 
+test('computeDepthStackEntryTransform aligns resting front card bottom with hero wing cards', () => {
+  const perspectivePx = 1400;
+  for (const [viewW, viewH, capH] of [
+    [1440, 900, 88],
+    [1280, 720, 78],
+    [390, 844, 26],
+  ]) {
+    for (const reducedMotion of [false, true]) {
+      const layout = computeHeroStageLayout(viewW, viewH, 0, capH);
+      const entry = computeDepthStackEntryTransform(
+        viewW,
+        layout.fullW,
+        layout.currentScale,
+        layout.currentY,
+        0,
+        reducedMotion
+      );
+      const deckW = Math.min(560, Math.max(280, viewW * 0.5));
+      const deckH = (deckW * 9) / 16;
+      const proj = perspectivePx / (perspectivePx - entry.translateZ);
+      const stackBottom = (entry.translateY + (deckH / 2) * entry.scale) * proj;
+      const wingBottom =
+        layout.currentY + (((layout.fullW * 9) / 16) * layout.currentScale) / 2;
+      assert.ok(Math.abs(stackBottom - wingBottom) < 1e-6);
+    }
+  }
+});
+
 test('computeCardTransform handles active front card (d = 0)', () => {
   const t = computeCardTransform(7, 7);
   assert.equal(t.visible, true);
@@ -243,13 +292,13 @@ test('normalizeWheelDelta scales line/pixel modes cleanly', () => {
 
 test('computeHeroStageLayout reserves bottom wordmark space and centers when expanded', () => {
   const desktop = computeHeroStageLayout(1440, 900, 0, 88);
-  assert.equal(desktop.fullW, desktop.fullH);
+  assert.equal(desktop.fullH, Math.round((desktop.fullW * 9) / 16));
   const desktopCardBottom =
     900 / 2 + desktop.currentY + (desktop.fullH * desktop.currentScale) / 2;
   assert.ok(desktopCardBottom <= 900 - (88 + 8) + 0.01);
 
   const mobile = computeHeroStageLayout(390, 844, 0, 26);
-  assert.equal(mobile.fullW, mobile.fullH);
+  assert.equal(mobile.fullH, Math.round((mobile.fullW * 9) / 16));
   const mobileCardBottom =
     844 / 2 + mobile.currentY + (mobile.fullH * mobile.currentScale) / 2;
   assert.ok(mobileCardBottom <= 844 - (26 + 8) + 0.01);

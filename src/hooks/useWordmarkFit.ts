@@ -31,30 +31,30 @@ export function useWordmarkFit({
       const currentSize =
         parseFloat(window.getComputedStyle(textEl).fontSize) || 100;
       const boxWidth = textEl.getBoundingClientRect().width;
-      const sideBearingFactor = 0.097;
-      // Reserve right-side clearance so the final "O"'s 3D cutout edge never clips
-      const extrudeRightFactor = 0.032;
+      const sideBearingFactor = 0.082;
       const currentInkWidth = Math.max(
         1,
-        boxWidth - (sideBearingFactor - extrudeRightFactor) * currentSize
+        boxWidth - sideBearingFactor * currentSize
       );
 
       const nextSize =
         Math.floor(currentSize * (availableWidth / currentInkWidth) * 100) / 100;
-      // Generous bottom breathing room so both the ~5px extrusion and soft warm cast shadow stay unclipped
-      const cutoutBottomPad = Math.max(12, nextSize * 0.13);
+      // Clean bottom viewport padding + ~32px breathing room below the portfolio strip
+      // (computeHeroStageLayout adds +8px to capHeight, so +24px here yields 32px total).
+      const bottomPad = Math.max(16, Math.round(nextSize * 0.14));
+      const extraTopGap = 24;
       textEl.style.fontSize = `${nextSize}px`;
-      textEl.style.marginLeft = `${-(0.073 * nextSize).toFixed(2)}px`;
+      textEl.style.marginLeft = `${-(0.058 * nextSize).toFixed(2)}px`;
       textEl.style.marginRight = `${-(0.024 * nextSize).toFixed(2)}px`;
 
       if (baselineProbeRef.current) {
         const pRect = textEl.getBoundingClientRect();
         const probeRect = baselineProbeRef.current.getBoundingClientRect();
         const descentPx = Math.max(0, pRect.bottom - probeRect.bottom);
-        textEl.style.marginBottom = `${(cutoutBottomPad - descentPx).toFixed(2)}px`;
+        textEl.style.marginBottom = `${(bottomPad - descentPx).toFixed(2)}px`;
       }
 
-      onCapHeightChange(nextSize * (112 / 163.6) + cutoutBottomPad);
+      onCapHeightChange(nextSize * 0.71 + bottomPad + extraTopGap);
     };
 
     fitTextToFill(true);

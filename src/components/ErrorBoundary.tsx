@@ -34,20 +34,20 @@ export default class ErrorBoundary extends Component<
       return (
         <div className="min-h-dvh w-full bg-daylight text-ink font-sans flex items-center justify-center px-6">
           <div className="max-w-md w-full text-center space-y-4">
-            <p className="font-serif text-[23px] italic font-medium leading-none tracking-[0.02em] text-ink">
+            <p className="font-sans text-[21px] font-light leading-none tracking-[0.06em] text-ink">
               PW
             </p>
-            <h1 className="text-[20px] font-normal tracking-tight">
+            <h1 className="text-[22px] font-extralight tracking-[-0.02em]">
               Something interrupted the showcase.
             </h1>
-            <p className="text-[13px] leading-[1.6] text-ink/70">
+            <p className="text-[14px] font-light leading-[1.6] text-ink/75">
               Reload the page to restore the Promptworks Studio interactive
               archive.
             </p>
             <button
               type="button"
               onClick={this.handleReload}
-              className="mt-2 px-5 py-2 rounded-full bg-ink hover:bg-ink/85 text-daylight text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap"
+              className="mt-2 px-5 py-2 rounded-full bg-ink hover:bg-ink/85 text-daylight font-mono text-[11.5px] font-light tracking-[0.02em] transition-colors cursor-pointer whitespace-nowrap"
             >
               Reload page
             </button>

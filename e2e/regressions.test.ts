@@ -36,8 +36,6 @@ async function waitForServer(url: string, timeoutMs = 20_000): Promise<void> {
 
 async function openPage(viewport = DESKTOP): Promise<Page> {
   const context = await browser.newContext({ viewport });
-  // Field Notes stock photos are remote placeholders; keep tests offline-safe
-  await context.route(/picsum\.photos/, (route) => route.abort());
   const page = await context.newPage();
   await page.goto(BASE_URL, { waitUntil: 'load' });
   await page.waitForSelector('#studio-hero');
@@ -172,7 +170,7 @@ test('each hero project is a single keyboard stop', async () => {
   await page.waitForTimeout(300);
   const labels = await page.evaluate(() =>
     Array.from(
-      document.querySelectorAll<HTMLButtonElement>('[aria-label="Featured Creative Agency Works"] button')
+      document.querySelectorAll<HTMLButtonElement>('[aria-label="Featured Web Design Works"] button')
     )
       .filter((b) => b.tabIndex === 0)
       .map((b) => b.getAttribute('aria-label'))

@@ -1,8 +1,49 @@
-# Status — audit fixes with no visual change (2026-12-09)
+# Status — mobile layout, brand name, error-screen focus (2026-12-09)
 
-Branch `claude/busy-bohr-yxfor6`. Locks: DECISIONS.md and DESIGN_SPEC.md do not exist in this repo, so none were loaded or touched. Earlier status reports are in git history.
+Branch `claude/busy-bohr-yxfor6`. Locks: DECISIONS.md and DESIGN_SPEC.md do not exist in this repo, so none were loaded or touched.
 
-Scope: fix every audit finding that can be fixed without changing how the site looks (visuals, image quality, fonts, font sizes, layout). Finding numbers refer to the 61-item audit.
+## Round 2: mobile fixes (findings 1, 2, 3, 4, 6), brand name (58), reload focus (29)
+
+### PROVEN
+
+| Claim | Evidence |
+| --- | --- |
+| Typecheck and lint clean | `npx tsc --noEmit`, `npx oxlint --deny-warnings src e2e`: exit 0 |
+| Unit tests pass | `npm test`: 17/17 (new test for the short-screen stack fit; phone metrics asserted) |
+| E2E: 10 of 10 pass | `npm run test:e2e`: 10 pass, 0 fail (was 9/10; the phone header test now passes against the new phone rules) |
+| Desktop 1440x900 and 1280x720 unchanged | Screenshots at 3 scroll stops, old build vs new: identical outside the two animated button orbs, which also differ between two runs of the old build |
+| Phone header readable, no overlap | 390x844, 375x667, 412x915: links 11px (was 7.28px), tap height 44px (was 28px), two rows, no overlap (measured with Playwright) |
+| Landscape phone stack clears the project index | 844x390: front card ends above the index (was covering it), screenshot checked |
+| Tapping the front card on a phone opens its case study | Playwright touch tap at 390x844, old and new builds both open the dialog |
+
+### Decisions made (where the phone can't match desktop)
+
+- Under 600px wide the header uses two rows: Contact, PRICES and the signature on top; STUDIO, TALENTS, SERVICES, GALLERY below. All items stay visible (no hamburger menu).
+- Under 600px wide the headline sits above the $150 block instead of beside it. The headline fills the screen width (about 40px on a 390px phone); body text is 15px, buttons 12.5px.
+- Under 600px wide the project stack is the screen width minus 20px margins (was a fixed 280px).
+- On short screens (phones held sideways) the settled stack shrinks to fit between the header and the project index. Screens with room keep the old framing exactly.
+- Header text never drops below 10px on wider screens (11px on phones). Laptop sizes above that are unchanged; 1024x620 and 720x900 windows get slightly larger header text.
+
+### Brand name
+
+- Every "Promptworks" and "PROMPTWORKS" written in text now reads "PromptWorks", matching the signature: page titles, meta tags, case-study text, credits, error screen, README, and the showcase HTML pages.
+- Left as is: all-caps display type (the "PROMPTWORKS STUDIO" watermark; CSS-uppercased labels look the same either way), domains, file names, and text baked into images.
+
+### UNPROVEN
+
+- Phone layouts were tested in headless Chromium with phone viewports, not on a real iPhone/Android or in Safari.
+
+### Still open
+
+13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 31, 33, 40, 52, 53, 54, 55, 56, 57, 60, 61.
+
+### Next action
+
+Decide on the hero images (findings 15–18): resize the 2 JPGs and 2 WebPs for the web. On phones they are about 90% of the first page load.
+
+---
+
+# Earlier round: audit fixes with no visual change
 
 ## PROVEN
 

@@ -66,7 +66,7 @@ export default function App() {
   const baseTitleRef = useRef<string>(
     typeof document !== 'undefined' && document.title
       ? document.title
-      : 'Promptworks Studio'
+      : 'PromptWorks Studio'
   );
 
   useEffect(() => installSmoothScroll(), []);
@@ -132,7 +132,7 @@ export default function App() {
   useEffect(() => {
     if (activeView === 'prices') {
       setRootSurfaceBackground(DAYLIGHT_BG);
-      document.title = 'Prices — Promptworks Studio';
+      document.title = 'Prices — PromptWorks Studio';
     } else {
       document.title = baseTitleRef.current;
     }

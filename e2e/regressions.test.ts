@@ -193,7 +193,7 @@ test('opening and closing a dialog does not re-enable hidden carousel cards', as
   await page.context().close();
 });
 
-test('hero preserves single-row header, side-by-side columns, $150 hierarchy, and centered watermark across viewports', async () => {
+test('hero keeps the desktop header and side-by-side columns (two-row header and stacked copy on phones), $150 hierarchy, and centered watermark across viewports', async () => {
   const viewports = [
     { width: 1440, height: 900 },
     { width: 1024, height: 620 },
@@ -263,6 +263,11 @@ test('hero preserves single-row header, side-by-side columns, $150 hierarchy, an
 
       return {
         hasMobileToggle: Boolean(mobileToggle),
+        minHeaderFontPx: Math.min(
+          ...navButtons.map((el) =>
+            parseFloat(getComputedStyle(el.querySelector('span') ?? el).fontSize)
+          )
+        ),
         docScrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
         navCount: navRects.length,
@@ -311,31 +316,70 @@ test('hero preserves single-row header, side-by-side columns, $150 hierarchy, an
     );
     assert.equal(report.navCount, 7, `expected 7 header items at ${vp.width}x${vp.height}`);
 
-    // All 7 header items aligned on one horizontal row with no overlap
-    const firstCenterY = report.navRects[0].centerY;
-    for (let i = 0; i < report.navRects.length; i += 1) {
-      const item = report.navRects[i];
-      assert.ok(
-        Math.abs(item.centerY - firstCenterY) < 6,
-        `header item "${item.text}" wrapped vertically at ${vp.width}x${vp.height}`
-      );
-      if (i > 0) {
+    const isPhone = vp.width < 600;
+    const noOverlapInRow = (row: typeof report.navRects, label: string) => {
+      for (let i = 0; i < row.length; i += 1) {
         assert.ok(
-          item.left >= report.navRects[i - 1].right - 0.5,
-          `header item "${item.text}" overlapped previous item at ${vp.width}x${vp.height}`
+          Math.abs(row[i].centerY - row[0].centerY) < 6,
+          `header item "${row[i].text}" wrapped out of ${label} at ${vp.width}x${vp.height}`
+        );
+        if (i > 0) {
+          assert.ok(
+            row[i].left >= row[i - 1].right - 0.5,
+            `header item "${row[i].text}" overlapped "${row[i - 1].text}" at ${vp.width}x${vp.height}`
+          );
+        }
+      }
+    };
+
+    if (isPhone) {
+      // Phones: contact, prices and signature on top; section links below
+      const [contact, prices, studio, talents, services, gallery, home] =
+        report.navRects;
+      noOverlapInRow([contact, prices, home], 'the top row');
+      noOverlapInRow([studio, talents, services, gallery], 'the link row');
+      assert.ok(
+        studio.top >= prices.bottom - 1,
+        `section links not below the top row at ${vp.width}x${vp.height}`
+      );
+      for (const item of [prices, studio, talents, services, gallery, home]) {
+        assert.ok(
+          item.height >= 44,
+          `header item "${item.text}" tap target ${item.height}px < 44px at ${vp.width}x${vp.height}`
         );
       }
-    }
+      assert.ok(
+        report.minHeaderFontPx >= 11,
+        `header text ${report.minHeaderFontPx}px < 11px at ${vp.width}x${vp.height}`
+      );
 
-    // Two-column hero stays side-by-side and clears the 3D strip
-    assert.ok(
-      report.conversionRect.left >= report.h1Rect.right - 1,
-      `conversion block stacked or overlapped headline at ${vp.width}x${vp.height}`
-    );
-    assert.ok(
-      report.conversionRect.top < report.h1Rect.bottom,
-      `conversion block dropped below headline at ${vp.width}x${vp.height}`
-    );
+      // Stacked hero: headline above the offer, both clear of the 3D strip
+      assert.ok(
+        report.conversionRect.top >= report.h1Rect.bottom - 1,
+        `conversion block not below headline at ${vp.width}x${vp.height}`
+      );
+      assert.ok(
+        report.h1Rect.right <= vp.width + 1,
+        `headline overflowed at ${vp.width}x${vp.height}`
+      );
+      assert.ok(
+        report.bodyFontPx >= 14,
+        `body copy ${report.bodyFontPx}px < 14px at ${vp.width}x${vp.height}`
+      );
+    } else {
+      // All 7 header items aligned on one horizontal row with no overlap
+      noOverlapInRow(report.navRects, 'the header row');
+
+      // Two-column hero stays side-by-side
+      assert.ok(
+        report.conversionRect.left >= report.h1Rect.right - 1,
+        `conversion block stacked or overlapped headline at ${vp.width}x${vp.height}`
+      );
+      assert.ok(
+        report.conversionRect.top < report.h1Rect.bottom,
+        `conversion block dropped below headline at ${vp.width}x${vp.height}`
+      );
+    }
     assert.ok(
       report.conversionRect.bottom <= report.stageRect.top + 4,
       `conversion block collided with 3D strip at ${vp.width}x${vp.height}`
@@ -351,7 +395,7 @@ test('hero preserves single-row header, side-by-side columns, $150 hierarchy, an
       `$150 not on standalone line below eyebrow at ${vp.width}x${vp.height}`
     );
     assert.ok(
-      report.priceFontPx > report.bodyFontPx * 2.5 &&
+      report.priceFontPx > report.bodyFontPx * (isPhone ? 2 : 2.5) &&
         report.priceFontPx <= report.h1FontPx * 1.15,
       `$150 font size hierarchy off at ${vp.width}x${vp.height}: price=${report.priceFontPx}, h1=${report.h1FontPx}`
     );

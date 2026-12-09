@@ -1,4 +1,4 @@
-# Promptworks Studio
+# PromptWorks Studio
 
 Single-page studio site: a scroll-driven 3D hero that flies into a "Field Notes"
 depth-stack carousel, plus a pricing view at `#prices`.

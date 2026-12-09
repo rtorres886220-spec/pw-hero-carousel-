@@ -31,7 +31,7 @@ export default function PricesPage({
   return (
     <section
       id="prices-page"
-      aria-label="Promptworks Studio Pricing"
+      aria-label="PromptWorks Studio Pricing"
       className="relative w-full min-h-dvh bg-daylight text-ink font-sans flex flex-col justify-between overflow-hidden"
     >
       <SunlitStudioBackdrop />

@@ -266,7 +266,7 @@ export default function FieldNotesCarousel({
         aria-roledescription="carousel"
         aria-label="Field Notes 3D Depth Stack Carousel"
         aria-hidden={!isActive ? true : undefined}
-        className={`relative block aspect-[16/9] w-[clamp(280px,50vw,560px)] origin-center touch-pan-y [transform-style:preserve-3d] ${
+        className={`relative block aspect-[16/9] w-[clamp(280px,50vw,560px)] max-[599px]:w-[calc(100vw-40px)] origin-center touch-pan-y [transform-style:preserve-3d] ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
         style={{

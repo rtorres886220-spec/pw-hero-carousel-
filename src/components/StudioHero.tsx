@@ -176,6 +176,8 @@ export default function StudioHero({
     computeUnifiedScrollMetrics(initialHeight, FIELD_NOTE_CARDS.length)
   );
   const headerBottomRef = useRef<number>(76);
+  // Space the bottom project index takes up, so the settled stack clears it
+  const indexReserveRef = useRef<number>(86);
   const lastSurfaceDarkRef = useRef<boolean | null>(null);
   const lastBackdropOccludedRef = useRef<boolean | null>(null);
   const lastStageVisRef = useRef<string>('');
@@ -605,7 +607,12 @@ export default function StudioHero({
           layout.currentScale,
           layout.currentY,
           phases.eStackSettle,
-          reducedMotion
+          reducedMotion,
+          {
+            viewportHeight: viewH,
+            bandTop: headerBottomRef.current + 8,
+            bandBottom: viewH - indexReserveRef.current,
+          }
         );
         if (!entry.visible) {
           if (lastDeckDisplayRef.current !== 'none') {
@@ -801,6 +808,7 @@ export default function StudioHero({
     const syncViewportMetrics = (viewW: number, viewH: number) => {
       const next = computeHeroViewportMetrics(viewW, viewH);
       setViewportMetrics((prev) =>
+        prev.isPhoneLayout === next.isPhoneLayout &&
         prev.stageScale === next.stageScale &&
         prev.headerScale === next.headerScale &&
         prev.marginX === next.marginX
@@ -826,6 +834,12 @@ export default function StudioHero({
       }
       if (headerRef.current) {
         headerBottomRef.current = headerRef.current.offsetHeight;
+      }
+      if (bottomIndexRef.current) {
+        const indexBottom =
+          parseFloat(getComputedStyle(bottomIndexRef.current).bottom) || 0;
+        indexReserveRef.current =
+          bottomIndexRef.current.offsetHeight + indexBottom + 8;
       }
       applyStaticStageDimensions();
     };
@@ -972,7 +986,7 @@ export default function StudioHero({
     <section
       id="studio-hero"
       ref={sectionRef}
-      aria-label="Promptworks Studio Interactive 3D Hero & Archive"
+      aria-label="PromptWorks Studio Interactive 3D Hero & Archive"
       className="relative w-full bg-daylight text-ink font-sans"
       style={{ height: `${INITIAL_TRACK_HEIGHT_VH}vh` }}
     >
@@ -1113,21 +1127,33 @@ export default function StudioHero({
         >
           <div ref={topBlockWrapperRef} className="w-full flex items-center">
             <div
-              className="w-full flex flex-row items-end justify-between"
-              style={{
-                columnGap: `${Math.max(8, Math.round(24 * viewportMetrics.stageScale))}px`,
-              }}
+              className={`w-full flex ${
+                viewportMetrics.isPhoneLayout
+                  ? 'flex-col items-start'
+                  : 'flex-row items-end justify-between'
+              }`}
+              style={
+                viewportMetrics.isPhoneLayout
+                  ? { rowGap: '28px' }
+                  : {
+                      columnGap: `${Math.max(8, Math.round(24 * viewportMetrics.stageScale))}px`,
+                    }
+              }
             >
               <PerspectiveHeadline3D fontSizePx={viewportMetrics.headlineFontPx} />
 
               <div
                 ref={conversionBlockRef}
                 className="min-w-0 flex-1 flex flex-col items-start text-left pointer-events-auto"
-                style={{
-                  maxWidth: `${Math.round(486 * viewportMetrics.conversionScale)}px`,
-                  marginRight: `${Math.round(28 * viewportMetrics.stageScale)}px`,
-                  paddingBottom: `${Math.round(7 * viewportMetrics.stageScale)}px`,
-                }}
+                style={
+                  viewportMetrics.isPhoneLayout
+                    ? { maxWidth: '340px' }
+                    : {
+                        maxWidth: `${Math.round(486 * viewportMetrics.conversionScale)}px`,
+                        marginRight: `${Math.round(28 * viewportMetrics.stageScale)}px`,
+                        paddingBottom: `${Math.round(7 * viewportMetrics.stageScale)}px`,
+                      }
+                }
               >
                 <p
                   className="font-mono font-light tracking-[0.07em] uppercase text-ink/85 whitespace-nowrap"
@@ -1175,7 +1201,10 @@ export default function StudioHero({
                     className="relative py-1 font-mono font-light tracking-[0.03em] text-ink/80 hover:text-ink underline underline-offset-4 decoration-ink/35 hover:decoration-ink whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/45 after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1"
                     style={{
                       fontSize: `${viewportMetrics.ctaFontPx}px`,
-                      minHeight: `${Math.max(24, Math.round(40 * viewportMetrics.ctaScale))}px`,
+                      minHeight: `${Math.max(
+                        viewportMetrics.isPhoneLayout ? 44 : 24,
+                        Math.round(40 * viewportMetrics.ctaScale)
+                      )}px`,
                     }}
                   >
                     See What’s Included

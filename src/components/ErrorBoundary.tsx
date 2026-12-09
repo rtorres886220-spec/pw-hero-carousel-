@@ -23,7 +23,7 @@ export default class ErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error): void {
-    console.error('[Promptworks Studio] Unexpected render error:', error);
+    console.error('[PromptWorks Studio] Unexpected render error:', error);
   }
 
   private handleReload = () => {
@@ -42,13 +42,13 @@ export default class ErrorBoundary extends Component<
               Something interrupted the showcase.
             </h1>
             <p className="text-[14px] font-light leading-[1.6] text-ink/75">
-              Reload the page to restore the Promptworks Studio interactive
+              Reload the page to restore the PromptWorks Studio interactive
               archive.
             </p>
             <button
               type="button"
               onClick={this.handleReload}
-              className="mt-2 px-5 py-2 rounded-full bg-ink hover:bg-ink/85 text-daylight font-mono text-[11.5px] font-light tracking-[0.02em] transition-colors cursor-pointer whitespace-nowrap"
+              className="mt-2 px-5 py-2 rounded-full bg-ink hover:bg-ink/85 text-daylight font-mono text-[11.5px] font-light tracking-[0.02em] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/45 focus-visible:ring-offset-2 focus-visible:ring-offset-daylight"
             >
               Reload page
             </button>

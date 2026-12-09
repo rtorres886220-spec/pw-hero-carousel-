@@ -2,6 +2,32 @@
 
 Branch `claude/busy-bohr-yxfor6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 
+## Round 4: Osmolality case-study page
+
+Source: `rtorres886220-spec/smart-bottle-` @ `dd85079` (public; cloned read-only). The live page tells the story on a scroll-driven three.js model. Here it uses the same four renders and three lid-screen faces that page ships for its no-WebGL version, converted to webp under `public/assets/work/osmolality-*.webp` (188 KB total). three.js is not pulled into this site.
+
+### PROVEN
+
+| Claim | Evidence |
+| --- | --- |
+| Typecheck and lint clean | `npx tsc -b` exit 0; `npm run lint` exit 0 |
+| Unit tests pass | `npm test`: 17 pass, 0 fail |
+| E2E pass | `npm run test:e2e -- --trace off`: 10 pass, 0 fail. Test 6 now covers all six projects scrolling to their page |
+| Text coverage | Script over the source `index.html` `<main>`: 32 text nodes (headings, body, callouts, specs, status note, Reserve), all present |
+| Site fonts and colours only | Same computed-style audit as round 3: text ink (plus the pill's white label); borders ink/15 and ink/10; rounded corners only on the site's pill; sizes 10.5 / 11 / 12.5 / 13.5 / 16 / 23 / 43.2px, all already used by the other studies |
+| No clipped or overflowing content | Playwright at 390, 768, 1024, 1280, 1440: 0 truncated, 0 overflow |
+| Showcase button scrolls to the page, 0 console errors | e2e test 6; `scratchpad/cs.cjs` at 1440×900 and 390×844 |
+
+### Deliberate changes
+- Plate button relabelled "Visit Osmolality Site" → "View Osmolality Showcase", matching the other five, because it now scrolls to the page instead of leaving the site.
+- The 3D scroll story, loading curtain and scroll cue are not reproduced; their content is shown with the renders.
+- The Reserve email form is not copied: on this site it would collect addresses that reach no one. Its heading ("Get early access") stays, and a "Reserve" pill opens the live page's form.
+- Section labels use the source's own words where it had them ("Specs", "Reserve"); "The lid", "The grip", "Anatomy" and "The base" name the acts, which the source labels only by id.
+
+### UNPROVEN
+- Real iOS Safari and Android Chrome.
+- That `https://osmolality.promptworkstudio.com/#act-reserve` is live (could not be fetched from this environment).
+
 ## Round 3: case-study detail pages for Material, Agentworks, Libra, VidioAi, Sidekick
 
 Each project's drawer now continues below its first screen into the full case-study page. The page content comes from the showcase pages and is set in this site's own type, colours, hairlines and grid. The first screen of each drawer is unchanged. Its "View … Showcase" button now scrolls down to the page instead of opening the old external page.
@@ -33,8 +59,8 @@ Each project's drawer now continues below its first screen into the full case-st
 - Agentworks: the phone-only floating bar ("agents · See blueprint ↓") was left out. The site has no floating bars.
 - Navigation labels ("Facts", "Product overview") were left out. The drawer is one page with no in-page nav.
 
-### BLOCKED
-- Osmolality full page: its site could not be fetched (proxy 403), and access to the smart-bottle- repo was denied. Its plate keeps the "Visit Osmolality Site" link. To unblock: grant that repo to this session, or paste the page source.
+### BLOCKED (resolved in round 4)
+- Osmolality full page: was blocked here; built in round 4 from the smart-bottle- repo.
 
 ### UNPROVEN
 - Real iOS Safari and Android Chrome: only checked in Chromium at phone sizes.

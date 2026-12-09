@@ -6,6 +6,7 @@ const STUDIES: Record<string, LazyExoticComponent<ComponentType>> = {
   'material-product-overview': lazy(() => import('./studies/MaterialStudy')),
   'agentworks-studio': lazy(() => import('./studies/AgentworksStudy')),
   'libra-design-system': lazy(() => import('./studies/LibraStudy')),
+  'osmolality-launch': lazy(() => import('./studies/OsmolalityStudy')),
   'vidioai-studio': lazy(() => import('./studies/VidioAiStudy')),
   'sidekick-product-overview': lazy(() => import('./studies/SidekickStudy')),
 };

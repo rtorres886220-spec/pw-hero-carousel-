@@ -78,7 +78,7 @@ interface PricingTier {
 export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
   {
     id: 'promptworks-flagship',
-    tag: '01 · FLAGSHIP',
+    tag: 'FLAGSHIP',
     title: 'Promptworks Studio Flagship',
     image: '/assets/work/promptworks-flagship.webp',
     fallbackGradient:
@@ -96,7 +96,7 @@ export const STUDIO_PROJECTS: readonly PortfolioProject[] = [
   },
   {
     id: 'terra-studio',
-    tag: '02 · SPATIAL',
+    tag: 'SPATIAL',
     title: 'Terra Studio',
     image: '/assets/work/terra-studio.webp',
     fallbackGradient:
@@ -142,50 +142,8 @@ export const HERO_RIGHT_SHOWCASE_PLATES: readonly HeroShowcasePlate[] = [
 
 export const WORK_PROJECTS: readonly PortfolioProject[] = [
   {
-    id: 'libra-design-system',
-    tag: '01 · DESIGN SYSTEMS',
-    title: 'Promptworks Libra',
-    image: '/assets/work/libra-poster.webp',
-    fallbackGradient:
-      'linear-gradient(145deg, #dfe6f2 0%, #9aa7c0 58%, #2d3446 100%)',
-    client: 'Libra · A Promptworks studio',
-    discipline: 'Design Systems · Typography · Token Architecture',
-    story:
-      'Promptworks Libra — the hand-set design system practice of Promptworks Studio: optical type scales, dual-polarity tokens, measured components, and 1:1 Figma-to-code parity shown across six colour systems drawn from one moodboard.',
-    detailsHeading: 'Project Details',
-    credits: [
-      { role: 'Client', name: 'Libra · A Promptworks studio' },
-      { role: 'Scope', name: 'Product UI & Design System' },
-    ],
-    link: {
-      label: 'View Libra Showcase',
-      href: '/assets/aistudio/Libra_showcase__1__1ed8e1b1.html',
-    },
-  },
-  {
-    id: 'agentworks-studio',
-    tag: '02 · AGENTIC SYSTEMS',
-    title: 'Agentworks',
-    image: '/assets/work/agentworks-poster.webp',
-    fallbackGradient:
-      'linear-gradient(145deg, #e6eaf2 0%, #a3adc2 58%, #343b4d 100%)',
-    client: 'Agentworks · A Promptworks studio',
-    discipline: 'Agentic Systems · Web Design · Product UI',
-    story:
-      'Promptworks’ agentic systems studio—designing, building, and operating bespoke multi-agent teams wired to your tools, grounded in your knowledge, tested against your real cases, and shipped with the full 10-layer production stack.',
-    detailsHeading: 'Project Details',
-    credits: [
-      { role: 'Client', name: 'Agentworks · A Promptworks studio' },
-      { role: 'Scope', name: 'Product UI & Design System' },
-    ],
-    link: {
-      label: 'View Agentworks Showcase',
-      href: '/assets/aistudio/Agentworks_8db8565e.html',
-    },
-  },
-  {
     id: 'material-product-overview',
-    tag: '03 · PRODUCT UI',
+    tag: 'PRODUCT UI',
     title: 'Material',
     image: '/assets/work/material-poster.webp',
     fallbackGradient:
@@ -205,8 +163,50 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
     },
   },
   {
+    id: 'agentworks-studio',
+    tag: 'AGENTIC SYSTEMS',
+    title: 'Agentworks',
+    image: '/assets/work/agentworks-poster.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #e6eaf2 0%, #a3adc2 58%, #343b4d 100%)',
+    client: 'Agentworks · A Promptworks studio',
+    discipline: 'Agentic Systems · Web Design · Product UI',
+    story:
+      'Promptworks’ agentic systems studio—designing, building, and operating bespoke multi-agent teams wired to your tools, grounded in your knowledge, tested against your real cases, and shipped with the full 10-layer production stack.',
+    detailsHeading: 'Project Details',
+    credits: [
+      { role: 'Client', name: 'Agentworks · A Promptworks studio' },
+      { role: 'Scope', name: 'Product UI & Design System' },
+    ],
+    link: {
+      label: 'View Agentworks Showcase',
+      href: '/assets/aistudio/Agentworks_8db8565e.html',
+    },
+  },
+  {
+    id: 'libra-design-system',
+    tag: 'DESIGN SYSTEMS',
+    title: 'Promptworks Libra',
+    image: '/assets/work/libra-poster.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #dfe6f2 0%, #9aa7c0 58%, #2d3446 100%)',
+    client: 'Libra · A Promptworks studio',
+    discipline: 'Design Systems · Typography · Token Architecture',
+    story:
+      'Promptworks Libra — the hand-set design system practice of Promptworks Studio: optical type scales, dual-polarity tokens, measured components, and 1:1 Figma-to-code parity shown across six colour systems drawn from one moodboard.',
+    detailsHeading: 'Project Details',
+    credits: [
+      { role: 'Client', name: 'Libra · A Promptworks studio' },
+      { role: 'Scope', name: 'Product UI & Design System' },
+    ],
+    link: {
+      label: 'View Libra Showcase',
+      href: '/assets/aistudio/Libra_showcase__1__1ed8e1b1.html',
+    },
+  },
+  {
     id: 'osmolality-launch',
-    tag: '04 · PRODUCT LAUNCH',
+    tag: 'PRODUCT LAUNCH',
     title: 'Osmolality',
     image: '/assets/work/osmolality-poster.webp',
     fallbackGradient:
@@ -227,7 +227,7 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
   },
   {
     id: 'vidioai-studio',
-    tag: '05 · VIDEO PRODUCTION',
+    tag: 'VIDEO PRODUCTION',
     title: 'VidioAi',
     image: '/assets/work/vidioai-poster.webp',
     fallbackGradient:
@@ -248,7 +248,7 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
   },
   {
     id: 'sidekick-product-overview',
-    tag: '06 · BROWSER AGENT UX',
+    tag: 'BROWSER AGENT UX',
     title: 'Sidekick',
     image: '/assets/work/sidekick-poster.webp',
     fallbackGradient:
@@ -269,34 +269,16 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
   },
 ];
 
-export const WINDOW_MODES_PROJECT: PortfolioProject = {
-  id: 'window-modes',
-  tag: 'DEC 07 · STUDIO STUDY',
-  title: 'Window Modes',
-  image: '/assets/work/window-modes.webp',
-  fallbackGradient:
-    'linear-gradient(145deg, #c7b6a1 0%, #6f5f4d 58%, #211c17 100%)',
-  year: '2026',
-  client: 'Promptworks Studio',
-  discipline: 'Daylight Lighting Study · Surface System',
-  detailsHeading: 'Study Details',
-  story:
-    'Architectural light and surface study exploring warm oat-linen paper, natural gobo window shadows, and contrast ratios calibrated for sharp digital exhibition plates.',
-  credits: [
-    { role: 'Lighting & Palette', name: 'Promptworks Studio' },
-    { role: 'System Architecture', name: 'Promptworks Engineering' },
-  ],
-};
+export const DARKROOM_DRAWER_PROJECTS: readonly PortfolioProject[] =
+  WORK_PROJECTS;
 
-export const DARKROOM_DRAWER_PROJECTS: readonly PortfolioProject[] = [
-  ...WORK_PROJECTS,
-  WINDOW_MODES_PROJECT,
-];
-
-// Back to front: the first project sits right behind the front Window Modes
-// card, so scrolling back through the stack walks the work in order.
+// Back to front: Material sits at the front of the stack so scrolling back
+// walks through Material, Agentworks, Promptworks Libra, Osmolality, VidioAi, Sidekick.
 export const FIELD_NOTE_CARDS: readonly FieldNoteCardItem[] = [
-  ...[...WORK_PROJECTS].reverse().map(
+  ...WORK_PROJECTS,
+]
+  .reverse()
+  .map(
     (project): FieldNoteCardItem => ({
       id: project.id,
       projectId: project.id,
@@ -305,16 +287,7 @@ export const FIELD_NOTE_CARDS: readonly FieldNoteCardItem[] = [
       image: project.image,
       fallbackGradient: project.fallbackGradient,
     })
-  ),
-  {
-    id: WINDOW_MODES_PROJECT.id,
-    projectId: WINDOW_MODES_PROJECT.id,
-    tag: 'DEC 07',
-    title: WINDOW_MODES_PROJECT.title,
-    image: WINDOW_MODES_PROJECT.image,
-    fallbackGradient: WINDOW_MODES_PROJECT.fallbackGradient,
-  },
-];
+  );
 
 export const PRICING_TIERS: readonly PricingTier[] = [
   {
@@ -420,7 +393,7 @@ export const NAV_MODAL_DATA: Record<NavModalKey, NavModalInfo> = {
     description:
       'Browse the horizontal hero ribbon or descend into the darkroom depth-stack archive to inspect full interactive case studies.',
     highlights: [
-      { label: 'Curated Studies', value: '7 Depth-Stack Plates' },
+      { label: 'Curated Studies', value: '6 Depth-Stack Plates' },
       { label: 'Below Fold', value: 'Darkroom 3D Archive' },
       { label: 'Format', value: 'Web Flagships & Design Systems' },
     ],

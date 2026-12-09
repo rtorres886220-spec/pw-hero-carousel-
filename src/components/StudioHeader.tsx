@@ -5,8 +5,10 @@ import {
   type HeroViewportMetrics,
 } from '../utils/carouselMath';
 import PrismaticContactButton from './PrismaticContactButton';
+import PromptWorksSignature from './PromptWorksSignature';
 
 export type StudioView = 'hero' | 'prices';
+export type StudioHeaderTone = 'daylight' | 'darkroom';
 
 interface StudioHeaderProps {
   headerRef?: RefObject<HTMLElement | null>;
@@ -14,6 +16,7 @@ interface StudioHeaderProps {
   onHomeClick: () => void;
   onNavSelect: (key: NavActionKey) => void;
   paused?: boolean;
+  tone?: StudioHeaderTone;
   viewportMetrics?: HeroViewportMetrics;
 }
 
@@ -23,6 +26,7 @@ export default function StudioHeader({
   onHomeClick,
   onNavSelect,
   paused = false,
+  tone = 'daylight',
   viewportMetrics,
 }: StudioHeaderProps) {
   const [measuredMetrics, setMeasuredMetrics] = useState<HeroViewportMetrics>(
@@ -51,11 +55,18 @@ export default function StudioHeader({
   const padY = Math.max(8, Math.round(16 * headerScale));
   const linkFontPx = Math.round(13 * headerScale * 100) / 100;
   const contactFontPx = Math.round(12 * headerScale * 100) / 100;
-  const pwFontPx = Math.round(23 * headerScale * 100) / 100;
+  const signatureHeightPx = Math.round(28 * headerScale * 100) / 100;
   const leftGapPx = Math.max(6, Math.round(18 * stageScale));
   const navGapPx = Math.max(6, Math.round(44 * stageScale));
   const zoneGapPx = Math.max(6, Math.round(16 * stageScale));
   const linkMinHeightPx = Math.max(28, Math.round(40 * headerScale));
+
+  const isDark = tone === 'darkroom';
+  const textToneClass = isDark ? 'text-white' : 'text-ink';
+  const focusRingClass = isDark
+    ? 'focus-visible:ring-white/45'
+    : 'focus-visible:ring-ink/40';
+  const underlineClass = isDark ? 'bg-white' : 'bg-ink';
 
   return (
     <header
@@ -72,20 +83,25 @@ export default function StudioHeader({
       }}
     >
       <div
-        className="justify-self-start flex items-center font-mono font-light tracking-[0.05em] text-ink shrink-0"
+        className={`justify-self-start flex items-center font-mono font-light tracking-[0.05em] ${textToneClass} shrink-0`}
         style={{ gap: `${leftGapPx}px` }}
       >
         <PrismaticContactButton
           onClick={() => onNavSelect('CONTACT')}
           uiScale={headerScale}
           labelFontPx={contactFontPx}
+          tone={tone}
         />
         <button
           type="button"
           aria-current={activeView === 'prices' ? 'page' : undefined}
           onClick={() => onNavSelect('PRICES')}
-          className={`relative px-1.5 -mx-1.5 inline-flex items-center tracking-[0.06em] uppercase whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40 after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1 ${
-            activeView === 'prices' ? 'opacity-100' : 'hover:opacity-50'
+          className={`relative px-1.5 -mx-1.5 inline-flex items-center tracking-[0.06em] uppercase whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-1 ${focusRingClass} after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1 ${
+            activeView === 'prices'
+              ? 'opacity-100'
+              : isDark
+                ? 'text-white/80 hover:text-white'
+                : 'hover:opacity-50'
           }`}
           style={{
             fontSize: `${linkFontPx}px`,
@@ -97,7 +113,7 @@ export default function StudioHeader({
             {activeView === 'prices' && (
               <span
                 aria-hidden="true"
-                className="absolute left-0 right-0 -bottom-[4px] h-[1px] bg-ink"
+                className={`absolute left-0 right-0 -bottom-[4px] h-[1px] ${underlineClass}`}
               />
             )}
           </span>
@@ -106,37 +122,62 @@ export default function StudioHeader({
 
       <nav
         aria-label="Primary Navigation"
-        className="justify-self-center flex items-center font-mono font-light tracking-[0.06em] text-ink shrink-0"
+        className={`justify-self-center flex items-center font-mono font-light tracking-[0.06em] ${textToneClass} shrink-0`}
         style={{ gap: `${navGapPx}px`, fontSize: `${linkFontPx}px` }}
       >
-        {NAV_LINKS.filter((link) => link !== 'PRICES').map((link) => (
-          <button
-            key={link}
-            type="button"
-            onClick={() => onNavSelect(link)}
-            className="relative px-1 -mx-1 inline-flex items-center uppercase whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-150 hover:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40 after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1"
-            style={{ minHeight: `${linkMinHeightPx}px` }}
-          >
-            {link}
-          </button>
-        ))}
+        {NAV_LINKS.filter((link) => link !== 'PRICES').map((link) => {
+          const isGalleryActive = isDark && link === 'GALLERY';
+          return (
+            <button
+              key={link}
+              type="button"
+              onClick={() => onNavSelect(link)}
+              className={`relative px-1 -mx-1 inline-flex items-center uppercase whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-1 ${focusRingClass} after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1 ${
+                isGalleryActive
+                  ? 'opacity-100'
+                  : isDark
+                    ? 'text-white/80 hover:text-white'
+                    : 'hover:opacity-50'
+              }`}
+              style={{ minHeight: `${linkMinHeightPx}px` }}
+            >
+              <span className="relative">
+                {link}
+                {isGalleryActive && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-0 right-0 -bottom-[4px] h-[1px] ${underlineClass}`}
+                  />
+                )}
+              </span>
+            </button>
+          );
+        })}
       </nav>
 
       <div className="justify-self-end flex items-center shrink-0">
         <a
           href="#studio-hero"
-          aria-label="Promptworks Studio Home"
+          aria-label={isDark ? 'Back to Top' : 'Promptworks Studio Home'}
           onClick={(e) => {
             e.preventDefault();
             onHomeClick();
           }}
-          className="px-1.5 -mr-1.5 inline-flex items-center font-sans font-light tracking-[0.06em] text-ink whitespace-nowrap shrink-0 leading-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40 after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1 relative"
-          style={{
-            fontSize: `${pwFontPx}px`,
-            minHeight: `${linkMinHeightPx}px`,
-          }}
+          className={`px-1.5 -mr-1.5 inline-flex items-center gap-1 ${textToneClass} whitespace-nowrap shrink-0 leading-none transition-opacity duration-150 ${
+            isDark ? 'text-white/85 hover:text-white' : 'hover:opacity-65'
+          } focus-visible:outline-none focus-visible:ring-1 ${focusRingClass} after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1 relative`}
+          style={{ minHeight: `${linkMinHeightPx}px` }}
         >
-          PW
+          {isDark && (
+            <span
+              aria-hidden="true"
+              className="font-mono font-light"
+              style={{ fontSize: `${linkFontPx}px` }}
+            >
+              ↑
+            </span>
+          )}
+          <PromptWorksSignature heightPx={signatureHeightPx} />
         </a>
       </div>
     </header>

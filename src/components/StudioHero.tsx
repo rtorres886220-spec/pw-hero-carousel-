@@ -47,7 +47,7 @@ import FieldNotesCarousel, {
 } from './FieldNotesCarousel';
 import PerspectiveHeadline3D from './PerspectiveHeadline3D';
 import { PrismaticActionButton } from './PrismaticContactButton';
-import StudioHeader from './StudioHeader';
+import StudioHeader, { type StudioHeaderTone } from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
 
 const FRONT_CARD_INDEX = FIELD_NOTE_CARDS.length - 1;
@@ -130,8 +130,9 @@ export default function StudioHero({
   const [viewportMetrics, setViewportMetrics] = useState<HeroViewportMetrics>(
     () => computeHeroViewportMetrics(initialWidth, initialHeight)
   );
-  // Mirrors the per-frame chrome fade so StudioHeader alone owns `chrome-paused`
-  const [chromeFaded, setChromeFaded] = useState<boolean>(false);
+  // Mirrors the per-frame header visibility so StudioHeader alone owns `chrome-paused`
+  const [headerPaused, setHeaderPaused] = useState<boolean>(false);
+  const [headerTone, setHeaderTone] = useState<StudioHeaderTone>('daylight');
   const [activeCardIndex, setActiveCardIndex] =
     useState<number>(FRONT_CARD_INDEX);
   const tier1Package = PRICING_TIERS[0];
@@ -139,11 +140,11 @@ export default function StudioHero({
   const sectionRef = useRef<HTMLElement | null>(null);
   const backdropContainerRef = useRef<HTMLDivElement | null>(null);
   const darkBackdropRef = useRef<HTMLDivElement | null>(null);
+  const darkAtmosphereRef = useRef<HTMLDivElement | null>(null);
   const vignetteRef = useRef<HTMLDivElement | null>(null);
   const camera3DRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const typoGridRef = useRef<HTMLDivElement | null>(null);
-  const returnTopCueRef = useRef<HTMLButtonElement | null>(null);
   const bottomIndexRef = useRef<HTMLElement | null>(null);
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
   const depthStackLayerRef = useRef<HTMLDivElement | null>(null);
@@ -180,8 +181,9 @@ export default function StudioHero({
   const lastStageZRef = useRef<string>('');
   const lastChromeHiddenRef = useRef<boolean | null>(null);
   const lastChromePointerRef = useRef<string>('');
-  const lastBackHiddenRef = useRef<boolean | null>(null);
-  const lastBackPointerRef = useRef<string>('');
+  const lastHeaderHiddenRef = useRef<boolean | null>(null);
+  const lastHeaderPointerRef = useRef<string>('');
+  const lastHeaderToneRef = useRef<StudioHeaderTone>('daylight');
   const lastIndexHiddenRef = useRef<boolean | null>(null);
   const lastIndexPointerRef = useRef<string>('');
   const lastActiveCardIndexRef = useRef<number>(FRONT_CARD_INDEX);
@@ -383,11 +385,15 @@ export default function StudioHero({
         darkBackdropRef.current.style.opacity = phases.tExpand.toFixed(4);
       }
 
+      if (darkAtmosphereRef.current) {
+        darkAtmosphereRef.current.style.opacity = phases.tExpand.toFixed(4);
+      }
+
       if (vignetteRef.current) {
         vignetteRef.current.style.opacity = phases.vignetteAlpha.toFixed(4);
       }
 
-      // Immediate pixel-1 lift & fade on header and display typography
+      // Immediate pixel-1 lift & fade on daylight hero typography
       const chromeOpacity = Math.max(0, 1 - timeline.heroT / 0.42);
       const chromeHidden = chromeOpacity <= 0.015;
       const chromeLiftMax = Math.round(
@@ -399,72 +405,80 @@ export default function StudioHero({
       const chromePointerChanged =
         chromePointer !== lastChromePointerRef.current;
 
-      // Only the header holds controls; the typography overlay keeps its
-      // pointer-events-none class so it never intercepts clicks.
-      const syncChromeEl = (
-        el: HTMLElement | null,
-        translateFactor: number,
-        managePointer: boolean
-      ) => {
-        if (!el) return;
+      if (typoGridRef.current) {
         if (!chromeHidden || chromeHiddenChanged) {
-          el.style.opacity = chromeHidden ? '0' : chromeOpacity.toFixed(4);
-          if (translateFactor > 0) {
-            el.style.transform = `translate3d(0, ${(
-              chromeTranslateY * translateFactor
-            ).toFixed(2)}px, 0)`;
-          }
-        }
-        if (managePointer && chromePointerChanged) {
-          el.style.pointerEvents = chromePointer;
+          typoGridRef.current.style.opacity = chromeHidden
+            ? '0'
+            : chromeOpacity.toFixed(4);
+          typoGridRef.current.style.transform = `translate3d(0, ${chromeTranslateY.toFixed(2)}px, 0)`;
         }
         if (chromeHiddenChanged) {
-          el.style.visibility = chromeHidden ? 'hidden' : 'visible';
+          typoGridRef.current.style.visibility = chromeHidden
+            ? 'hidden'
+            : 'visible';
           if (chromeHidden) {
-            el.setAttribute('aria-hidden', 'true');
+            typoGridRef.current.setAttribute('aria-hidden', 'true');
           } else {
-            el.removeAttribute('aria-hidden');
+            typoGridRef.current.removeAttribute('aria-hidden');
           }
         }
-      };
-
-      syncChromeEl(headerRef.current, 0.5, true);
-      syncChromeEl(typoGridRef.current, 1, false);
+      }
       if (conversionBlockRef.current && chromePointerChanged) {
         conversionBlockRef.current.style.pointerEvents = chromePointer;
-      }
-      if (chromeHiddenChanged) {
-        setChromeFaded(chromeHidden);
       }
       lastChromeHiddenRef.current = chromeHidden;
       lastChromePointerRef.current = chromePointer;
 
-      if (returnTopCueRef.current) {
-        const backOpacity = Math.max(0, (phases.tExpand - 0.72) / 0.28);
-        const backHidden = backOpacity <= 0.015;
-        const backPointer = backOpacity > 0.2 ? 'auto' : 'none';
-        const backHiddenChanged = backHidden !== lastBackHiddenRef.current;
-        if (!backHidden || backHiddenChanged) {
-          returnTopCueRef.current.style.opacity = backHidden
+      // Single header swaps invisibly from daylight -> inverted darkroom once faded
+      const nextHeaderTone: StudioHeaderTone =
+        timeline.heroT >= 0.48 ? 'darkroom' : 'daylight';
+      if (nextHeaderTone !== lastHeaderToneRef.current) {
+        lastHeaderToneRef.current = nextHeaderTone;
+        setHeaderTone(nextHeaderTone);
+      }
+
+      const darkHeaderOpacity = Math.max(0, (phases.tExpand - 0.72) / 0.28);
+      const headerOpacity =
+        nextHeaderTone === 'darkroom' ? darkHeaderOpacity : chromeOpacity;
+      const headerHidden = headerOpacity <= 0.015;
+      const headerPointer =
+        nextHeaderTone === 'darkroom'
+          ? darkHeaderOpacity > 0.2
+            ? 'auto'
+            : 'none'
+          : chromePointer;
+      const headerTranslateY =
+        nextHeaderTone === 'darkroom' ? 0 : chromeTranslateY * 0.5;
+      const headerHiddenChanged = headerHidden !== lastHeaderHiddenRef.current;
+      const headerPointerChanged =
+        headerPointer !== lastHeaderPointerRef.current;
+
+      if (headerRef.current) {
+        if (!headerHidden || headerHiddenChanged) {
+          headerRef.current.style.opacity = headerHidden
             ? '0'
-            : backOpacity.toFixed(4);
+            : headerOpacity.toFixed(4);
+          headerRef.current.style.transform = `translate3d(0, ${headerTranslateY.toFixed(2)}px, 0)`;
         }
-        if (backPointer !== lastBackPointerRef.current) {
-          returnTopCueRef.current.style.pointerEvents = backPointer;
-          lastBackPointerRef.current = backPointer;
+        if (headerPointerChanged) {
+          headerRef.current.style.pointerEvents = headerPointer;
         }
-        if (backHiddenChanged) {
-          returnTopCueRef.current.style.visibility = backHidden
+        if (headerHiddenChanged) {
+          headerRef.current.style.visibility = headerHidden
             ? 'hidden'
             : 'visible';
-          if (backHidden) {
-            returnTopCueRef.current.setAttribute('aria-hidden', 'true');
+          if (headerHidden) {
+            headerRef.current.setAttribute('aria-hidden', 'true');
           } else {
-            returnTopCueRef.current.removeAttribute('aria-hidden');
+            headerRef.current.removeAttribute('aria-hidden');
           }
-          lastBackHiddenRef.current = backHidden;
         }
       }
+      if (headerHiddenChanged) {
+        setHeaderPaused(headerHidden);
+      }
+      lastHeaderHiddenRef.current = headerHidden;
+      lastHeaderPointerRef.current = headerPointer;
 
       if (bottomIndexRef.current) {
         const indexOpacity = Math.max(0, (phases.tExpand - 0.72) / 0.28);
@@ -982,6 +996,16 @@ export default function StudioHero({
           className="absolute inset-0 bg-darkroom pointer-events-none z-[1] opacity-0"
         />
 
+        {/* Subtle Darkroom Keylight Falloff & Matte Grain on Pure #000000 */}
+        <div
+          ref={darkAtmosphereRef}
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none z-[2] opacity-0 overflow-hidden"
+        >
+          <div className="darkroom-keylight absolute inset-0" />
+          <div className="darkroom-grain absolute inset-0" />
+        </div>
+
         {/* Atmospheric Radial Darkroom Vignette for 3D Depth */}
         <div
           ref={vignetteRef}
@@ -989,57 +1013,86 @@ export default function StudioHero({
           className="darkroom-vignette absolute inset-0 pointer-events-none z-10 opacity-0"
         />
 
-        {/* Return to Hero Cue (aligned top-right to match Header PW) */}
-        <button
-          ref={returnTopCueRef}
-          type="button"
-          onClick={handleBackToHero}
-          className="absolute top-3.5 z-30 min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.08em] uppercase text-white/80 hover:text-white transition-colors cursor-pointer whitespace-nowrap opacity-0 pointer-events-none invisible focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
-          style={{ right: `${viewportMetrics.marginX}px` }}
-          aria-hidden="true"
-        >
-          ↑ PW
-        </button>
-
         {/* Bottom Darkroom Project Index (visible once expanded into the darkroom) */}
         <nav
           ref={bottomIndexRef}
           aria-label="Darkroom Project Index"
           aria-hidden="true"
-          className="absolute bottom-3 md:bottom-4 left-0 right-0 z-30 flex flex-wrap md:flex-nowrap items-center justify-center gap-x-4 gap-y-1 md:gap-x-6 opacity-0 pointer-events-none invisible"
+          className="absolute bottom-3 md:bottom-4 left-0 right-0 z-30 opacity-0 pointer-events-none invisible"
           style={{
             paddingLeft: `${viewportMetrics.marginX}px`,
             paddingRight: `${viewportMetrics.marginX}px`,
           }}
         >
-          {DARKROOM_INDEX_ITEMS.map((item) => {
-            const isActive = activeCardIndex === item.cardIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-current={isActive ? 'true' : undefined}
-                onClick={() =>
-                  handleRequestCardScroll(item.cardIndex, getScrollBehavior())
+          <div className="w-full border-t border-white/12 pt-2 md:pt-2.5 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              aria-label="Previous project"
+              aria-disabled={activeCardIndex >= FRONT_CARD_INDEX}
+              onClick={() => {
+                if (activeCardIndex < FRONT_CARD_INDEX) {
+                  handleRequestCardScroll(
+                    activeCardIndex + 1,
+                    getScrollBehavior()
+                  );
                 }
-                className={`relative min-h-[40px] py-2 inline-flex items-center font-mono text-[10.5px] lg:text-[11px] font-light tracking-[0.06em] uppercase whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
-                  isActive
-                    ? 'text-white'
-                    : 'text-white/65 hover:text-white/95'
-                }`}
-              >
-                <span className="relative">
-                  {item.title}
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 right-0 -bottom-[4px] h-[1px] bg-white"
-                    />
-                  )}
-                </span>
-              </button>
-            );
-          })}
+              }}
+              className="min-h-[40px] px-2 -ml-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.06em] uppercase text-white/70 hover:text-white transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/45 aria-disabled:opacity-25 aria-disabled:cursor-default aria-disabled:hover:text-white/70"
+            >
+              ←
+            </button>
+
+            <div className="flex flex-wrap md:flex-nowrap items-center justify-center gap-x-4 gap-y-0.5 md:gap-x-6">
+              {DARKROOM_INDEX_ITEMS.map((item) => {
+                const isActive = activeCardIndex === item.cardIndex;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={() =>
+                      handleRequestCardScroll(
+                        item.cardIndex,
+                        getScrollBehavior()
+                      )
+                    }
+                    className={`relative min-h-[40px] py-2 inline-flex items-center font-mono text-[10.5px] lg:text-[11px] font-light tracking-[0.06em] uppercase whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/45 ${
+                      isActive
+                        ? 'text-white'
+                        : 'text-white/65 hover:text-white/95'
+                    }`}
+                  >
+                    <span className="relative">
+                      {item.title}
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 right-0 -bottom-[4px] h-[1px] bg-white"
+                        />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              aria-label="Next project"
+              aria-disabled={activeCardIndex <= 0}
+              onClick={() => {
+                if (activeCardIndex > 0) {
+                  handleRequestCardScroll(
+                    activeCardIndex - 1,
+                    getScrollBehavior()
+                  );
+                }
+              }}
+              className="min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.06em] uppercase text-white/70 hover:text-white transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/45 aria-disabled:opacity-25 aria-disabled:cursor-default aria-disabled:hover:text-white/70"
+            >
+              →
+            </button>
+          </div>
         </nav>
 
         <StudioHeader
@@ -1047,7 +1100,8 @@ export default function StudioHero({
           activeView="hero"
           onHomeClick={handleBackToHero}
           onNavSelect={onNavSelect}
-          paused={hasModalOpen || chromeFaded}
+          paused={hasModalOpen || headerPaused}
+          tone={headerTone}
           viewportMetrics={viewportMetrics}
         />
 

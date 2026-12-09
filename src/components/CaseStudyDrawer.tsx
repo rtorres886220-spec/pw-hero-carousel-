@@ -6,6 +6,7 @@ import { useDialogA11y } from '../hooks/useDialogA11y';
 import { formatIndexFraction } from '../utils/carouselMath';
 import { hasModifierKey } from '../utils/keyboard';
 import { PrismaticActionLink } from './PrismaticContactButton';
+import PromptWorksSignature from './PromptWorksSignature';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
 
 // aria-disabled (not disabled) keeps focus on the button when it reaches an end
@@ -111,9 +112,9 @@ export default function CaseStudyDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Back to Showcase"
-                className="min-h-[40px] px-2 -ml-2 inline-flex items-center font-sans text-[19px] md:text-[21px] font-light tracking-[0.06em] text-ink whitespace-nowrap shrink-0 leading-none cursor-pointer hover:opacity-65 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+                className="min-h-[40px] px-2 -ml-2 inline-flex items-center text-ink whitespace-nowrap shrink-0 leading-none cursor-pointer hover:opacity-65 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
               >
-                PW
+                <PromptWorksSignature className="h-[24px] md:h-[28px] w-auto" />
               </button>
 
               <span className="font-mono text-[11px] font-light tracking-[0.06em] uppercase text-ink/75 tabular-nums whitespace-nowrap">

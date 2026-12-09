@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import PromptWorksSignature from './PromptWorksSignature';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -34,9 +35,9 @@ export default class ErrorBoundary extends Component<
       return (
         <div className="min-h-dvh w-full bg-daylight text-ink font-sans flex items-center justify-center px-6">
           <div className="max-w-md w-full text-center space-y-4">
-            <p className="font-sans text-[21px] font-light leading-none tracking-[0.06em] text-ink">
-              PW
-            </p>
+            <div className="flex justify-center text-ink">
+              <PromptWorksSignature className="h-[28px] w-auto" />
+            </div>
             <h1 className="text-[22px] font-extralight tracking-[-0.02em]">
               Something interrupted the showcase.
             </h1>

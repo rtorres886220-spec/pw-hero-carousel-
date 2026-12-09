@@ -18,22 +18,17 @@ function HeroHeadlineMarkup() {
   return (
     <>
       <span className="block whitespace-nowrap">WEB</span>
-      <span className="block whitespace-nowrap pl-[1.12em]">
+      <span className="block whitespace-nowrap pl-[0.5em]">
         <span className="inline-block" data-headline-word="design">
           DESIGN
+        </span>{' '}
+        <span className="inline-block" data-headline-word="ampersand">
+          &amp;
         </span>
       </span>
-      <span className="block whitespace-nowrap pl-[1.12em]">
-        <span className="relative inline-block">
-          <span
-            className="absolute right-full top-0 pr-[0.22em] whitespace-nowrap"
-            data-headline-word="ampersand"
-          >
-            &amp;{' '}
-          </span>
-          <span className="inline-block" data-headline-word="development">
-            DEVELOPMENT
-          </span>
+      <span className="block whitespace-nowrap pl-[1.0em]">
+        <span className="inline-block" data-headline-word="development">
+          DEVELOPMENT
         </span>
       </span>
     </>

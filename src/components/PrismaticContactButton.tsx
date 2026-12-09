@@ -163,19 +163,24 @@ function PrismaticPillInner({
   );
 }
 
-const PRISMATIC_INTERACTIVE_CLASS =
-  "prism-btn-rim group relative inline-flex items-center rounded-full p-[1px] cursor-pointer select-none shrink-0 transition-transform duration-200 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/45 focus-visible:ring-offset-2 focus-visible:ring-offset-daylight after:content-[''] after:absolute after:-inset-y-[10px] after:-inset-x-[4px]";
+const PRISMATIC_INTERACTIVE_BASE_CLASS =
+  "prism-btn-rim group relative inline-flex items-center rounded-full p-[1px] cursor-pointer select-none shrink-0 transition-transform duration-200 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 after:content-[''] after:absolute after:-inset-y-[10px] after:-inset-x-[4px]";
+
+const PRISMATIC_INTERACTIVE_CLASS = `${PRISMATIC_INTERACTIVE_BASE_CLASS} focus-visible:ring-ink/45 focus-visible:ring-offset-daylight`;
+const PRISMATIC_DARKROOM_CLASS = `${PRISMATIC_INTERACTIVE_BASE_CLASS} focus-visible:ring-white/50 focus-visible:ring-offset-darkroom`;
 
 interface PrismaticContactButtonProps {
   onClick: () => void;
   uiScale?: number;
   labelFontPx?: number;
+  tone?: 'daylight' | 'darkroom';
 }
 
 export default function PrismaticContactButton({
   onClick,
   uiScale = 1,
   labelFontPx,
+  tone = 'daylight',
 }: PrismaticContactButtonProps) {
   const uid = useId().replace(/:/g, '');
   return (
@@ -183,7 +188,11 @@ export default function PrismaticContactButton({
       type="button"
       onClick={onClick}
       aria-label="Contact"
-      className={PRISMATIC_INTERACTIVE_CLASS}
+      className={
+        tone === 'darkroom'
+          ? PRISMATIC_DARKROOM_CLASS
+          : PRISMATIC_INTERACTIVE_CLASS
+      }
     >
       <PrismaticPillInner
         label="Contact"

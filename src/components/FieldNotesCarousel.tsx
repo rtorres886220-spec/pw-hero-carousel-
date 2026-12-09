@@ -26,7 +26,7 @@ interface CardDomCache {
 }
 
 const CARD_SHADOW =
-  'var(--sun-x, 0px) calc(-2px + var(--sun-y, 0px)) 12px rgba(0, 0, 0, 0.18), var(--sun-x, 0px) calc(2px + var(--sun-y, 0px)) 8px rgba(0, 0, 0, 0.14)';
+  'var(--sun-x, 0px) calc(-2px + var(--sun-y, 0px)) 12px rgba(0, 0, 0, 0.28), var(--sun-x, 0px) calc(2px + var(--sun-y, 0px)) 8px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.11)';
 
 interface FieldNotesCarouselProps {
   isActive?: boolean;

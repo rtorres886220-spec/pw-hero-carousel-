@@ -5,7 +5,14 @@ import { EDITORIAL_EASE, type PortfolioProject } from '../data/studioData';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { formatIndexFraction } from '../utils/carouselMath';
 import { hasModifierKey } from '../utils/keyboard';
-import { PrismaticActionLink } from './PrismaticContactButton';
+import {
+  PrismaticActionButton,
+  PrismaticActionLink,
+} from './PrismaticContactButton';
+import CaseStudyDetails, {
+  CASE_STUDY_DETAILS_ID,
+  hasCaseStudyDetails,
+} from './caseStudy/CaseStudyDetails';
 import PromptWorksSignature from './PromptWorksSignature';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
 
@@ -55,6 +62,15 @@ export default function CaseStudyDrawer({
     if (!selectedProject) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (hasModifierKey(e)) return;
+      // Typing in a case-study field must move the caret, not the plate.
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable ||
+          /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+      ) {
+        return;
+      }
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         stepProject(-1);
@@ -66,6 +82,19 @@ export default function CaseStudyDrawer({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedProject, stepProject]);
+
+  // A new plate opens at its top, not wherever the last case study was scrolled to.
+  const selectedId = selectedProject?.id;
+  useEffect(() => {
+    if (selectedId) dialogRef.current?.scrollTo({ top: 0 });
+  }, [selectedId]);
+
+  const scrollToDetails = useCallback(() => {
+    document.getElementById(CASE_STUDY_DETAILS_ID)?.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }, [prefersReducedMotion]);
 
   if (typeof document === 'undefined') {
     return null;
@@ -200,10 +229,18 @@ export default function CaseStudyDrawer({
 
                     {selectedProject.link && (
                       <div className="mt-6">
-                        <PrismaticActionLink
-                          href={selectedProject.link.href}
-                          label={selectedProject.link.label}
-                        />
+                        {hasCaseStudyDetails(selectedProject.id) ? (
+                          <PrismaticActionButton
+                            label={selectedProject.link.label}
+                            icon="arrow-up-right"
+                            onClick={scrollToDetails}
+                          />
+                        ) : (
+                          <PrismaticActionLink
+                            href={selectedProject.link.href}
+                            label={selectedProject.link.label}
+                          />
+                        )}
                       </div>
                     )}
                   </div>
@@ -265,6 +302,12 @@ export default function CaseStudyDrawer({
               </button>
             </footer>
           </div>
+
+          {/* Full case study, scrolled to below the plate */}
+          <CaseStudyDetails
+            key={selectedProject.id}
+            projectId={selectedProject.id}
+          />
         </m.div>
       )}
     </AnimatePresence>,

@@ -1,3 +1,52 @@
+# Status — full case-study pages inside the site (2026-12-09)
+
+Branch `claude/busy-bohr-yxfor6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 3: case-study detail pages for Material, Agentworks, Libra, VidioAi, Sidekick
+
+Each project's drawer now continues below its first screen into the full case-study page. The page content comes from the showcase pages and is set in this site's own type, colours, hairlines and grid. The first screen of each drawer is unchanged. Its "View … Showcase" button now scrolls down to the page instead of opening the old external page.
+
+### PROVEN
+
+| Claim | Evidence |
+| --- | --- |
+| Typecheck and lint clean | `npx tsc --noEmit -p .` exit 0; `npm run lint` (oxlint --deny-warnings src e2e) exit 0 |
+| Unit tests pass | `npm test`: 17/17 |
+| E2E 10/10 pass | `npm run test:e2e -- --trace off`: 10 pass, 0 fail. Test 6 updated: the five projects with a page scroll to it with no URL hash; Osmolality still links out |
+| First screen of the site and drawer unchanged | Pixel diff vs the HEAD build at 1440 and 390: only the animated button orb differs |
+| Only site fonts and colours in the pages | Computed-style audit of every text node, border and corner radius: text is ink or daylight (plus the white label of the site's own pill); fonts are Geist and Geist Mono; rounded corners only on the site's pills and dot markers. Exception: the Libra exhibits use Libra's own colours and Plus Jakarta Sans, because they show Libra's system |
+| No text smaller than the site's 10.5px label | grep of `text-[9.5px]`/`text-[10px]` in src: none |
+| No clipped or overflowing content | Playwright at 390, 768, 1024, 1280, 1440: 0 truncated labels, 0 elements past the viewport |
+| Interactions work | `scratchpad/interact.cjs`: wheel scroll in drawer; Showcase button scroll; builder toggle; "Use this as my brief"; run → approve (1 approval, Completed); run → decline; stack explorer (shows memory.yaml); Libra system switch, polarity, specimen typing, redlines/hit area/focus toggles; arrow keys inside inputs do not change plates; VidioAi format select; Sidekick back to top; Escape closes; 0 console errors |
+| Text coverage | Every text node of the five source pages is present, except the items under "Deliberate changes" |
+
+### Phone fixes found during verification
+- Material pricing: below 640px the comparison table becomes two stacked plan blocks (Pro, Enterprise) with the same rows; the table is unchanged at 640px and up.
+- Libra pill anatomy: drawn at 125% below 640px (200% above); the corner label shows the real zoom.
+- Libra glyph plate: the lines and labels follow the plate's real width, so CAP HEIGHT, X-HEIGHT and BASELINE are no longer cut off on phones.
+- Libra palette: 3 columns only from 1280px wide; the 10-colour strip splits into two rows of 5 on phones.
+- VidioAi speed bar: labels never truncate.
+
+### Deliberate changes from the source pages
+- Libra parity text reworded. The source says this page reads its tokens live from its own stylesheet; here the tokens are a fixed copy, so the text names the original page instead.
+- Libra: "Rebuilt in live CSS + SVG", "· read at runtime" and "Skip intro" left out. The minimum-contrast stat reads "measured from its tokens".
+- Agentworks: the phone-only floating bar ("agents · See blueprint ↓") was left out. The site has no floating bars.
+- Navigation labels ("Facts", "Product overview") were left out. The drawer is one page with no in-page nav.
+
+### BLOCKED
+- Osmolality full page: its site could not be fetched (proxy 403), and access to the smart-bottle- repo was denied. Its plate keeps the "Visit Osmolality Site" link. To unblock: grant that repo to this session, or paste the page source.
+
+### UNPROVEN
+- Real iOS Safari and Android Chrome: only checked in Chromium at phone sizes.
+
+### FAKE
+- None. The example data in the Material feed, Agentworks run simulator and blueprint is labelled as illustrative on the page, as it is in the source.
+
+### Next action
+- Review the drawer pages on PR #4's preview. Then pick the domain/canonical change and the contact button (kept for last).
+
+---
+
 # Status — mobile layout, brand name, error-screen focus (2026-12-09)
 
 Branch `claude/busy-bohr-yxfor6`. Locks: DECISIONS.md and DESIGN_SPEC.md do not exist in this repo, so none were loaded or touched.

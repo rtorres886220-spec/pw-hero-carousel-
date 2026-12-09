@@ -2,6 +2,33 @@
 
 Branch `claude/busy-bohr-yxfor6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 
+## Round 7: promptworkstudio.com moved to the Pages project
+
+No code changed. Every step below was done in the Cloudflare dashboard by its AI assistant, and this ledger relies on its reports and on what the owner confirmed.
+
+### PROVEN (by the owner, outside this repo)
+| Claim | Evidence |
+| --- | --- |
+| A test inquiry from the pages.dev form was delivered | The owner confirmed the email arrived after deploy bff11e8a |
+
+### Reported by Cloudflare's AI, not checked here
+- Contact form settings are on the project: `RESEND_API_KEY` (secret), `INQUIRY_TO_EMAIL`, `RESEND_FROM_EMAIL`.
+- SSL is Full (strict) and Always Use HTTPS is on.
+- The apex record changed from a proxied `AAAA 100::` to a proxied `CNAME @ → pw-hero-carousel.pages.dev`, record id `01a3bc16…2f37`.
+- The `promptworkstudio.com` custom domain is Active as of 20:05:23 UTC, about 2–3 minutes after the record change. `www` is Active on the same project.
+- The `pw` Worker has been detached from the domain but kept, so the old site can be restored.
+
+### BLOCKED
+- Live status codes for `/`, `/robots.txt`, `/sitemap.xml`, `/og-image.jpg`, `/api/inquiries/notify` and www: this sandbox cannot reach the domain (curl returns 000), and Cloudflare's AI did not fetch them. A browser on any normal network can check them.
+- WAF rate-limit rule and www → apex redirect: Cloudflare's AI does not have permission to create them, so the owner has to add both in the dashboard.
+
+### UNPROVEN
+- A test inquiry sent from promptworkstudio.com itself.
+- Real iOS Safari and Android Chrome.
+
+### Next action
+- Open promptworkstudio.com in a private window and send one test inquiry from it. Then add the WAF rule and the www redirect.
+
 ## Round 6: contact form moved over from the old site (Resend)
 
 The Contact window now holds the old site's form (name, email, scope, timeline, brief, hidden honeypot) set in this site's own type, underline fields and pill. A Cloudflare Pages Function (`functions/api/inquiries/notify.ts`) emails each inquiry through Resend with the visitor as reply-to, using the old site's validation, email layout, Origin check and size limit.

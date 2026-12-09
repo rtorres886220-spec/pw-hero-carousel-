@@ -17,6 +17,7 @@ import {
   computeUnifiedScrollMetrics,
   mapCardIndexToScrollY,
 } from './utils/carouselMath';
+import { useSunScroll } from './hooks/useSunScroll';
 import { getScrollBehavior, setRootSurfaceBackground } from './utils/scroll';
 import { installSmoothScroll, scrollToY } from './utils/smoothScroll';
 
@@ -38,6 +39,7 @@ export default function App() {
   );
 
   useEffect(() => installSmoothScroll(), []);
+  useSunScroll(activeView);
 
   const scrollToFieldNotes = useCallback(() => {
     const el = document.getElementById('studio-hero');

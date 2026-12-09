@@ -1,9 +1,13 @@
 import { useEffect, type RefObject } from 'react';
+import { HERO_CAP_HEIGHT_RATIO } from '../utils/carouselMath';
 
 interface UseWordmarkFitOptions {
   containerRef: RefObject<HTMLDivElement | null>;
   textRef: RefObject<HTMLParagraphElement | null>;
   baselineProbeRef: RefObject<HTMLSpanElement | null>;
+  targetFontPx: number;
+  maxCapHeadlineFontPx: number;
+  stageScale: number;
   onCapHeightChange: (capHeight: number) => void;
 }
 
@@ -11,6 +15,9 @@ export function useWordmarkFit({
   containerRef,
   textRef,
   baselineProbeRef,
+  targetFontPx,
+  maxCapHeadlineFontPx,
+  stageScale,
   onCapHeightChange,
 }: UseWordmarkFitOptions): void {
   useEffect(() => {
@@ -18,18 +25,20 @@ export function useWordmarkFit({
     const textEl = textRef.current;
     if (!container || !textEl) return;
 
-    let lastFittedWidth = -1;
+    let lastFittedKey = '';
     let fitRafId: number | null = null;
     let cancelled = false;
 
-    const fitTextToFill = (force = false) => {
+    const fitCenteredWatermark = (force = false) => {
       const availableWidth = container.clientWidth;
       if (availableWidth <= 0) return;
-      if (!force && availableWidth === lastFittedWidth) return;
-      lastFittedWidth = availableWidth;
+
+      const key = `${availableWidth}|${targetFontPx.toFixed(2)}|${maxCapHeadlineFontPx.toFixed(2)}|${stageScale.toFixed(4)}`;
+      if (!force && key === lastFittedKey) return;
+      lastFittedKey = key;
 
       const currentSize =
-        parseFloat(window.getComputedStyle(textEl).fontSize) || 100;
+        parseFloat(window.getComputedStyle(textEl).fontSize) || targetFontPx;
       const boxWidth = textEl.getBoundingClientRect().width;
       const sideBearingFactor = 0.082;
       const currentInkWidth = Math.max(
@@ -37,15 +46,23 @@ export function useWordmarkFit({
         boxWidth - sideBearingFactor * currentSize
       );
 
-      const nextSize =
-        Math.floor(currentSize * (availableWidth / currentInkWidth) * 100) / 100;
-      // Clean bottom viewport padding + ~32px breathing room below the portfolio strip
-      // (computeHeroStageLayout adds +8px to capHeight, so +24px here yields 32px total).
-      const bottomPad = Math.max(16, Math.round(nextSize * 0.14));
-      const extraTopGap = 24;
+      const maxFitSize =
+        Math.floor(currentSize * (availableWidth / currentInkWidth) * 100) /
+        100;
+      // Keep watermark letter cap height strictly smaller than the primary headline
+      const headlineCapGuard =
+        Math.floor(maxCapHeadlineFontPx * 0.88 * 100) / 100;
+      const nextSize = Math.max(
+        8,
+        Math.min(targetFontPx, maxFitSize, headlineCapGuard)
+      );
+
+      const bottomPad = Math.max(8, Math.round(nextSize * 0.16));
+      const extraTopGap = Math.max(10, Math.round(24 * stageScale));
+
       textEl.style.fontSize = `${nextSize}px`;
-      textEl.style.marginLeft = `${-(0.058 * nextSize).toFixed(2)}px`;
-      textEl.style.marginRight = `${-(0.024 * nextSize).toFixed(2)}px`;
+      textEl.style.marginLeft = '0px';
+      textEl.style.marginRight = '0px';
 
       if (baselineProbeRef.current) {
         const pRect = textEl.getBoundingClientRect();
@@ -54,14 +71,16 @@ export function useWordmarkFit({
         textEl.style.marginBottom = `${(bottomPad - descentPx).toFixed(2)}px`;
       }
 
-      onCapHeightChange(nextSize * 0.71 + bottomPad + extraTopGap);
+      onCapHeightChange(
+        nextSize * HERO_CAP_HEIGHT_RATIO + bottomPad + extraTopGap
+      );
     };
 
-    fitTextToFill(true);
+    fitCenteredWatermark(true);
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        if (!cancelled) fitTextToFill(true);
+        if (!cancelled) fitCenteredWatermark(true);
       });
     }
 
@@ -73,7 +92,7 @@ export function useWordmarkFit({
             }
             fitRafId = window.requestAnimationFrame(() => {
               fitRafId = null;
-              if (!cancelled) fitTextToFill(false);
+              if (!cancelled) fitCenteredWatermark(false);
             });
           })
         : null;
@@ -86,5 +105,13 @@ export function useWordmarkFit({
       }
       observer?.disconnect();
     };
-  }, [baselineProbeRef, containerRef, onCapHeightChange, textRef]);
+  }, [
+    baselineProbeRef,
+    containerRef,
+    maxCapHeadlineFontPx,
+    onCapHeightChange,
+    stageScale,
+    targetFontPx,
+    textRef,
+  ]);
 }

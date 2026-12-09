@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/mona-sans": "^5.3.1",
     "framer-motion": "^15.0.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1"

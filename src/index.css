@@ -1,17 +1,22 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist/index.css";
 @import "@fontsource-variable/geist-mono/index.css";
+@import "@fontsource-variable/mona-sans/wdth.css";
 
 @theme {
   --color-daylight: #e9d8bf;
   --color-ink: #111111;
   --color-darkroom: #000000;
-  --color-charcoal-face: #252421;
-  --color-charcoal-extrude: #1f1e1c;
   --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --sun: 0;
+  --sun-x: calc(var(--sun) * -4.2px);
+  --sun-y: calc(var(--sun) * 4.2px);
 }
 
 html,
@@ -39,6 +44,13 @@ html {
   font-variation-settings: 'wght' 200;
 }
 
+.display-hero-mona {
+  font-family: 'Mona Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 250;
+  font-stretch: 110%;
+  font-variation-settings: 'wght' 250, 'wdth' 110;
+}
+
 .display-prices-axis {
   font-weight: 200;
   font-variation-settings: 'wght' 200;
@@ -53,27 +65,6 @@ html {
   }
 }
 
-/* Constant scale prevents GPU tile re-rasterization during ambient sway */
-@keyframes gobo-sway-deep {
-  0%,
-  100% {
-    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1.04);
-  }
-  50% {
-    transform: translate3d(-14px, 9px, 0) rotate(-0.85deg) scale(1.04);
-  }
-}
-
-@keyframes gobo-sway-near {
-  0%,
-  100% {
-    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1.04);
-  }
-  50% {
-    transform: translate3d(16px, -11px, 0) rotate(1.1deg) scale(1.04);
-  }
-}
-
 .animate-prism-orbit {
   animation: prism-orbit 5.2s linear infinite;
   will-change: transform;
@@ -84,20 +75,30 @@ html {
   will-change: transform;
 }
 
-.animate-gobo-sway-deep {
-  animation: gobo-sway-deep 19s ease-in-out infinite;
+/* Scroll-linked single-light-source window layers (near moves 1.3x far, down-left) */
+.window-shadow-far {
+  transform: translate3d(
+    calc(var(--sun-x) * 7.6923),
+    calc(var(--sun-y) * 7.6923),
+    0
+  );
   will-change: transform;
 }
 
-.animate-gobo-sway-near {
-  animation: gobo-sway-near 14s ease-in-out infinite;
+.window-shadow-near {
+  transform: translate3d(
+    calc(var(--sun-x) * 10),
+    calc(var(--sun-y) * 10),
+    0
+  );
   will-change: transform;
 }
 
-.gobo-paused .animate-gobo-sway-deep,
-.gobo-paused .animate-gobo-sway-near {
-  animation-play-state: paused;
-  will-change: auto;
+/* Unified portfolio card shadow shifted down-left with --sun-x / --sun-y */
+.portfolio-card-shadow {
+  box-shadow:
+    var(--sun-x, 0px) calc(-2px + var(--sun-y, 0px)) 12px rgba(0, 0, 0, 0.18),
+    var(--sun-x, 0px) calc(2px + var(--sun-y, 0px)) 8px rgba(0, 0, 0, 0.14);
 }
 
 .chrome-paused .animate-prism-orbit,
@@ -106,9 +107,7 @@ html {
   will-change: auto;
 }
 
-/* Ambient sway is imperceptible mid-scroll; pausing it frees the compositor for the scroll itself */
-.is-scrolling .animate-gobo-sway-deep,
-.is-scrolling .animate-gobo-sway-near,
+/* Pausing prism orbit mid-scroll frees the compositor for scrolling */
 .is-scrolling .animate-prism-orbit,
 .is-scrolling .animate-prism-orbit-slow {
   animation-play-state: paused;
@@ -116,19 +115,26 @@ html {
 
 /* Halt all ambient GPU keyframes when the browser tab is backgrounded */
 .page-hidden .animate-prism-orbit,
-.page-hidden .animate-prism-orbit-slow,
-.page-hidden .animate-gobo-sway-deep,
-.page-hidden .animate-gobo-sway-near {
+.page-hidden .animate-prism-orbit-slow {
   animation-play-state: paused;
   will-change: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --sun: 0 !important;
+    --sun-x: 0px;
+    --sun-y: 0px;
+  }
+
   .animate-prism-orbit,
-  .animate-prism-orbit-slow,
-  .animate-gobo-sway-deep,
-  .animate-gobo-sway-near {
+  .animate-prism-orbit-slow {
     animation: none;
+    will-change: auto;
+  }
+
+  .window-shadow-far,
+  .window-shadow-near {
     will-change: auto;
   }
 }
@@ -182,8 +188,8 @@ html {
     rgba(255, 255, 255, 0.38) 100%
   );
   box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.22),
-    0 1px 3px rgba(0, 0, 0, 0.16),
+    var(--sun-x, 0px) calc(4px + var(--sun-y, 0px)) 12px rgba(0, 0, 0, 0.22),
+    calc(var(--sun-x, 0px) * 0.5) calc(1px + var(--sun-y, 0px) * 0.5) 3px rgba(0, 0, 0, 0.16),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.35);
 }
 
@@ -268,25 +274,29 @@ html {
     inset 0 -1px 1.25px rgba(0, 0, 0, 0.92);
 }
 
-/* Flat-Faced Stationary Oblique 3D Satin-Charcoal Hero Typography */
-.matte-3d-wall-shadow {
-  color: transparent;
+.hero-3d {
+  position: relative;
 }
 
-.matte-3d-extrude {
-  color: var(--color-charcoal-extrude);
+.hero-3d-stage {
+  position: relative;
+  transform-style: preserve-3d;
+  perspective: 6em;
+  perspective-origin: 50% 50%;
 }
 
-.matte-3d-face {
-  color: transparent;
-  background-color: var(--color-charcoal-face);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.25' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, #282623 0%, #242220 55%, #201f1d 100%);
-  background-size:
-    128px 128px,
-    100% 100%;
-  background-repeat: repeat, no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
+.hero-3d-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  transform: translateZ(calc(var(--i) * -0.008em));
+  color: var(--c);
+}
+
+.hero-3d-face {
+  position: relative;
+  color: #121110;
+  transform: translateZ(0);
+  text-shadow: 0.006em -0.006em 0 rgba(255, 240, 220, 0.30);
 }

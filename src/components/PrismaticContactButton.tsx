@@ -7,17 +7,20 @@ interface PrismaticOrbProps {
   icon: PrismaticIconKind;
   size: PrismaticSize;
   gradId: string;
+  uiScale: number;
 }
 
-function PrismaticOrb({ icon, size, gradId }: PrismaticOrbProps) {
-  const outerSize =
-    size === 'compact' ? 'w-[19px] h-[19px]' : 'w-[22px] h-[22px]';
-  const capSize =
-    size === 'compact' ? 'w-[16.5px] h-[16.5px]' : 'w-[19px] h-[19px]';
+function PrismaticOrb({ icon, size, gradId, uiScale }: PrismaticOrbProps) {
+  const baseOuter = size === 'compact' ? 19 : 22;
+  const baseCap = size === 'compact' ? 16.5 : 19;
+  const outerPx = Math.max(8, Math.round(baseOuter * uiScale * 100) / 100);
+  const capPx = Math.max(7, Math.round(baseCap * uiScale * 100) / 100);
+  const iconPx = Math.max(5, Math.round(9 * uiScale * 100) / 100);
 
   return (
     <span
-      className={`relative inline-flex items-center justify-center ${outerSize} rounded-full shrink-0 overflow-hidden bg-[#060314] isolate`}
+      className="relative inline-flex items-center justify-center rounded-full shrink-0 overflow-hidden bg-[#060314] isolate"
+      style={{ width: `${outerPx}px`, height: `${outerPx}px` }}
     >
       <span
         aria-hidden="true"
@@ -33,12 +36,13 @@ function PrismaticOrb({ icon, size, gradId }: PrismaticOrbProps) {
       />
 
       <span
-        className={`prism-orb-cap relative z-10 inline-flex items-center justify-center ${capSize} rounded-full`}
+        className="prism-orb-cap relative z-10 inline-flex items-center justify-center rounded-full"
+        style={{ width: `${capPx}px`, height: `${capPx}px` }}
       >
         {icon === 'mail' ? (
           <svg
-            width="9"
-            height="9"
+            width={iconPx}
+            height={iconPx}
             viewBox="0 0 12 12"
             fill="none"
             aria-hidden="true"
@@ -62,8 +66,8 @@ function PrismaticOrb({ icon, size, gradId }: PrismaticOrbProps) {
           </svg>
         ) : icon === 'arrow-right' ? (
           <svg
-            width="9"
-            height="9"
+            width={iconPx}
+            height={iconPx}
             viewBox="0 0 12 12"
             fill="none"
             aria-hidden="true"
@@ -79,8 +83,8 @@ function PrismaticOrb({ icon, size, gradId }: PrismaticOrbProps) {
           </svg>
         ) : (
           <svg
-            width="9"
-            height="9"
+            width={iconPx}
+            height={iconPx}
             viewBox="0 0 12 12"
             fill="none"
             aria-hidden="true"
@@ -105,6 +109,8 @@ interface PrismaticPillInnerProps {
   icon: PrismaticIconKind;
   size: PrismaticSize;
   gradId: string;
+  uiScale: number;
+  labelFontPx?: number;
 }
 
 function PrismaticPillInner({
@@ -112,31 +118,44 @@ function PrismaticPillInner({
   icon,
   size,
   gradId,
+  uiScale,
+  labelFontPx,
 }: PrismaticPillInnerProps) {
-  const bodySizeClass =
-    size === 'compact'
-      ? 'gap-[6px] h-[23px] pl-[2px] pr-[9px]'
-      : 'gap-[8px] h-[30px] pl-[3.5px] pr-[14px]';
-  const sheenInsetClass =
-    size === 'compact' ? 'inset-x-[7px]' : 'inset-x-[9px]';
-  const labelTextClass =
-    size === 'compact'
-      ? 'text-[10.5px] tracking-[0.03em]'
-      : 'text-[11px] tracking-[0.02em]';
+  const isCompact = size === 'compact';
+  const heightPx =
+    Math.round((isCompact ? 25 : 32) * uiScale * 100) / 100;
+  const gapPx = Math.round((isCompact ? 6 : 7.5) * uiScale * 100) / 100;
+  const padLeftPx = Math.round((isCompact ? 2.5 : 3.5) * uiScale * 100) / 100;
+  const padRightPx = Math.round((isCompact ? 10 : 13) * uiScale * 100) / 100;
+  const sheenInsetPx = Math.round((isCompact ? 7 : 9) * uiScale * 100) / 100;
+  const fontPx =
+    labelFontPx ?? Math.round((isCompact ? 10.5 : 11) * uiScale * 100) / 100;
+  const labelTracking = isCompact ? '0.03em' : '0.02em';
 
   return (
     <span
-      className={`prism-btn-body relative inline-flex items-center ${bodySizeClass} rounded-full overflow-hidden`}
+      className="prism-btn-body relative inline-flex items-center rounded-full overflow-hidden"
+      style={{
+        height: `${heightPx}px`,
+        gap: `${gapPx}px`,
+        paddingLeft: `${padLeftPx}px`,
+        paddingRight: `${padRightPx}px`,
+      }}
     >
       <span
         aria-hidden="true"
-        className={`prism-btn-sheen pointer-events-none absolute ${sheenInsetClass} top-0 h-[1px] opacity-55 group-hover:opacity-85 transition-opacity duration-200`}
+        className="prism-btn-sheen pointer-events-none absolute top-0 h-[1px] opacity-55 group-hover:opacity-85 transition-opacity duration-200"
+        style={{
+          left: `${sheenInsetPx}px`,
+          right: `${sheenInsetPx}px`,
+        }}
       />
 
-      <PrismaticOrb icon={icon} size={size} gradId={gradId} />
+      <PrismaticOrb icon={icon} size={size} gradId={gradId} uiScale={uiScale} />
 
       <span
-        className={`relative z-10 font-mono ${labelTextClass} font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap`}
+        className="relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap"
+        style={{ fontSize: `${fontPx}px`, letterSpacing: labelTracking }}
       >
         {label}
       </span>
@@ -145,14 +164,18 @@ function PrismaticPillInner({
 }
 
 const PRISMATIC_INTERACTIVE_CLASS =
-  "prism-btn-rim group relative inline-flex items-center rounded-full p-[1px] cursor-pointer select-none shrink-0 transition-transform duration-200 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/45 focus-visible:ring-offset-2 focus-visible:ring-offset-daylight after:content-[''] after:absolute after:-inset-y-[8px] after:-inset-x-[3px]";
+  "prism-btn-rim group relative inline-flex items-center rounded-full p-[1px] cursor-pointer select-none shrink-0 transition-transform duration-200 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/45 focus-visible:ring-offset-2 focus-visible:ring-offset-daylight after:content-[''] after:absolute after:-inset-y-[10px] after:-inset-x-[4px]";
 
 interface PrismaticContactButtonProps {
   onClick: () => void;
+  uiScale?: number;
+  labelFontPx?: number;
 }
 
 export default function PrismaticContactButton({
   onClick,
+  uiScale = 1,
+  labelFontPx,
 }: PrismaticContactButtonProps) {
   const uid = useId().replace(/:/g, '');
   return (
@@ -167,6 +190,8 @@ export default function PrismaticContactButton({
         icon="mail"
         size="compact"
         gradId={`prismIconGrad-${uid}`}
+        uiScale={uiScale}
+        labelFontPx={labelFontPx}
       />
     </button>
   );
@@ -178,6 +203,8 @@ interface PrismaticActionButtonProps {
   icon?: PrismaticIconKind;
   size?: PrismaticSize;
   ariaLabel?: string;
+  uiScale?: number;
+  labelFontPx?: number;
 }
 
 export function PrismaticActionButton({
@@ -186,6 +213,8 @@ export function PrismaticActionButton({
   icon = 'arrow-right',
   size = 'standard',
   ariaLabel,
+  uiScale = 1,
+  labelFontPx,
 }: PrismaticActionButtonProps) {
   const uid = useId().replace(/:/g, '');
   return (
@@ -200,6 +229,8 @@ export function PrismaticActionButton({
         icon={icon}
         size={size}
         gradId={`prismIconGrad-${uid}`}
+        uiScale={uiScale}
+        labelFontPx={labelFontPx}
       />
     </button>
   );
@@ -211,6 +242,7 @@ interface PrismaticActionLinkProps {
   icon?: PrismaticIconKind;
   size?: PrismaticSize;
   external?: boolean;
+  uiScale?: number;
 }
 
 export function PrismaticActionLink({
@@ -219,6 +251,7 @@ export function PrismaticActionLink({
   icon = 'arrow-up-right',
   size = 'standard',
   external = true,
+  uiScale = 1,
 }: PrismaticActionLinkProps) {
   const uid = useId().replace(/:/g, '');
   return (
@@ -233,6 +266,7 @@ export function PrismaticActionLink({
         icon={icon}
         size={size}
         gradId={`prismIconGrad-${uid}`}
+        uiScale={uiScale}
       />
     </a>
   );

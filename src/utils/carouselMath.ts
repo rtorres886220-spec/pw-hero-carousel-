@@ -300,6 +300,88 @@ export function computeUnifiedStagePhases(
 }
 
 // ---------------------------------------------------------------------------
+// Unified proportional hero stage scaling (1440 × 900 reference canvas)
+// ---------------------------------------------------------------------------
+
+export const HERO_REFERENCE_WIDTH = 1440;
+export const HERO_REFERENCE_HEIGHT = 900;
+export const HERO_HEADLINE_DESKTOP_PX = 86;
+export const HERO_PRICE_DESKTOP_PX = 70.2;
+export const HERO_WATERMARK_DESKTOP_PX = 76;
+export const HERO_CAP_HEIGHT_RATIO = 0.71;
+
+export interface HeroViewportMetrics {
+  stageScale: number;
+  headerScale: number;
+  conversionScale: number;
+  marginX: number;
+  headlineFontPx: number;
+  priceFontPx: number;
+  eyebrowFontPx: number;
+  bodyFontPx: number;
+  ctaFontPx: number;
+  watermarkFontPx: number;
+  watermarkCapHeightPx: number;
+  watermarkBottomPadPx: number;
+  ctaScale: number;
+}
+
+export function computeHeroStageScale(
+  viewportWidth: number,
+  viewportHeight: number
+): number {
+  const safeW = Math.max(1, viewportWidth);
+  const safeH = Math.max(1, viewportHeight);
+  const rawScale = Math.min(
+    safeW / HERO_REFERENCE_WIDTH,
+    safeH / HERO_REFERENCE_HEIGHT
+  );
+  return Math.max(0.22, Math.min(1.08, rawScale));
+}
+
+export function computeHeroViewportMetrics(
+  viewportWidth: number,
+  viewportHeight: number
+): HeroViewportMetrics {
+  const stageScale = computeHeroStageScale(viewportWidth, viewportHeight);
+  // Gentler downscale curves keep nav links and Launch Special text readable across smaller preview panes
+  const headerScale = Math.max(0.56, Math.min(1.08, stageScale * 0.62 + 0.38));
+  const conversionScale = Math.max(
+    0.35,
+    Math.min(1.08, stageScale * 0.86 + 0.14)
+  );
+  const marginX = Math.round(64 * stageScale * 10) / 10;
+  const headlineFontPx =
+    Math.round(HERO_HEADLINE_DESKTOP_PX * stageScale * 100) / 100;
+  const priceFontPx =
+    Math.round(HERO_PRICE_DESKTOP_PX * conversionScale * 100) / 100;
+  const eyebrowFontPx = Math.round(16.25 * conversionScale * 100) / 100;
+  const bodyFontPx = Math.round(20.8 * conversionScale * 100) / 100;
+  const ctaFontPx = Math.round(16.25 * conversionScale * 100) / 100;
+  const watermarkFontPx =
+    Math.round(HERO_WATERMARK_DESKTOP_PX * stageScale * 100) / 100;
+  const watermarkCapHeightPx = watermarkFontPx * HERO_CAP_HEIGHT_RATIO;
+  const watermarkBottomPadPx = Math.max(8, Math.round(watermarkFontPx * 0.16));
+  const ctaScale = Math.round(1.3 * conversionScale * 1000) / 1000;
+
+  return {
+    stageScale,
+    headerScale,
+    conversionScale,
+    marginX,
+    headlineFontPx,
+    priceFontPx,
+    eyebrowFontPx,
+    bodyFontPx,
+    ctaFontPx,
+    watermarkFontPx,
+    watermarkCapHeightPx,
+    watermarkBottomPadPx,
+    ctaScale,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Hero stage layout & wing-card transforms
 // ---------------------------------------------------------------------------
 
@@ -309,35 +391,31 @@ export function computeHeroStageLayout(
   scrollT: number,
   measuredCapHeight?: number
 ): HeroStageLayout {
-  const isMobile = viewportWidth < 640;
-  const fullW = isMobile
-    ? Math.round(Math.min(300, Math.max(220, viewportWidth * 0.62)))
-    : Math.round(
-        Math.min(
-          410,
-          Math.max(260, Math.min(viewportWidth * 0.34, viewportHeight * 0.46))
-        )
-      );
+  const metrics = computeHeroViewportMetrics(viewportWidth, viewportHeight);
+  const fullW = Math.round(
+    Math.min(440, Math.max(140, 410 * metrics.stageScale))
+  );
   const fullH = Math.round((fullW * 9) / 16);
-  const compactH = isMobile
-    ? Math.round(Math.min(210, Math.max(176, viewportHeight * 0.225)))
-    : Math.round(Math.min(236, Math.max(188, viewportHeight * 0.255)));
+  const compactH = Math.round(
+    Math.min(248, Math.max(84, 230 * metrics.stageScale))
+  );
   const scale0 = Math.min(0.86, compactH / fullH);
 
   const y1 = 0;
 
   const cardDisplayH0 = fullH * scale0;
-  const marginX = viewportWidth >= 1024 ? 64 : viewportWidth >= 768 ? 40 : 20;
-  const fallbackFontPx = Math.max(
-    22,
-    (viewportWidth - marginX * 2) * (120 / 1691)
-  );
+  const extraTopGap = Math.max(10, Math.round(24 * metrics.stageScale));
+  const fallbackReserve =
+    metrics.watermarkCapHeightPx + metrics.watermarkBottomPadPx + extraTopGap;
   const capHeight =
     measuredCapHeight && measuredCapHeight > 0
       ? measuredCapHeight
-      : fallbackFontPx * 0.71;
+      : fallbackReserve;
   const bottomReserve = capHeight + 8;
-  const y0 = Math.max(0, viewportHeight / 2 - bottomReserve - cardDisplayH0 / 2);
+  const y0 = Math.max(
+    0,
+    viewportHeight / 2 - bottomReserve - cardDisplayH0 / 2
+  );
 
   const t = clamp01(scrollT);
   const currentScale = scale0 + (1 - scale0) * t;

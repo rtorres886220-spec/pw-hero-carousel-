@@ -2,12 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CARD_SCROLL_VIEWPORTS,
+  HERO_CAP_HEIGHT_RATIO,
   HERO_TRANSITION_VIEWPORTS,
   applyCardDwellCurve,
   clampProgress,
   computeCardTransform,
   computeDepthStackEntryTransform,
   computeHeroStageLayout,
+  computeHeroStageScale,
+  computeHeroViewportMetrics,
   computeHeroWingCardTransform,
   computeInitialTrackHeightVh,
   computeLightboxFlipDelta,
@@ -306,6 +309,44 @@ test('computeHeroStageLayout reserves bottom wordmark space and centers when exp
   const expanded = computeHeroStageLayout(1440, 900, 1);
   assert.equal(expanded.currentScale, 1);
   assert.equal(expanded.currentY, 0);
+});
+
+test('computeHeroViewportMetrics maintains proportional ratios, $150 half-headline hierarchy, and 60-70px desktop watermark cap height', () => {
+  const desktop = computeHeroViewportMetrics(1440, 900);
+  assert.equal(desktop.stageScale, 1);
+  assert.equal(desktop.headlineFontPx, 86);
+  assert.equal(desktop.priceFontPx, 70.2);
+  assert.equal(desktop.eyebrowFontPx, 16.25);
+  assert.equal(desktop.bodyFontPx, 20.8);
+  assert.equal(desktop.ctaFontPx, 16.25);
+  assert.equal(desktop.ctaScale, 1.3);
+  assert.ok(
+    desktop.watermarkCapHeightPx >= 50 && desktop.watermarkCapHeightPx <= 60,
+    `expected desktop watermark cap height in 50-60px, got ${desktop.watermarkCapHeightPx}`
+  );
+  assert.ok(
+    desktop.watermarkCapHeightPx <
+      desktop.headlineFontPx * HERO_CAP_HEIGHT_RATIO
+  );
+
+  const split = computeHeroViewportMetrics(720, 900);
+  assert.equal(split.stageScale, 0.5);
+  assert.equal(split.headlineFontPx, 43);
+  assert.ok(split.priceFontPx > 35 && split.priceFontPx < split.headlineFontPx);
+  assert.ok(split.watermarkFontPx < split.headlineFontPx);
+
+  const mobile = computeHeroViewportMetrics(390, 844);
+  assert.ok(Math.abs(computeHeroStageScale(390, 844) - 390 / 1440) < 1e-6);
+  assert.ok(mobile.priceFontPx <= mobile.headlineFontPx * 1.15);
+  assert.ok(mobile.watermarkFontPx < mobile.headlineFontPx);
+  assert.ok(mobile.headerScale >= 0.56 && mobile.headerScale < 1);
+  assert.ok(mobile.conversionScale >= 0.35 && mobile.conversionScale < 1);
+
+  // Smooth stage width progression across 640px boundary (no mobile jump)
+  const below640 = computeHeroStageLayout(638, 900, 0);
+  const above640 = computeHeroStageLayout(642, 900, 0);
+  assert.ok(above640.fullW >= below640.fullW);
+  assert.ok(above640.fullW - below640.fullW <= 4);
 });
 
 test('formatIndexFraction pads zero cleanly even for double digits', () => {

@@ -26,7 +26,7 @@ interface CardDomCache {
 }
 
 const CARD_SHADOW =
-  '0 -2px 12px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.14)';
+  'var(--sun-x, 0px) calc(-2px + var(--sun-y, 0px)) 12px rgba(0, 0, 0, 0.18), var(--sun-x, 0px) calc(2px + var(--sun-y, 0px)) 8px rgba(0, 0, 0, 0.14)';
 
 interface FieldNotesCarouselProps {
   isActive?: boolean;
@@ -289,7 +289,7 @@ export default function FieldNotesCarousel({
                   }
                 })
               }
-              className={`absolute inset-0 m-0 p-0 border-0 rounded-none overflow-visible origin-top bg-transparent text-left outline-none shadow-[0_-2px_12px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.14)] focus-visible:ring-1 focus-visible:ring-white/40 ${
+              className={`absolute inset-0 m-0 p-0 border-0 rounded-none overflow-visible origin-top bg-transparent text-left outline-none portfolio-card-shadow focus-visible:ring-1 focus-visible:ring-white/40 ${
                 isDragging ? 'cursor-grabbing' : 'cursor-pointer'
               }`}
               style={{

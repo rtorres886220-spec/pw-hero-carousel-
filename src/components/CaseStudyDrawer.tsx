@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { EDITORIAL_EASE, type PortfolioProject } from '../data/studioData';
 import { useDialogA11y } from '../hooks/useDialogA11y';
-import { useGoboParallax } from '../hooks/useGoboParallax';
 import { formatIndexFraction } from '../utils/carouselMath';
 import { hasModifierKey } from '../utils/keyboard';
 import { PrismaticActionLink } from './PrismaticContactButton';
@@ -32,10 +31,8 @@ export default function CaseStudyDrawer({
 }: CaseStudyDrawerProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const dialogRef = useRef<HTMLDivElement | null>(null);
-  const goboParallaxRef = useRef<HTMLDivElement | null>(null);
 
   useDialogA11y(Boolean(selectedProject), dialogRef, onClose);
-  useGoboParallax(goboParallaxRef, !selectedProject, prefersReducedMotion);
 
   const rawIndex = selectedProject
     ? projects.findIndex((p) => p.id === selectedProject.id)
@@ -104,7 +101,7 @@ export default function CaseStudyDrawer({
             aria-hidden="true"
             className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
           >
-            <SunlitStudioBackdrop parallaxRef={goboParallaxRef} />
+            <SunlitStudioBackdrop />
           </div>
 
           <div className="relative z-10 min-h-dvh w-full px-5 md:px-10 lg:px-[64px] py-3 flex flex-col justify-between gap-6 md:gap-8">

@@ -1,4 +1,3 @@
-import { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   EDITORIAL_EASE,
@@ -6,7 +5,6 @@ import {
   STUDIO_EMAIL,
   type NavActionKey,
 } from '../data/studioData';
-import { useGoboParallax } from '../hooks/useGoboParallax';
 import { PrismaticActionLink } from './PrismaticContactButton';
 import StudioHeader from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
@@ -29,11 +27,6 @@ export default function PricesPage({
   isModalOpen,
 }: PricesPageProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const goboParallaxRef = useRef<HTMLDivElement | null>(null);
-  const overlayOpen = isModalOpen || mobileMenuOpen;
-
-  useGoboParallax(goboParallaxRef, overlayOpen, prefersReducedMotion);
 
   return (
     <section
@@ -41,17 +34,13 @@ export default function PricesPage({
       aria-label="Promptworks Studio Pricing"
       className="relative w-full min-h-dvh bg-daylight text-ink font-sans flex flex-col justify-between overflow-hidden"
     >
-      <SunlitStudioBackdrop
-        parallaxRef={goboParallaxRef}
-        paused={overlayOpen}
-      />
+      <SunlitStudioBackdrop />
 
       <StudioHeader
         activeView="prices"
         onHomeClick={onBackHome}
         onNavSelect={onNavSelect}
-        onMobileMenuChange={setMobileMenuOpen}
-        paused={overlayOpen}
+        paused={isModalOpen}
       />
 
       <div className="relative z-10 flex-1 w-full px-5 md:px-10 lg:px-[64px] pt-6 md:pt-8 pb-6 flex flex-col justify-between gap-10 md:gap-12">

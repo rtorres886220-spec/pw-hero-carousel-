@@ -10,19 +10,16 @@ import {
   type NavActionKey,
   type PortfolioProject,
 } from '../data/studioData';
-import {
-  GOBO_PX_X,
-  GOBO_PX_Y,
-  TILT_LERP_SPEED,
-  TILT_X_RANGE,
-  TILT_Y_RANGE,
-} from '../hooks/useGoboParallax';
+const TILT_X_RANGE = 3.6;
+const TILT_Y_RANGE = 3.0;
+const TILT_LERP_SPEED = 8;
 import { useReducedMotionRef } from '../hooks/useReducedMotionRef';
 import { useWordmarkFit } from '../hooks/useWordmarkFit';
 import {
   clampProgress,
   computeDepthStackEntryTransform,
   computeHeroStageLayout,
+  computeHeroViewportMetrics,
   computeHeroWingCardTransform,
   computeInitialTrackHeightVh,
   computeUnifiedScrollMetrics,
@@ -30,6 +27,7 @@ import {
   mapCardIndexToScrollY,
   mapScrollYToTimeline,
   stepLerpProgress,
+  type HeroViewportMetrics,
   type UnifiedScrollMetrics,
 } from '../utils/carouselMath';
 import {
@@ -47,7 +45,7 @@ import CaseStudyDrawer from './CaseStudyDrawer';
 import FieldNotesCarousel, {
   type DepthStackController,
 } from './FieldNotesCarousel';
-import Matte3DText from './Matte3DText';
+import PerspectiveHeadline3D from './PerspectiveHeadline3D';
 import { PrismaticActionButton } from './PrismaticContactButton';
 import StudioHeader from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
@@ -121,20 +119,25 @@ export default function StudioHero({
   onNavSelect,
   externalModalOpen = false,
 }: StudioHeroProps) {
+  const initialWidth =
+    typeof window !== 'undefined' ? window.innerWidth : 1440;
+  const initialHeight =
+    typeof window !== 'undefined' ? window.innerHeight : 900;
+
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [selectedProject, setSelectedProject] =
     useState<PortfolioProject | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [viewportMetrics, setViewportMetrics] = useState<HeroViewportMetrics>(
+    () => computeHeroViewportMetrics(initialWidth, initialHeight)
+  );
   // Mirrors the per-frame chrome fade so StudioHeader alone owns `chrome-paused`
   const [chromeFaded, setChromeFaded] = useState<boolean>(false);
   const [activeCardIndex, setActiveCardIndex] =
     useState<number>(FRONT_CARD_INDEX);
-  const [hangingAmpOffsetEm, setHangingAmpOffsetEm] = useState<number>(-0.78);
   const tier1Package = PRICING_TIERS[0];
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const backdropContainerRef = useRef<HTMLDivElement | null>(null);
-  const goboParallaxRef = useRef<HTMLDivElement | null>(null);
   const darkBackdropRef = useRef<HTMLDivElement | null>(null);
   const vignetteRef = useRef<HTMLDivElement | null>(null);
   const camera3DRef = useRef<HTMLDivElement | null>(null);
@@ -146,7 +149,6 @@ export default function StudioHero({
   const depthStackLayerRef = useRef<HTMLDivElement | null>(null);
   const deckControllerRef = useRef<DepthStackController | null>(null);
   const topBlockWrapperRef = useRef<HTMLDivElement | null>(null);
-  const headlineRef = useRef<HTMLHeadingElement | null>(null);
   const conversionBlockRef = useRef<HTMLDivElement | null>(null);
   const wordmarkContainerRef = useRef<HTMLDivElement | null>(null);
   const wordmarkTextRef = useRef<HTMLParagraphElement | null>(null);
@@ -156,11 +158,6 @@ export default function StudioHero({
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const scrimRefs = useRef<(HTMLDivElement | null)[]>([]);
   const wingCacheRef = useRef<(WingCardDomCache | null)[]>([]);
-
-  const initialWidth =
-    typeof window !== 'undefined' ? window.innerWidth : 1440;
-  const initialHeight =
-    typeof window !== 'undefined' ? window.innerHeight : 900;
 
   const initialCardWidth = useMemo(
     () => computeHeroStageLayout(initialWidth, initialHeight, 0).fullW,
@@ -197,7 +194,6 @@ export default function StudioHero({
     typeof document !== 'undefined' ? document.hidden : false
   );
   const lastTimelineKeyRef = useRef<string>('');
-  const lastGoboTransformRef = useRef<string>('');
   const lastCameraTransformRef = useRef<string>('');
 
   const scrollYRef = useRef<number>(0);
@@ -212,9 +208,7 @@ export default function StudioHero({
   const wakeLoopRef = useRef<(() => void) | null>(null);
   const runLoopRef = useRef<((now: number) => void) | null>(null);
 
-  const hasModalOpen = Boolean(
-    selectedProject || externalModalOpen || mobileMenuOpen
-  );
+  const hasModalOpen = Boolean(selectedProject || externalModalOpen);
   const hasModalOpenRef = useRef<boolean>(hasModalOpen);
 
   const reducedMotionRef = useReducedMotionRef(
@@ -251,8 +245,10 @@ export default function StudioHero({
     if (topBlockWrapperRef.current) {
       const compactCardH = baseLayout.fullH * baseLayout.scale0;
       const carouselTop = viewH / 2 + baseLayout.y0 - compactCardH / 2;
+      const currentScale = computeHeroViewportMetrics(viewW, viewH).stageScale;
+      const minTopBay = Math.max(64, Math.round(120 * currentScale));
       const availableSpace = Math.max(
-        120,
+        minTopBay,
         carouselTop - headerBottomRef.current
       );
       topBlockWrapperRef.current.style.height = `${availableSpace.toFixed(1)}px`;
@@ -306,23 +302,6 @@ export default function StudioHero({
       const phases = computeUnifiedStagePhases(timeline.heroT);
       const isBackdropOccluded = phases.tExpand >= 0.985;
 
-      // Always update pointer-driven parallax layers (cheap single-node transforms)
-      if (goboParallaxRef.current && !isBackdropOccluded) {
-        const nextGoboTransform =
-          reducedMotion || phases.tExpand >= 0.95
-            ? 'none'
-            : (() => {
-                const daylightWeight = Math.max(0, 1 - phases.tExpand);
-                const px = tiltXRef.current * GOBO_PX_X * daylightWeight;
-                const py = -tiltYRef.current * GOBO_PX_Y * daylightWeight;
-                return `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0)`;
-              })();
-        if (nextGoboTransform !== lastGoboTransformRef.current) {
-          goboParallaxRef.current.style.transform = nextGoboTransform;
-          lastGoboTransformRef.current = nextGoboTransform;
-        }
-      }
-
       if (camera3DRef.current) {
         const nextCameraTransform =
           reducedMotion || phases.tExpand < 0.25
@@ -373,7 +352,7 @@ export default function StudioHero({
         setRootSurfaceBackground(bg);
       }
 
-      // Hide & pause full-viewport gobo layers once occluded by black darkroom
+      // Hide full-viewport daylight backdrop once occluded by black darkroom
       if (
         backdropContainerRef.current &&
         isBackdropOccluded !== lastBackdropOccludedRef.current
@@ -382,10 +361,6 @@ export default function StudioHero({
         backdropContainerRef.current.style.visibility = isBackdropOccluded
           ? 'hidden'
           : 'visible';
-        backdropContainerRef.current.classList.toggle(
-          'gobo-paused',
-          isBackdropOccluded || hasModalOpenRef.current
-        );
       }
 
       if (stageBoxRef.current) {
@@ -757,12 +732,6 @@ export default function StudioHero({
       clearDarkroomSnapTimer();
       snapTargetYRef.current = null;
     }
-    if (backdropContainerRef.current) {
-      backdropContainerRef.current.classList.toggle(
-        'gobo-paused',
-        Boolean(lastBackdropOccludedRef.current) || hasModalOpen
-      );
-    }
     wakeLoop();
   }, [clearDarkroomSnapTimer, hasModalOpen, wakeLoop]);
 
@@ -810,62 +779,29 @@ export default function StudioHero({
     containerRef: wordmarkContainerRef,
     textRef: wordmarkTextRef,
     baselineProbeRef,
+    targetFontPx: viewportMetrics.watermarkFontPx,
+    maxCapHeadlineFontPx: viewportMetrics.headlineFontPx,
+    stageScale: viewportMetrics.stageScale,
     onCapHeightChange: handleCapHeightChange,
   });
 
   useEffect(() => {
-    const h1 = headlineRef.current;
-    if (!h1) return;
-    let cancelled = false;
-    let rafId: number | null = null;
-    const measureHangingOffset = () => {
-      if (cancelled || !headlineRef.current) return;
-      const el = headlineRef.current;
-      const fontSize = parseFloat(window.getComputedStyle(el).fontSize);
-      if (!Number.isFinite(fontSize) || fontSize <= 0) return;
-      const probe = document.createElement('span');
-      probe.style.position = 'absolute';
-      probe.style.visibility = 'hidden';
-      probe.style.pointerEvents = 'none';
-      probe.style.whiteSpace = 'pre';
-      probe.textContent = '& ';
-      el.appendChild(probe);
-      const ampSpaceW = probe.getBoundingClientRect().width;
-      el.removeChild(probe);
-      if (ampSpaceW > 0) {
-        const nextEm = -(ampSpaceW / fontSize);
-        setHangingAmpOffsetEm((prev) =>
-          Math.abs(prev - nextEm) < 0.001 ? prev : nextEm
-        );
-      }
+    const syncViewportMetrics = (viewW: number, viewH: number) => {
+      const next = computeHeroViewportMetrics(viewW, viewH);
+      setViewportMetrics((prev) =>
+        prev.stageScale === next.stageScale &&
+        prev.headerScale === next.headerScale &&
+        prev.marginX === next.marginX
+          ? prev
+          : next
+      );
     };
-    measureHangingOffset();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(measureHangingOffset);
-    }
-    const resizeObserver =
-      typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => {
-            if (rafId !== null) window.cancelAnimationFrame(rafId);
-            rafId = window.requestAnimationFrame(() => {
-              rafId = null;
-              measureHangingOffset();
-            });
-          })
-        : null;
-    resizeObserver?.observe(h1);
-    return () => {
-      cancelled = true;
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-      resizeObserver?.disconnect();
-    };
-  }, []);
 
-  useEffect(() => {
     const measureStaticLayout = () => {
       const viewW = window.innerWidth;
       const viewH = window.innerHeight;
       viewportRef.current = { width: viewW, height: viewH };
+      syncViewportMetrics(viewW, viewH);
       const metrics = computeUnifiedScrollMetrics(
         viewH,
         FIELD_NOTE_CARDS.length
@@ -934,6 +870,7 @@ export default function StudioHero({
         Math.abs(viewH - trackH) < trackH * ADDRESS_BAR_RESIZE_RATIO;
       if (isAddressBarResize) {
         viewportRef.current = { width: viewW, height: viewH };
+        syncViewportMetrics(viewW, viewH);
         applyStaticStageDimensions();
       } else {
         measureStaticLayout();
@@ -1036,10 +973,7 @@ export default function StudioHero({
       style={{ height: `${INITIAL_TRACK_HEIGHT_VH}vh` }}
     >
       <div className="sticky top-0 w-full h-dvh overflow-hidden flex flex-col justify-between [contain:layout_paint]">
-        <SunlitStudioBackdrop
-          parallaxRef={goboParallaxRef}
-          containerRef={backdropContainerRef}
-        />
+        <SunlitStudioBackdrop containerRef={backdropContainerRef} />
 
         {/* Continuous Background Transition Layer (Warm Ivory Daylight -> #000000) */}
         <div
@@ -1060,7 +994,8 @@ export default function StudioHero({
           ref={returnTopCueRef}
           type="button"
           onClick={handleBackToHero}
-          className="absolute top-3.5 right-5 md:right-10 lg:right-[64px] z-30 min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.08em] uppercase text-white/80 hover:text-white transition-colors cursor-pointer whitespace-nowrap opacity-0 pointer-events-none invisible focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+          className="absolute top-3.5 z-30 min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.08em] uppercase text-white/80 hover:text-white transition-colors cursor-pointer whitespace-nowrap opacity-0 pointer-events-none invisible focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+          style={{ right: `${viewportMetrics.marginX}px` }}
           aria-hidden="true"
         >
           ↑ PW
@@ -1071,7 +1006,11 @@ export default function StudioHero({
           ref={bottomIndexRef}
           aria-label="Darkroom Project Index"
           aria-hidden="true"
-          className="absolute bottom-3 md:bottom-4 left-0 right-0 z-30 px-5 md:px-10 lg:px-[64px] flex flex-wrap md:flex-nowrap items-center justify-center gap-x-4 gap-y-1 md:gap-x-6 opacity-0 pointer-events-none invisible"
+          className="absolute bottom-3 md:bottom-4 left-0 right-0 z-30 flex flex-wrap md:flex-nowrap items-center justify-center gap-x-4 gap-y-1 md:gap-x-6 opacity-0 pointer-events-none invisible"
+          style={{
+            paddingLeft: `${viewportMetrics.marginX}px`,
+            paddingRight: `${viewportMetrics.marginX}px`,
+          }}
         >
           {DARKROOM_INDEX_ITEMS.map((item) => {
             const isActive = activeCardIndex === item.cardIndex;
@@ -1108,65 +1047,85 @@ export default function StudioHero({
           activeView="hero"
           onHomeClick={handleBackToHero}
           onNavSelect={onNavSelect}
-          onMobileMenuChange={setMobileMenuOpen}
           paused={hasModalOpen || chromeFaded}
+          viewportMetrics={viewportMetrics}
         />
 
         {/* Hero Typography Overlay */}
         <div
           ref={typoGridRef}
-          className="flex-1 px-5 md:px-10 lg:px-[64px] flex flex-col justify-between relative z-10 pointer-events-none"
+          className="flex-1 flex flex-col justify-between relative z-10 pointer-events-none"
+          style={{
+            paddingLeft: `${viewportMetrics.marginX}px`,
+            paddingRight: `${viewportMetrics.marginX}px`,
+          }}
         >
           <div ref={topBlockWrapperRef} className="w-full flex items-center">
-            <div className="w-full flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-8">
-              <h1
-                ref={headlineRef}
-                className="relative font-display display-hero-axis text-[clamp(2.25rem,6.1vw,6.85rem)] leading-[0.80] tracking-[-0.04em] -ml-[0.03em] uppercase select-none"
-              >
-                <Matte3DText
-                  extrudeXEm={0.016}
-                  extrudeYEm={0.02}
-                >
-                  WEB
-                  <br />
-                  <span className="invisible select-none" aria-hidden="true">
-                    W
-                  </span>
-                  DESIGN
-                  <br />
-                  <span className="invisible select-none" aria-hidden="true">
-                    W
-                  </span>
-                  <span
-                    className="whitespace-nowrap"
-                    style={{ marginLeft: `${hangingAmpOffsetEm.toFixed(4)}em` }}
-                  >
-                    &amp; DEVELOPMENT
-                  </span>
-                </Matte3DText>
-              </h1>
+            <div
+              className="w-full flex flex-row items-end justify-between"
+              style={{
+                columnGap: `${Math.max(8, Math.round(24 * viewportMetrics.stageScale))}px`,
+              }}
+            >
+              <PerspectiveHeadline3D fontSizePx={viewportMetrics.headlineFontPx} />
 
               <div
                 ref={conversionBlockRef}
-                className="w-full md:w-auto md:max-w-[300px] lg:max-w-[316px] lg:mr-10 xl:mr-16 md:pb-[0.25rem] lg:pb-[0.45rem] flex flex-col items-start text-left pointer-events-auto"
+                className="min-w-0 flex-1 flex flex-col items-start text-left pointer-events-auto"
+                style={{
+                  maxWidth: `${Math.round(486 * viewportMetrics.conversionScale)}px`,
+                  marginRight: `${Math.round(28 * viewportMetrics.stageScale)}px`,
+                  paddingBottom: `${Math.round(7 * viewportMetrics.stageScale)}px`,
+                }}
               >
-                <p className="font-mono text-[11px] font-light tracking-[0.07em] uppercase text-ink/85 tabular-nums">
-                  {tier1Package.title.toUpperCase()} — {tier1Package.priceDisplay}
+                <p
+                  className="font-mono font-light tracking-[0.07em] uppercase text-ink/85 whitespace-nowrap"
+                  style={{ fontSize: `${viewportMetrics.eyebrowFontPx}px` }}
+                >
+                  {tier1Package.title.toUpperCase()}
                 </p>
-                <p className="mt-2.5 text-[13.5px] md:text-[14px] font-light leading-[1.55] text-ink/85">
+                <p
+                  className="font-display display-hero-axis leading-[0.94] tracking-[-0.035em] -ml-[0.03em] text-ink tabular-nums whitespace-nowrap select-none"
+                  style={{
+                    fontSize: `${viewportMetrics.priceFontPx}px`,
+                    marginTop: `${Math.max(2, Math.round(6 * viewportMetrics.stageScale))}px`,
+                  }}
+                >
+                  {tier1Package.priceDisplay}
+                </p>
+                <p
+                  className="font-light leading-[1.5] text-ink/85"
+                  style={{
+                    fontSize: `${viewportMetrics.bodyFontPx}px`,
+                    marginTop: `${Math.max(3, Math.round(10 * viewportMetrics.stageScale))}px`,
+                  }}
+                >
                   Bespoke web design &amp; development, launched fast. Built to
                   convert from day one.
                 </p>
-                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <div
+                  className="flex flex-wrap items-center"
+                  style={{
+                    marginTop: `${Math.max(5, Math.round(16 * viewportMetrics.stageScale))}px`,
+                    columnGap: `${Math.max(5, Math.round(14 * viewportMetrics.ctaScale))}px`,
+                    rowGap: `${Math.max(4, Math.round(8 * viewportMetrics.conversionScale))}px`,
+                  }}
+                >
                   <PrismaticActionButton
                     label="Book Launch Special"
                     onClick={() => onNavSelect('PRICES')}
                     icon="arrow-right"
+                    uiScale={viewportMetrics.ctaScale}
+                    labelFontPx={viewportMetrics.ctaFontPx}
                   />
                   <button
                     type="button"
                     onClick={() => onNavSelect('PRICES')}
-                    className="min-h-[40px] py-2 font-mono text-[11px] font-light tracking-[0.03em] text-ink/80 hover:text-ink underline underline-offset-4 decoration-ink/35 hover:decoration-ink whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/45"
+                    className="relative py-1 font-mono font-light tracking-[0.03em] text-ink/80 hover:text-ink underline underline-offset-4 decoration-ink/35 hover:decoration-ink whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/45 after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1"
+                    style={{
+                      fontSize: `${viewportMetrics.ctaFontPx}px`,
+                      minHeight: `${Math.max(24, Math.round(40 * viewportMetrics.ctaScale))}px`,
+                    }}
                   >
                     See What’s Included
                   </button>
@@ -1175,10 +1134,14 @@ export default function StudioHero({
             </div>
           </div>
 
-          <div ref={wordmarkContainerRef} className="w-full overflow-visible">
+          <div
+            ref={wordmarkContainerRef}
+            className="w-full flex justify-center overflow-visible"
+          >
             <p
               ref={wordmarkTextRef}
-              className="font-display display-hero-axis inline-block text-[clamp(1.35rem,7.2vw,8.25rem)] leading-[0.92] tracking-[-0.035em] [word-spacing:0.22em] uppercase select-none whitespace-nowrap text-[rgba(95,80,62,0.20)]"
+              className="display-hero-mona inline-block leading-[0.92] tracking-[-0.035em] [word-spacing:0.22em] uppercase select-none whitespace-nowrap text-center text-[rgba(95,80,62,0.20)]"
+              style={{ fontSize: `${viewportMetrics.watermarkFontPx}px` }}
             >
               PROMPTWORKS STUDIO
               <span
@@ -1209,7 +1172,8 @@ export default function StudioHero({
               ref={stageBoxRef}
               role="region"
               aria-label="Featured Web Design Works"
-              className="relative z-20 w-[clamp(260px,34vw,410px)] aspect-[16/9] origin-center pointer-events-none select-none [transform-style:preserve-3d]"
+              className="relative z-20 aspect-[16/9] origin-center pointer-events-none select-none [transform-style:preserve-3d]"
+              style={{ width: `${initialCardWidth}px` }}
             >
               {HERO_WING_SLOTS.map((slot, index) => {
                 const { offset } = slot;
@@ -1230,7 +1194,7 @@ export default function StudioHero({
                         cardRefs.current[index] = el;
                       }}
                       aria-hidden="true"
-                      className="absolute inset-0 m-0 p-0 border-0 rounded-none overflow-visible origin-center bg-transparent pointer-events-none cursor-default"
+                      className="absolute inset-0 m-0 p-0 border-0 rounded-none overflow-visible origin-center bg-transparent pointer-events-none cursor-default portfolio-card-shadow"
                       style={{
                         zIndex: initial.zIndex,
                         display: initial.visible ? 'block' : 'none',
@@ -1280,7 +1244,7 @@ export default function StudioHero({
                     aria-label={`${project.tag} — ${project.title}`}
                     tabIndex={slot.primary ? 0 : -1}
                     onClick={() => setSelectedProject(project)}
-                    className="absolute inset-0 m-0 p-0 border-0 rounded-none overflow-visible origin-center bg-transparent text-left outline-none focus-visible:ring-1 focus-visible:ring-white/40 cursor-pointer"
+                    className="absolute inset-0 m-0 p-0 border-0 rounded-none overflow-visible origin-center bg-transparent text-left outline-none portfolio-card-shadow focus-visible:ring-1 focus-visible:ring-white/40 cursor-pointer"
                     style={{
                       zIndex: initial.zIndex,
                       display: initial.visible ? 'block' : 'none',

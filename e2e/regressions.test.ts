@@ -148,21 +148,198 @@ test('opening and closing a dialog does not re-enable hidden carousel cards', as
   await page.context().close();
 });
 
-test('the mobile menu closes when the window grows to the desktop layout', async () => {
-  const page = await openPage({ width: 390, height: 800 });
-  await page.click('button[aria-controls="mobile-studio-nav"]');
-  await page.waitForSelector('#mobile-studio-nav');
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.waitForSelector('#mobile-studio-nav', { state: 'detached' });
+test('hero preserves single-row header, side-by-side columns, $150 hierarchy, and centered watermark across viewports', async () => {
+  const viewports = [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 620 },
+    { width: 720, height: 900 },
+    { width: 390, height: 844 },
+  ];
 
-  const state = await page.evaluate(() => ({
-    rootOverflow: document.documentElement.style.overflow,
-    activeTag: document.activeElement?.tagName,
-  }));
-  assert.equal(state.rootOverflow, '');
-  await page.keyboard.press('Tab');
-  assert.notEqual(await page.evaluate(() => document.activeElement?.tagName), 'BODY');
-  await page.context().close();
+  for (const vp of viewports) {
+    const page = await openPage(vp);
+    await page.evaluate(() => document.fonts?.ready);
+    await page.waitForTimeout(250);
+
+    const report = await page.evaluate(() => {
+      const mobileToggle = document.querySelector(
+        'button[aria-controls="mobile-studio-nav"]'
+      );
+      const header = document.querySelector('header')!;
+      const navButtons = Array.from(
+        header.querySelectorAll<HTMLElement>('a, button')
+      );
+      const navRects = navButtons.map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          text: (el.textContent || el.getAttribute('aria-label') || '').trim(),
+          left: r.left,
+          right: r.right,
+          top: r.top,
+          bottom: r.bottom,
+          centerY: (r.top + r.bottom) / 2,
+          height: r.height,
+        };
+      });
+
+      const h1 = document.querySelector<HTMLElement>('#studio-hero h1')!;
+      const h1Rect = h1.getBoundingClientRect();
+      const h1FontPx = parseFloat(getComputedStyle(h1).fontSize);
+
+      const eyebrow = Array.from(
+        document.querySelectorAll<HTMLElement>('#studio-hero p')
+      ).find((p) => p.textContent?.trim() === 'LAUNCH SPECIAL')!;
+      const priceEl = Array.from(
+        document.querySelectorAll<HTMLElement>('#studio-hero p')
+      ).find((p) => p.textContent?.trim() === '$150')!;
+      const bodyEl = Array.from(
+        document.querySelectorAll<HTMLElement>('#studio-hero p')
+      ).find((p) =>
+        p.textContent?.includes('Bespoke web design & development')
+      )!;
+      const conversionBlock = eyebrow.parentElement!;
+
+      const eyebrowRect = eyebrow.getBoundingClientRect();
+      const priceRect = priceEl.getBoundingClientRect();
+      const conversionRect = conversionBlock.getBoundingClientRect();
+      const priceFontPx = parseFloat(getComputedStyle(priceEl).fontSize);
+      const bodyFontPx = parseFloat(getComputedStyle(bodyEl).fontSize);
+
+      const stage = document.querySelector<HTMLElement>(
+        '[aria-label="Featured Web Design Works"]'
+      )!;
+      const stageRect = stage.getBoundingClientRect();
+
+      const watermark = Array.from(
+        document.querySelectorAll<HTMLElement>('#studio-hero p')
+      ).find((p) => p.textContent?.includes('PROMPTWORKS STUDIO'))!;
+      const wmRect = watermark.getBoundingClientRect();
+      const wmFontPx = parseFloat(getComputedStyle(watermark).fontSize);
+
+      return {
+        hasMobileToggle: Boolean(mobileToggle),
+        docScrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        navCount: navRects.length,
+        navRects,
+        h1Rect: {
+          left: h1Rect.left,
+          right: h1Rect.right,
+          top: h1Rect.top,
+          bottom: h1Rect.bottom,
+        },
+        h1FontPx,
+        conversionRect: {
+          left: conversionRect.left,
+          right: conversionRect.right,
+          top: conversionRect.top,
+          bottom: conversionRect.bottom,
+        },
+        eyebrowRect: {
+          left: eyebrowRect.left,
+          bottom: eyebrowRect.bottom,
+        },
+        priceRect: {
+          left: priceRect.left,
+          top: priceRect.top,
+        },
+        priceFontPx,
+        bodyFontPx,
+        stageRect: {
+          top: stageRect.top,
+          bottom: stageRect.bottom,
+        },
+        wmRect: {
+          left: wmRect.left,
+          right: wmRect.right,
+          top: wmRect.top,
+          bottom: wmRect.bottom,
+        },
+        wmFontPx,
+      };
+    });
+
+    assert.equal(report.hasMobileToggle, false, `unexpected mobile toggle at ${vp.width}x${vp.height}`);
+    assert.ok(
+      report.docScrollWidth <= report.innerWidth + 1,
+      `horizontal overflow at ${vp.width}x${vp.height}: ${report.docScrollWidth} > ${report.innerWidth}`
+    );
+    assert.equal(report.navCount, 7, `expected 7 header items at ${vp.width}x${vp.height}`);
+
+    // All 7 header items aligned on one horizontal row with no overlap
+    const firstCenterY = report.navRects[0].centerY;
+    for (let i = 0; i < report.navRects.length; i += 1) {
+      const item = report.navRects[i];
+      assert.ok(
+        Math.abs(item.centerY - firstCenterY) < 6,
+        `header item "${item.text}" wrapped vertically at ${vp.width}x${vp.height}`
+      );
+      if (i > 0) {
+        assert.ok(
+          item.left >= report.navRects[i - 1].right - 0.5,
+          `header item "${item.text}" overlapped previous item at ${vp.width}x${vp.height}`
+        );
+      }
+    }
+
+    // Two-column hero stays side-by-side and clears the 3D strip
+    assert.ok(
+      report.conversionRect.left >= report.h1Rect.right - 1,
+      `conversion block stacked or overlapped headline at ${vp.width}x${vp.height}`
+    );
+    assert.ok(
+      report.conversionRect.top < report.h1Rect.bottom,
+      `conversion block dropped below headline at ${vp.width}x${vp.height}`
+    );
+    assert.ok(
+      report.conversionRect.bottom <= report.stageRect.top + 4,
+      `conversion block collided with 3D strip at ${vp.width}x${vp.height}`
+    );
+
+    // $150 hierarchy & left-aligned conversion block
+    assert.ok(
+      Math.abs(report.priceRect.left - report.eyebrowRect.left) < 4,
+      `$150 not left-aligned under LAUNCH SPECIAL at ${vp.width}x${vp.height}`
+    );
+    assert.ok(
+      report.priceRect.top >= report.eyebrowRect.bottom - 2,
+      `$150 not on standalone line below eyebrow at ${vp.width}x${vp.height}`
+    );
+    assert.ok(
+      report.priceFontPx > report.bodyFontPx * 2.5 &&
+        report.priceFontPx <= report.h1FontPx * 1.15,
+      `$150 font size hierarchy off at ${vp.width}x${vp.height}: price=${report.priceFontPx}, h1=${report.h1FontPx}`
+    );
+
+    // Centered watermark smaller than headline letter height and clear of 3D strip
+    const wmCenterX = (report.wmRect.left + report.wmRect.right) / 2;
+    assert.ok(
+      Math.abs(wmCenterX - vp.width / 2) < 12,
+      `watermark not centered at ${vp.width}x${vp.height}: center=${wmCenterX}`
+    );
+    assert.ok(
+      report.wmRect.left >= -1 && report.wmRect.right <= vp.width + 1,
+      `watermark overflowed horizontally at ${vp.width}x${vp.height}`
+    );
+    assert.ok(
+      report.wmFontPx < report.h1FontPx,
+      `watermark larger than headline at ${vp.width}x${vp.height}`
+    );
+
+    if (vp.width === 1440 && vp.height === 900) {
+      assert.ok(
+        report.priceFontPx >= 64 && report.priceFontPx <= 74,
+        `expected desktop $150 in 64-74px, got ${report.priceFontPx}`
+      );
+      const wmCapHeight = report.wmFontPx * 0.71;
+      assert.ok(
+        wmCapHeight >= 50 && wmCapHeight <= 62,
+        `expected desktop watermark cap height in 50-62px, got ${wmCapHeight}`
+      );
+    }
+
+    await page.context().close();
+  }
 });
 
 test('each hero project is a single keyboard stop', async () => {
@@ -210,3 +387,191 @@ test('every project card in the carousel opens its own case study', async () => 
   }
   await page.context().close();
 });
+
+test('single-light-source --sun drives window parallax, headline/card shadows, reduced-motion freeze, and keeps $150 clear of shadow bars', async () => {
+  const page = await openPage(DESKTOP);
+  await page.evaluate(() => document.fonts?.ready);
+  await page.waitForTimeout(250);
+
+  const initialCheck = await page.evaluate(() => {
+    const rootStyle = getComputedStyle(document.documentElement);
+    const far = document.querySelector<HTMLCanvasElement>('[data-window-layer="far"]')!;
+    const near = document.querySelector<HTMLCanvasElement>('[data-window-layer="near"]')!;
+    const farStyle = getComputedStyle(far);
+    const nearStyle = getComputedStyle(near);
+
+    const priceEl = Array.from(
+      document.querySelectorAll<HTMLElement>('#studio-hero p')
+    ).find((p) => p.textContent?.trim() === '$150')!;
+    const priceRect = priceEl.getBoundingClientRect();
+
+    // Sample canvas alpha across the $150 bounding box to confirm no shadow bar crosses it
+    const sampleMaxAlpha = (canvas: HTMLCanvasElement) => {
+      const rect = canvas.getBoundingClientRect();
+      const ctx = canvas.getContext('2d')!;
+      const x0 = Math.max(0, Math.floor(((priceRect.left - rect.left) / rect.width) * canvas.width));
+      const x1 = Math.min(canvas.width - 1, Math.ceil(((priceRect.right - rect.left) / rect.width) * canvas.width));
+      const y0 = Math.max(0, Math.floor(((priceRect.top - rect.top) / rect.height) * canvas.height));
+      const y1 = Math.min(canvas.height - 1, Math.ceil(((priceRect.bottom - rect.top) / rect.height) * canvas.height));
+      const data = ctx.getImageData(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)).data;
+      let maxA = 0;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] > maxA) maxA = data[i];
+      }
+      return maxA;
+    };
+
+    const parseFirstShadowOffset = (shadowStr: string): [number, number] => {
+      const match = shadowStr.match(/(-?[\d.]+)px\s+(-?[\d.]+)px/);
+      return match ? [parseFloat(match[1]), parseFloat(match[2])] : [0, 0];
+    };
+
+    const parseTranslate = (transformStr: string): [number, number] => {
+      if (!transformStr || transformStr === 'none') return [0, 0];
+      const m = transformStr.match(/matrix\(([^)]+)\)/);
+      if (!m) return [0, 0];
+      const parts = m[1].split(',').map((s) => parseFloat(s.trim()));
+      return [parts[4] || 0, parts[5] || 0];
+    };
+
+    const headlineLayer8 = Array.from(
+      document.querySelectorAll<HTMLElement>('.hero-3d-layer')
+    ).pop()!;
+    const stripCard = document.querySelector<HTMLElement>(
+      '[aria-label="Featured Web Design Works"] > *'
+    )!;
+    const deckCard = document.querySelector<HTMLElement>(
+      '#field-notes-carousel button:last-child'
+    )!;
+
+    return {
+      sun: parseFloat(rootStyle.getPropertyValue('--sun').trim() || '0'),
+      farPosition: farStyle.position,
+      nearPosition: nearStyle.position,
+      farPointerEvents: farStyle.pointerEvents,
+      nearPointerEvents: nearStyle.pointerEvents,
+      farFilter: farStyle.filter,
+      nearFilter: nearStyle.filter,
+      farRect: far.getBoundingClientRect(),
+      nearRect: near.getBoundingClientRect(),
+      farMaxAlphaOverPrice: sampleMaxAlpha(far),
+      nearMaxAlphaOverPrice: sampleMaxAlpha(near),
+      farTranslate: parseTranslate(farStyle.transform),
+      nearTranslate: parseTranslate(nearStyle.transform),
+      headlineShadow: parseFirstShadowOffset(getComputedStyle(headlineLayer8).textShadow),
+      stripShadow: parseFirstShadowOffset(getComputedStyle(stripCard).boxShadow),
+      deckShadow: parseFirstShadowOffset(getComputedStyle(deckCard).boxShadow),
+    };
+  });
+
+  assert.equal(initialCheck.sun, 0);
+  assert.equal(initialCheck.farPosition, 'fixed');
+  assert.equal(initialCheck.nearPosition, 'fixed');
+  assert.equal(initialCheck.farPointerEvents, 'none');
+  assert.equal(initialCheck.nearPointerEvents, 'none');
+  assert.equal(initialCheck.farFilter, 'none');
+  assert.equal(initialCheck.nearFilter, 'none');
+  assert.ok(initialCheck.farRect.width >= DESKTOP.width && initialCheck.farRect.height >= DESKTOP.height);
+  assert.ok(initialCheck.nearRect.width >= DESKTOP.width && initialCheck.nearRect.height >= DESKTOP.height);
+  // $150 sits inside the brightest unshadowed pane (near layer has near-zero alpha over $150)
+  assert.ok(
+    initialCheck.nearMaxAlphaOverPrice <= 12,
+    `expected no near window bar over $150, got alpha=${initialCheck.nearMaxAlphaOverPrice}`
+  );
+  assert.ok(
+    initialCheck.farMaxAlphaOverPrice <= 28,
+    `expected no far window bar over $150, got alpha=${initialCheck.farMaxAlphaOverPrice}`
+  );
+
+  // Scroll to bottom of page -> --sun reaches 1 and all shadows shift down-left
+  await page.evaluate(() => {
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo(0, maxY);
+  });
+  await page.waitForTimeout(300);
+
+  const scrolledCheck = await page.evaluate(() => {
+    const rootStyle = getComputedStyle(document.documentElement);
+    const far = document.querySelector<HTMLCanvasElement>('[data-window-layer="far"]')!;
+    const near = document.querySelector<HTMLCanvasElement>('[data-window-layer="near"]')!;
+
+    const parseTranslate = (transformStr: string): [number, number] => {
+      if (!transformStr || transformStr === 'none') return [0, 0];
+      const m = transformStr.match(/matrix\(([^)]+)\)/);
+      if (!m) return [0, 0];
+      const parts = m[1].split(',').map((s) => parseFloat(s.trim()));
+      return [parts[4] || 0, parts[5] || 0];
+    };
+
+    const parseFirstShadowOffset = (shadowStr: string): [number, number] => {
+      const match = shadowStr.match(/(-?[\d.]+)px\s+(-?[\d.]+)px/);
+      return match ? [parseFloat(match[1]), parseFloat(match[2])] : [0, 0];
+    };
+
+    const headlineLayer8 = Array.from(
+      document.querySelectorAll<HTMLElement>('.hero-3d-layer')
+    ).pop()!;
+    const stripCard = document.querySelector<HTMLElement>(
+      '[aria-label="Featured Web Design Works"] > *'
+    )!;
+    const deckCard = document.querySelector<HTMLElement>(
+      '#field-notes-carousel button:first-child'
+    )!;
+
+    return {
+      sun: parseFloat(rootStyle.getPropertyValue('--sun').trim() || '0'),
+      farTranslate: parseTranslate(getComputedStyle(far).transform),
+      nearTranslate: parseTranslate(getComputedStyle(near).transform),
+      headlineShadow: parseFirstShadowOffset(getComputedStyle(headlineLayer8).textShadow),
+      stripShadow: parseFirstShadowOffset(getComputedStyle(stripCard).boxShadow),
+      deckShadow: parseFirstShadowOffset(getComputedStyle(deckCard).boxShadow),
+    };
+  });
+
+  assert.ok(scrolledCheck.sun >= 0.99, `expected --sun=1 at bottom, got ${scrolledCheck.sun}`);
+  // Window layers shift down-left (tx < 0, ty > 0) and near moves 1.3x far within 60px
+  assert.ok(scrolledCheck.farTranslate[0] < -20 && scrolledCheck.farTranslate[1] > 20);
+  assert.ok(scrolledCheck.nearTranslate[0] < -30 && scrolledCheck.nearTranslate[1] > 30);
+  const ratioX = scrolledCheck.nearTranslate[0] / scrolledCheck.farTranslate[0];
+  assert.ok(Math.abs(ratioX - 1.3) < 0.02, `expected 1.3x parallax ratio, got ${ratioX}`);
+  const nearDist = Math.hypot(scrolledCheck.nearTranslate[0], scrolledCheck.nearTranslate[1]);
+  assert.ok(nearDist <= 60.1, `near layer travel exceeded 60px: ${nearDist}`);
+
+  // Headline and card shadows shift in the same down-left direction, max 6px
+  const hlDx = scrolledCheck.headlineShadow[0] - initialCheck.headlineShadow[0];
+  const hlDy = scrolledCheck.headlineShadow[1] - initialCheck.headlineShadow[1];
+  assert.ok(hlDx < 0 && hlDy > 0, `headline shadow did not shift down-left: ${hlDx}, ${hlDy}`);
+  assert.ok(Math.hypot(hlDx, hlDy) <= 6.1);
+
+  const stripDx = scrolledCheck.stripShadow[0] - initialCheck.stripShadow[0];
+  const stripDy = scrolledCheck.stripShadow[1] - initialCheck.stripShadow[1];
+  assert.ok(stripDx < 0 && stripDy > 0, `strip card shadow did not shift down-left: ${stripDx}, ${stripDy}`);
+  assert.ok(Math.hypot(stripDx, stripDy) <= 6.1);
+
+  const deckDx = scrolledCheck.deckShadow[0] - initialCheck.deckShadow[0];
+  const deckDy = scrolledCheck.deckShadow[1] - initialCheck.deckShadow[1];
+  assert.ok(deckDx < 0 && deckDy > 0, `deck card shadow did not shift down-left: ${deckDx}, ${deckDy}`);
+  assert.ok(Math.hypot(deckDx, deckDy) <= 6.1);
+
+  await page.context().close();
+
+  // Reduced-motion: --sun stays frozen at 0 on scroll
+  const rmContext = await browser.newContext({
+    viewport: DESKTOP,
+    reducedMotion: 'reduce',
+  });
+  const rmPage = await rmContext.newPage();
+  await rmPage.goto(BASE_URL, { waitUntil: 'load' });
+  await rmPage.waitForSelector('#studio-hero');
+  await rmPage.evaluate(() => {
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo(0, maxY);
+  });
+  await rmPage.waitForTimeout(250);
+  const rmSun = await rmPage.evaluate(() =>
+    parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sun').trim() || '0')
+  );
+  assert.equal(rmSun, 0, 'expected --sun frozen at 0 under prefers-reduced-motion');
+  await rmContext.close();
+});
+

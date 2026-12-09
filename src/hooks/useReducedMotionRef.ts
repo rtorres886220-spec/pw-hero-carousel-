@@ -3,7 +3,12 @@ import { useEffect, useRef, type RefObject } from 'react';
 export function useReducedMotionRef(
   onChange?: (matches: boolean) => void
 ): RefObject<boolean> {
-  const reducedMotionRef = useRef<boolean>(false);
+  // Read synchronously so the very first frame already honors the setting.
+  const reducedMotionRef = useRef<boolean>(
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
   const onChangeRef = useRef(onChange);
 
   useEffect(() => {

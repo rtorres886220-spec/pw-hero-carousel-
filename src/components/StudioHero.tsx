@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DARKROOM_BG,
-  DARKROOM_DRAWER_PROJECTS,
-  DAYLIGHT_BG,
+    DAYLIGHT_BG,
   FIELD_NOTE_CARDS,
   HERO_RIGHT_SHOWCASE_PLATES,
   PRICING_TIERS,
   STUDIO_PROJECTS,
+  WORK_PROJECTS,
   type NavActionKey,
   type PortfolioProject,
 } from '../data/studioData';
-const TILT_X_RANGE = 3.6;
-const TILT_Y_RANGE = 3.0;
-const TILT_LERP_SPEED = 8;
 import { useReducedMotionRef } from '../hooks/useReducedMotionRef';
 import { useWordmarkFit } from '../hooks/useWordmarkFit';
 import {
@@ -49,6 +46,10 @@ import PerspectiveHeadline3D from './PerspectiveHeadline3D';
 import { PrismaticActionButton } from './PrismaticContactButton';
 import StudioHeader, { type StudioHeaderTone } from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
+
+const TILT_X_RANGE = 3.6;
+const TILT_Y_RANGE = 3.0;
+const TILT_LERP_SPEED = 8;
 
 const FRONT_CARD_INDEX = FIELD_NOTE_CARDS.length - 1;
 const INITIAL_TRACK_HEIGHT_VH = computeInitialTrackHeightVh(
@@ -192,9 +193,6 @@ export default function StudioHero({
   const lastInDarkroomRef = useRef<boolean>(false);
   const darkroomSnapTimerRef = useRef<number | null>(null);
   const snapTargetYRef = useRef<number | null>(null);
-  const pageHiddenRef = useRef<boolean>(
-    typeof document !== 'undefined' ? document.hidden : false
-  );
   const lastTimelineKeyRef = useRef<string>('');
   const lastCameraTransformRef = useRef<string>('');
 
@@ -259,14 +257,14 @@ export default function StudioHero({
 
   const closeSelectedProject = useCallback(() => setSelectedProject(null), []);
   const handleOpenWorkProject = useCallback((projectId: string) => {
-    const project = DARKROOM_DRAWER_PROJECTS.find((p) => p.id === projectId);
+    const project = WORK_PROJECTS.find((p) => p.id === projectId);
     if (project) setSelectedProject(project);
   }, []);
   // Prev/Next in the drawer steps through the list the open project belongs to
   const drawerProjects =
     selectedProject &&
-    DARKROOM_DRAWER_PROJECTS.some((p) => p.id === selectedProject.id)
-      ? DARKROOM_DRAWER_PROJECTS
+    WORK_PROJECTS.some((p) => p.id === selectedProject.id)
+      ? WORK_PROJECTS
       : STUDIO_PROJECTS;
 
   const renderFrame = useCallback(
@@ -871,7 +869,6 @@ export default function StudioHero({
       snapTargetYRef.current = null;
     };
 
-
     const coarsePointerQuery = window.matchMedia?.('(pointer: coarse)');
 
     const handleResize = () => {
@@ -923,11 +920,6 @@ export default function StudioHero({
       headerObserver?.observe(headerRef.current);
     }
 
-    const handleVisibilityChange = () => {
-      pageHiddenRef.current = document.hidden;
-      wakeLoop();
-    };
-
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('wheel', cancelAutoSnapOnInput, { passive: true });
     window.addEventListener('touchstart', cancelAutoSnapOnInput, {
@@ -941,7 +933,6 @@ export default function StudioHero({
     window.addEventListener('pointermove', handleStageMouseMove, {
       passive: true,
     });
-    document.addEventListener('visibilitychange', handleVisibilityChange);
     const unsubscribeLeave = subscribeViewportPointerLeave(
       handleStageMouseLeave
     );
@@ -957,7 +948,6 @@ export default function StudioHero({
       window.removeEventListener('keydown', cancelAutoSnapOnInput);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handleStageMouseMove);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
       unsubscribeLeave();
       if (rafIdRef.current !== null) {
         window.cancelAnimationFrame(rafIdRef.current);
@@ -1094,6 +1084,13 @@ export default function StudioHero({
             </button>
           </div>
         </nav>
+
+        {/* Screen-reader announcement of the card at the front of the stack */}
+        <p className="sr-only" aria-live="polite" aria-atomic="true">
+          {headerTone === 'darkroom'
+            ? `Project ${FIELD_NOTE_CARDS.length - activeCardIndex} of ${FIELD_NOTE_CARDS.length}: ${FIELD_NOTE_CARDS[activeCardIndex]?.title ?? ''}`
+            : ''}
+        </p>
 
         <StudioHeader
           headerRef={headerRef}

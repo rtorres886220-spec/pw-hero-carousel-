@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import {
   EDITORIAL_EASE,
   PRICING_TIERS,
@@ -45,7 +45,7 @@ export default function PricesPage({
 
       <div className="relative z-10 flex-1 w-full px-5 md:px-10 lg:px-[64px] pt-6 md:pt-8 pb-6 flex flex-col justify-between gap-10 md:gap-12">
         {/* Asymmetric Hero-Matched Header Split */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
@@ -75,7 +75,7 @@ export default function PricesPage({
               ← Back to Showcase
             </button>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Three Architectural Editorial Pricing Columns */}
         <div
@@ -84,7 +84,7 @@ export default function PricesPage({
           className="w-full grid grid-cols-1 md:grid-cols-3 items-stretch border-t border-b border-ink/15 divide-y md:divide-y-0 md:divide-x divide-ink/15"
         >
           {PRICING_TIERS.map((tier, index) => (
-            <motion.article
+            <m.article
               key={tier.id}
               role="listitem"
               initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 14 }}
@@ -151,12 +151,12 @@ export default function PricesPage({
                   />
                 </div>
               </div>
-            </motion.article>
+            </m.article>
           ))}
         </div>
 
         {/* Quiet Custom Inquiry Footer Band */}
-        <motion.footer
+        <m.footer
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{
@@ -176,7 +176,7 @@ export default function PricesPage({
           >
             {STUDIO_EMAIL}
           </a>
-        </motion.footer>
+        </m.footer>
       </div>
     </section>
   );

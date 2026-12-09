@@ -20,7 +20,8 @@ const SNAP_DELAY_MS = 180;
 interface UseDepthStackCarouselOptions {
   cardCount: number;
   stageRef: RefObject<HTMLElement | null>;
-  isVerticalKeysActive?: () => boolean;
+  /** Arrow keys drive the stack only while this returns true. */
+  isKeyboardActive?: () => boolean;
   isInteractionBlocked?: () => boolean;
   onRequestExternalProgress?: (
     targetProgress: number,
@@ -32,7 +33,7 @@ interface UseDepthStackCarouselOptions {
 export function useDepthStackCarousel({
   cardCount,
   stageRef,
-  isVerticalKeysActive,
+  isKeyboardActive,
   isInteractionBlocked,
   onRequestExternalProgress,
   onRenderFrame,
@@ -49,7 +50,7 @@ export function useDepthStackCarousel({
 
   const onRenderFrameRef = useRef(onRenderFrame);
   const isInteractionBlockedRef = useRef(isInteractionBlocked);
-  const isVerticalKeysActiveRef = useRef(isVerticalKeysActive);
+  const isKeyboardActiveRef = useRef(isKeyboardActive);
   const onRequestExternalProgressRef = useRef(onRequestExternalProgress);
 
   useEffect(() => {
@@ -61,8 +62,8 @@ export function useDepthStackCarousel({
   }, [isInteractionBlocked]);
 
   useEffect(() => {
-    isVerticalKeysActiveRef.current = isVerticalKeysActive;
-  }, [isVerticalKeysActive]);
+    isKeyboardActiveRef.current = isKeyboardActive;
+  }, [isKeyboardActive]);
 
   useEffect(() => {
     onRequestExternalProgressRef.current = onRequestExternalProgress;
@@ -241,6 +242,18 @@ export function useDepthStackCarousel({
       ) {
         return;
       }
+      if (
+        e.key !== 'ArrowLeft' &&
+        e.key !== 'ArrowRight' &&
+        e.key !== 'ArrowUp' &&
+        e.key !== 'ArrowDown'
+      ) {
+        return;
+      }
+      // Outside the stack (hero, other views) arrow keys belong to the page.
+      if (isKeyboardActiveRef.current && !isKeyboardActiveRef.current()) {
+        return;
+      }
 
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
@@ -254,12 +267,6 @@ export function useDepthStackCarousel({
       }
 
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        if (
-          isVerticalKeysActiveRef.current &&
-          !isVerticalKeysActiveRef.current()
-        ) {
-          return;
-        }
         // Release ArrowUp at the front-most card so native scrolling returns to the hero
         if (
           e.key === 'ArrowUp' &&

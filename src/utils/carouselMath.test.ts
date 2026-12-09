@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -13,8 +14,6 @@ import {
   computeHeroViewportMetrics,
   computeHeroWingCardTransform,
   computeInitialTrackHeightVh,
-  computeLightboxFlipDelta,
-  computeLightboxTargetFrame,
   computeUnifiedScrollMetrics,
   computeUnifiedStagePhases,
   formatIndexFraction,
@@ -111,7 +110,7 @@ test('computeUnifiedStagePhases responds immediately at pixel 1 with bounded, mo
   assert.equal(end.eStackSettle, 1);
 });
 
-test('unified native scroll timeline maps hero transition and all 8 cards continuously', () => {
+test('unified native scroll timeline maps the hero transition and every card continuously', () => {
   const metrics = computeUnifiedScrollMetrics(900, 8);
   assert.equal(
     metrics.heroTransitionPx,
@@ -352,40 +351,4 @@ test('computeHeroViewportMetrics maintains proportional ratios, $150 half-headli
 test('formatIndexFraction pads zero cleanly even for double digits', () => {
   assert.equal(formatIndexFraction(0, 7), '01 / 07');
   assert.equal(formatIndexFraction(9, 12), '10 / 12');
-});
-
-test('computeLightboxTargetFrame preserves 16:10 ratio and editorial viewport margins', () => {
-  const desktop = computeLightboxTargetFrame(1440, 900);
-  assert.equal(desktop.width, 1040);
-  assert.ok(Math.abs(desktop.height - 650) < 1e-6);
-  assert.ok(Math.abs(desktop.left - 200) < 1e-6);
-  assert.ok(Math.abs(desktop.top - 125) < 1e-6);
-  assert.equal(desktop.borderRadius, 12);
-
-  const laptop = computeLightboxTargetFrame(1280, 640);
-  assert.ok(laptop.height <= 640 * 0.78 + 1e-6);
-  assert.ok(Math.abs(laptop.width / laptop.height - 1.6) < 1e-6);
-  assert.ok(laptop.left >= 64 - 1e-6);
-
-  const mobile = computeLightboxTargetFrame(390, 844);
-  assert.equal(mobile.width, 350);
-  assert.equal(mobile.left, 20);
-  assert.ok(Math.abs(mobile.width / mobile.height - 1.6) < 1e-6);
-});
-
-test('computeLightboxFlipDelta computes exact center-origin inverse transform', () => {
-  const target = computeLightboxTargetFrame(1440, 900);
-  const source = { left: 500, top: 300, width: 520, height: 325 };
-  const delta = computeLightboxFlipDelta(source, target);
-  assert.ok(delta);
-  assert.ok(Math.abs(delta.scaleX - 0.5) < 1e-6);
-  assert.ok(Math.abs(delta.scaleY - 0.5) < 1e-6);
-  assert.ok(Math.abs(delta.translateX - (760 - 720)) < 1e-6);
-  assert.ok(Math.abs(delta.translateY - (462.5 - 450)) < 1e-6);
-
-  assert.equal(computeLightboxFlipDelta(null, target), null);
-  assert.equal(
-    computeLightboxFlipDelta({ left: 0, top: 0, width: 0, height: 100 }, target),
-    null
-  );
 });

@@ -130,6 +130,9 @@ export default function FieldNotesCarousel({
       }
 
       const interactive = isActiveRef.current;
+      // Keyboard and screen-reader access only once the stack is in view;
+      // from the hero the cards would be focusable while hidden.
+      const settled = getIsDarkroomSettledRef.current?.() ?? true;
       // Quantize exit blur to 0.5px steps and skip once card is nearly transparent
       const quantizedBlur =
         t.blurPx > 0.25 && t.opacity > 0.02
@@ -141,9 +144,14 @@ export default function FieldNotesCarousel({
       const nextOpacity = t.opacity.toFixed(4);
       const nextScrim = t.scrimAlpha.toFixed(4);
       const nextHasShadow = t.depth <= 3.5;
-      const nextPointer = interactive ? t.pointerEvents : 'none';
-      const nextTabIndex = interactive && t.depth >= -0.05 ? 0 : -1;
-      const nextAriaHidden = !interactive;
+      // Only the front card takes pointer input. The cards are coplanar in a
+      // 3D context, so while the mouse-tilt camera moves the browser can
+      // hit-test a click on the front card to a card behind it.
+      const nextPointer =
+        interactive && t.depth < 0.5 ? t.pointerEvents : 'none';
+      const nextTabIndex =
+        interactive && settled && t.depth >= -0.05 ? 0 : -1;
+      const nextAriaHidden = !interactive || !settled;
 
       if (cache.display !== 'block') {
         cardEl.style.display = 'block';
@@ -221,7 +229,7 @@ export default function FieldNotesCarousel({
   } = useDepthStackCarousel({
     cardCount: FIELD_NOTE_CARDS.length,
     stageRef: deckWrapperRef,
-    isVerticalKeysActive: getIsDarkroomSettled,
+    isKeyboardActive: getIsDarkroomSettled,
     isInteractionBlocked,
     onRequestExternalProgress: handleRequestExternalProgress,
     onRenderFrame,
@@ -272,7 +280,6 @@ export default function FieldNotesCarousel({
           // style, tabIndex and pointer-events update after mount.
           const initial = computeCardTransform(index, INITIAL_INDEX);
           const imageFailed = Boolean(failedImages[card.id]);
-          const isExternal = card.image.startsWith('http');
           return (
             <button
               key={card.id}
@@ -281,7 +288,8 @@ export default function FieldNotesCarousel({
                 cardRefs.current[index] = el;
               }}
               aria-label={`${card.tag} — ${card.title}`}
-              tabIndex={initial.depth < -0.05 ? -1 : 0}
+              tabIndex={-1}
+              aria-hidden="true"
               onClick={() =>
                 handleCardActivate(() => {
                   if (isActiveRef.current) {
@@ -317,7 +325,6 @@ export default function FieldNotesCarousel({
                     loading={
                       index >= FIELD_NOTE_CARDS.length - 3 ? 'eager' : 'lazy'
                     }
-                    referrerPolicy={isExternal ? 'no-referrer' : undefined}
                     onError={() => handleImageError(card.id)}
                     className="w-full h-full object-cover block select-none"
                   />

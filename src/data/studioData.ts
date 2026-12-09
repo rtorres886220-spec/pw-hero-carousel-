@@ -125,16 +125,14 @@ export const HERO_RIGHT_SHOWCASE_PLATES: readonly HeroShowcasePlate[] = [
   {
     id: 'aura-studio',
     title: 'Aura Studio',
-    image:
-      '/assets/aistudio/Screenshot_2026-12-08_4.55.58_AM.png_1f2d1002_2K.jpg_2bfbf8e6_a5d5d771.jpg',
+    image: '/assets/work/aura-studio.jpg',
     fallbackGradient:
       'linear-gradient(145deg, #d7c7b0 0%, #243b44 48%, #0c1418 100%)',
   },
   {
     id: 'oc-detailing',
     title: 'OC Detailing',
-    image:
-      '/assets/aistudio/Editing_image_for_car_detailing_60264693_2K_a3f7a05e.jpg',
+    image: '/assets/work/oc-detailing.jpg',
     fallbackGradient:
       'linear-gradient(145deg, #d7c7b0 0%, #3a3127 48%, #100e0b 100%)',
   },
@@ -159,7 +157,7 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
     ],
     link: {
       label: 'View Material Showcase',
-      href: '/assets/aistudio/Material_Product_Overview_2f53fc65.html',
+      href: '/assets/showcase/material.html',
     },
   },
   {
@@ -180,7 +178,7 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
     ],
     link: {
       label: 'View Agentworks Showcase',
-      href: '/assets/aistudio/Agentworks_8db8565e.html',
+      href: '/assets/showcase/agentworks.html',
     },
   },
   {
@@ -201,7 +199,7 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
     ],
     link: {
       label: 'View Libra Showcase',
-      href: '/assets/aistudio/Libra_showcase__1__1ed8e1b1.html',
+      href: '/assets/showcase/libra.html',
     },
   },
   {
@@ -243,7 +241,7 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
     ],
     link: {
       label: 'View VidioAi Showcase',
-      href: '/assets/aistudio/VidioAi_4b0768b1.html',
+      href: '/assets/showcase/vidioai.html',
     },
   },
   {
@@ -264,13 +262,10 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
     ],
     link: {
       label: 'View Sidekick Showcase',
-      href: '/assets/aistudio/sidekick-product-overview_7e344b90.html',
+      href: '/assets/showcase/sidekick.html',
     },
   },
 ];
-
-export const DARKROOM_DRAWER_PROJECTS: readonly PortfolioProject[] =
-  WORK_PROJECTS;
 
 // Back to front: Material sits at the front of the stack so scrolling back
 // walks through Material, Agentworks, Promptworks Libra, Osmolality, VidioAi, Sidekick.
@@ -393,7 +388,10 @@ export const NAV_MODAL_DATA: Record<NavModalKey, NavModalInfo> = {
     description:
       'Browse the horizontal hero ribbon or descend into the darkroom depth-stack archive to inspect full interactive case studies.',
     highlights: [
-      { label: 'Curated Studies', value: '6 Depth-Stack Plates' },
+      {
+        label: 'Curated Studies',
+        value: `${WORK_PROJECTS.length} Depth-Stack Plates`,
+      },
       { label: 'Below Fold', value: 'Darkroom 3D Archive' },
       { label: 'Format', value: 'Web Flagships & Design Systems' },
     ],

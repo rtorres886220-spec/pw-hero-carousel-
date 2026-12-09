@@ -77,30 +77,6 @@ interface UnifiedTimelineState {
   isInDarkroom: boolean;
 }
 
-export interface CardRectSnapshot {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  scrimAlpha: number;
-  borderRadius: number;
-}
-
-interface LightboxTargetFrame {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  borderRadius: number;
-}
-
-interface LightboxFlipDelta {
-  translateX: number;
-  translateY: number;
-  scaleX: number;
-  scaleY: number;
-}
-
 // ---------------------------------------------------------------------------
 // Clamping, interpolation & input normalization
 // ---------------------------------------------------------------------------
@@ -635,68 +611,8 @@ export function computeCardTransform(
 }
 
 // ---------------------------------------------------------------------------
-// Lightbox FLIP geometry & formatting
+// Formatting
 // ---------------------------------------------------------------------------
-
-export function computeLightboxTargetFrame(
-  viewportWidth: number,
-  viewportHeight: number,
-  aspectRatio = 16 / 10,
-  borderRadius = 12
-): LightboxTargetFrame {
-  const safeW = Math.max(1, viewportWidth);
-  const safeH = Math.max(1, viewportHeight);
-  const safeRatio = aspectRatio > 0 ? aspectRatio : 16 / 10;
-
-  // Match the site's horizontal editorial margin hierarchy: px-5 / md:px-10 / lg:px-[64px]
-  const marginX = safeW >= 1024 ? 64 : safeW >= 768 ? 40 : 20;
-  const marginY = safeH >= 700 ? Math.max(48, safeH * 0.11) : 24;
-
-  const maxW = Math.max(1, Math.min(1040, safeW - marginX * 2));
-  const maxH = Math.max(1, Math.min(safeH * 0.78, safeH - marginY * 2));
-
-  let width = maxW;
-  let height = width / safeRatio;
-  if (height > maxH) {
-    height = maxH;
-    width = height * safeRatio;
-  }
-
-  return {
-    left: (safeW - width) / 2,
-    top: (safeH - height) / 2,
-    width,
-    height,
-    borderRadius,
-  };
-}
-
-export function computeLightboxFlipDelta(
-  source: Pick<CardRectSnapshot, 'left' | 'top' | 'width' | 'height'> | null,
-  target: Pick<LightboxTargetFrame, 'left' | 'top' | 'width' | 'height'>
-): LightboxFlipDelta | null {
-  if (
-    !source ||
-    source.width <= 1 ||
-    source.height <= 1 ||
-    target.width <= 1 ||
-    target.height <= 1
-  ) {
-    return null;
-  }
-
-  const sourceCenterX = source.left + source.width / 2;
-  const sourceCenterY = source.top + source.height / 2;
-  const targetCenterX = target.left + target.width / 2;
-  const targetCenterY = target.top + target.height / 2;
-
-  return {
-    translateX: sourceCenterX - targetCenterX,
-    translateY: sourceCenterY - targetCenterY,
-    scaleX: source.width / target.width,
-    scaleY: source.height / target.height,
-  };
-}
 
 export function formatIndexFraction(index: number, total: number): string {
   const safeTotal = Math.max(1, total);

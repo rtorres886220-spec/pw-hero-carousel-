@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
 import { clamp01 } from '../utils/carouselMath';
-import { getScrollY, subscribeScrollFrames } from '../utils/smoothScroll';
+import {
+  getScrollY,
+  isSmoothScrolling,
+  subscribeScrollFrames,
+} from '../utils/smoothScroll';
 
 /**
  * Drives `:root`'s `--sun` CSS custom property from 0 (top of page) to 1
@@ -50,6 +54,8 @@ export function useSunScroll(syncKey?: string): void {
     };
 
     const handleNativeScroll = () => {
+      // During a glide the frame subscription below already wrote this value.
+      if (isSmoothScrolling()) return;
       scheduleSync();
     };
 

@@ -17,6 +17,6 @@ jobs:
       - run: bun run typecheck
       - run: bun run lint
       - run: bun run test
-      - run: bun run build
       - run: bunx playwright install --with-deps chromium
+      # test:e2e runs the production build itself, so there is no separate build step
       - run: bun run test:e2e

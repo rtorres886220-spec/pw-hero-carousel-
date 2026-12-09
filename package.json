@@ -9,8 +9,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings src e2e",
-    "test": "tsx --test src/utils/carouselMath.test.ts",
+    "lint": "oxlint --deny-warnings src e2e functions",
+    "test": "tsx --test src/utils/*.test.ts",
     "test:e2e": "vite build && tsx --test e2e/*.test.ts"
   },
   "dependencies": {

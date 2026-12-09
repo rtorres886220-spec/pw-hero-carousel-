@@ -734,3 +734,82 @@ test('Back from the prices view returns to the previous scroll position', async 
   await page.waitForFunction((y) => Math.abs(window.scrollY - y) <= 2, yBefore);
   await page.context().close();
 });
+
+test('the contact form sends an inquiry and confirms it', async () => {
+  const page = await openPage();
+  let posted: Record<string, string> | null = null;
+  await page.route('**/api/inquiries/notify', async (route) => {
+    posted = route.request().postDataJSON();
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+  });
+  await openContactModal(page);
+  const dialog = page.locator('[role="dialog"]');
+  await dialog.getByLabel('Name').fill('Ada Lovelace');
+  await dialog.getByLabel('Email').fill('ada@example.com');
+  await dialog.getByLabel('Scope').selectOption('AI & Agentic Product UX');
+  await dialog.getByLabel('Target timeline').selectOption('1–2 Weeks');
+  await dialog.getByLabel('Project brief').fill('A launch page.');
+  await dialog.getByRole('button', { name: 'Send Inquiry' }).click();
+  await dialog.getByText('Message received, Ada.').waitFor();
+  assert.ok(posted);
+  const body = posted as Record<string, string>;
+  assert.equal(body.name, 'Ada Lovelace');
+  assert.equal(body.email, 'ada@example.com');
+  assert.equal(body.scope, 'AI & Agentic Product UX');
+  assert.equal(body.timeline, '1–2 Weeks');
+  assert.equal(body.message, 'A launch page.');
+  assert.equal(body.website, '');
+  assert.match(body.inquiryId, /^inq_\d+_/);
+  await dialog.getByRole('button', { name: 'Back to Site' }).click();
+  await page.waitForSelector('[role="dialog"]', { state: 'detached' });
+  await page.context().close();
+});
+
+test('the contact form checks fields first and reports a failed send', async () => {
+  const page = await openPage();
+  let requests = 0;
+  await page.route('**/api/inquiries/notify', async (route) => {
+    requests += 1;
+    await route.fulfill({ status: 502, contentType: 'application/json', body: '{"ok":false}' });
+  });
+  await openContactModal(page);
+  const dialog = page.locator('[role="dialog"]');
+  await dialog.getByRole('button', { name: 'Send Inquiry' }).click();
+  assert.equal(await dialog.getByRole('alert').textContent(), 'Please enter your name.');
+  await dialog.getByLabel('Name').fill('Ada');
+  await dialog.getByLabel('Email').fill('not-an-email');
+  await dialog.getByRole('button', { name: 'Send Inquiry' }).click();
+  assert.equal(await dialog.getByRole('alert').textContent(), 'Please enter a valid email address.');
+  assert.equal(requests, 0);
+
+  await dialog.getByLabel('Email').fill('ada@example.com');
+  await dialog.getByRole('button', { name: 'Send Inquiry' }).click();
+  await dialog.getByText("Your inquiry didn't go through").waitFor();
+  assert.equal(requests, 1);
+  assert.equal(await dialog.getByLabel('Name').inputValue(), 'Ada');
+  await page.context().close();
+});
+
+test('on a phone the contact form fits and scrolls inside the window', async () => {
+  const page = await openPage({ width: 390, height: 664 });
+  await openContactModal(page);
+  const fit = await page.evaluate(() => {
+    const panel = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    const r = panel.getBoundingClientRect();
+    return {
+      top: r.top,
+      bottom: r.bottom,
+      right: r.right,
+      vh: window.innerHeight,
+      vw: window.innerWidth,
+      scrolls: panel.scrollHeight > panel.clientHeight,
+    };
+  });
+  assert.ok(fit.top >= 0 && fit.bottom <= fit.vh, `panel ${fit.top}–${fit.bottom} in ${fit.vh}`);
+  assert.ok(fit.right <= fit.vw);
+  assert.equal(fit.scrolls, true);
+  const send = page.locator('[role="dialog"]').getByRole('button', { name: 'Send Inquiry' });
+  await send.scrollIntoViewIfNeeded();
+  assert.ok(await send.isVisible());
+  await page.context().close();
+});

@@ -2,6 +2,43 @@
 
 Branch `claude/busy-bohr-yxfor6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 
+## Round 6: contact form moved over from the old site (Resend)
+
+The Contact window now holds the old site's form (name, email, scope, timeline, brief, hidden honeypot) set in this site's own type, underline fields and pill. A Cloudflare Pages Function (`functions/api/inquiries/notify.ts`) emails each inquiry through Resend with the visitor as reply-to, using the old site's validation, email layout, Origin check and size limit.
+
+### PROVEN
+
+| Claim | Evidence |
+| --- | --- |
+| Typecheck and lint clean | `npx tsc --noEmit -p .` exit 0; `npm run lint` (now also lints `functions/`) exit 0 |
+| Unit tests pass | `npm test`: 27 pass, 0 fail (10 new: validation, header-injection-safe name, honeypot, HTML escaping, Resend payload, 405/403/415/400/413 refusals, 503 without settings, 502 on Resend failure or network error, rate limiter) |
+| E2E pass | `npm run test:e2e -- --trace off`: 13 pass, 0 fail (3 new: send and confirm with the exact posted fields; field checks before sending and a failed send keeps what was typed; phone window fits and scrolls to Send) |
+| The Function bundles for the Workers runtime | `esbuild functions/api/inquiries/notify.ts --bundle --format=esm --platform=neutral`: 7.4 KB, no Node imports; the bundle run with a mocked Resend returned 200 and the right recipient and subject |
+| Site fonts and colours only | Computed styles inside the Contact window at 1440 and 390: Geist and Geist Mono; ink at 1, .85, .75, .7 (plus the pill's white label); field rules ink/30; sizes 10.5 / 11 / 12.5 / 14 / 16 / 23px, all already in the site |
+| Every Scope and Timeline option fits its field | Canvas text measurement at 390, 640, 768, 1024, 1440: widest option 242px, narrowest field 260px |
+| Other header windows unchanged | Studio, Talents, Services, Gallery at 1440×900 and 390×844, old build vs new: differences of 3–4/255 only around the animated button orb |
+| 0 console errors | `scratchpad/contact.cjs`, desktop and phone, open → error → sent |
+
+### Deliberate changes from the old form
+- Scope and timeline are dropdowns instead of rows of pills, so the form fits the site's 480px Contact window.
+- The old left column (studio, based in, coordinates, smiley) is not copied; the window keeps this site's own heading and facts.
+- The inbox address is a setting (`INQUIRY_TO_EMAIL`), not in the code, because this repo is public.
+- Inputs are 16px so iOS Safari does not zoom in on focus.
+
+### BLOCKED
+- A real send: needs `RESEND_API_KEY` and `INQUIRY_TO_EMAIL` on the Pages project and a deploy. Cloudflare's build of the Function (wrangler) could not run here; checked with esbuild instead.
+- Rate limiting: Pages Functions have no rate-limit binding configured; needs a WAF rate-limiting rule on `/api/inquiries/notify`.
+
+### UNPROVEN
+- That `hello@promptworkstudio.com` is a verified Resend sender (the old site's config uses it).
+- Real iOS Safari and Android Chrome.
+
+### Not changed
+- The "Direct Email" row and the Prices page still show `hello@promptworks.studio`, a domain not on this Cloudflare account.
+
+### Next action
+- Set the three settings on the Pages project, redeploy, send one test inquiry from pw-hero-carousel.pages.dev, then move the apex.
+
 ## Round 5: domain switch to promptworkstudio.com
 
 ### PROVEN
@@ -18,7 +55,7 @@ Branch `claude/busy-bohr-yxfor6`. Locks not loaded: this repo has no DECISIONS.m
 - Whether `https://promptworkstudio.com/` serves this site and `og-image.jpg`: unreachable from this environment (curl code 000). Check from a browser, or with Facebook's Sharing Debugger after deploy.
 
 ### Next action
-- Contact button (finding 61).
+- Contact button (finding 61): done in round 6.
 
 ## Round 4: Osmolality case-study page
 

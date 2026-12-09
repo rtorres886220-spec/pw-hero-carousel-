@@ -208,7 +208,9 @@ export default function PrismaticContactButton({
 
 interface PrismaticActionButtonProps {
   label: string;
-  onClick: () => void;
+  onClick?: () => void;
+  type?: 'button' | 'submit';
+  disabled?: boolean;
   icon?: PrismaticIconKind;
   size?: PrismaticSize;
   ariaLabel?: string;
@@ -219,6 +221,8 @@ interface PrismaticActionButtonProps {
 export function PrismaticActionButton({
   label,
   onClick,
+  type = 'button',
+  disabled,
   icon = 'arrow-right',
   size = 'standard',
   ariaLabel,
@@ -228,10 +232,11 @@ export function PrismaticActionButton({
   const uid = useId().replace(/:/g, '');
   return (
     <button
-      type="button"
+      type={type}
       onClick={onClick}
+      disabled={disabled}
       aria-label={ariaLabel}
-      className={PRISMATIC_INTERACTIVE_CLASS}
+      className={`${PRISMATIC_INTERACTIVE_CLASS} disabled:opacity-60 disabled:cursor-default`}
     >
       <PrismaticPillInner
         label={label}

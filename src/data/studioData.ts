@@ -219,7 +219,7 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
       { role: 'Scope', name: 'Web Design & Art Direction' },
     ],
     link: {
-      label: 'Visit Osmolality Site',
+      label: 'View Osmolality Showcase',
       href: 'https://osmolality.promptworkstudio.com/',
     },
   },

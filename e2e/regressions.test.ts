@@ -15,6 +15,10 @@ import {
 } from 'playwright';
 import { FIELD_NOTE_CARDS, WORK_PROJECTS } from '../src/data/studioData';
 import {
+  CASE_STUDY_DETAILS_ID,
+  hasCaseStudyDetails,
+} from '../src/components/caseStudy/CaseStudyDetails';
+import {
   computeUnifiedScrollMetrics,
   mapCardIndexToScrollY,
 } from '../src/utils/carouselMath';
@@ -461,10 +465,24 @@ test('every project card in the carousel opens its own case study', async () => 
     const dialog = page.getByRole('dialog');
     await dialog.waitFor();
     assert.equal(await dialog.locator('h2').innerText(), project.title);
-    assert.equal(
-      await dialog.locator('a[target="_blank"]').getAttribute('href'),
-      project.link?.href
-    );
+    if (hasCaseStudyDetails(project.id)) {
+      // Projects with a full case study: the plate's action scrolls the dialog
+      // down to it instead of leaving the site.
+      const details = dialog.locator(`#${CASE_STUDY_DETAILS_ID}`);
+      await details.waitFor();
+      await details.locator('h2, h3, p').first().waitFor();
+      await dialog.getByRole('button', { name: project.link!.label }).click();
+      await page.waitForFunction(
+        (id) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top) < 2,
+        CASE_STUDY_DETAILS_ID
+      );
+      assert.equal(await page.evaluate(() => location.hash), '');
+    } else {
+      assert.equal(
+        await dialog.locator('a[target="_blank"]').getAttribute('href'),
+        project.link?.href
+      );
+    }
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'detached' });
     await waitForScrollSettled(page);

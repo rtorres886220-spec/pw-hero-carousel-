@@ -40,4 +40,4 @@ CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests and `test:e2e` 
 
 - The two hero plate photos (`public/assets/work/aura-studio.jpg`, `oc-detailing.jpg`) are 4.6 MB together and load on first paint.
 - The showcase pages in `public/assets/showcase/` were copied in as-is and have not been reviewed.
-- `index.html`, `public/robots.txt` and `public/sitemap.xml` assume the site lives at `https://promptworks.studio/`. Change that if the domain is different.
+- `index.html`, `public/robots.txt` and `public/sitemap.xml` assume the site lives at `https://promptworkstudio.com/`. Change that if the domain is different.

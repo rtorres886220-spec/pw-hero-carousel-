@@ -138,42 +138,43 @@ export default function StudioHeader({
         </button>
       </div>
 
-      <nav
-        aria-label="Primary Navigation"
-        className={`justify-self-center flex items-center font-mono ${
-          isPhoneLayout ? 'row-start-2 col-span-2' : 'row-start-1 col-start-2'
-        } font-light tracking-[0.06em] ${textToneClass} shrink-0`}
-        style={{ gap: `${navGapPx}px`, fontSize: `${linkFontPx}px` }}
-      >
-        {NAV_LINKS.filter((link) => link !== 'PRICES').map((link) => {
-          const isGalleryActive = isDark && link === 'GALLERY';
-          return (
-            <button
-              key={link}
-              type="button"
-              onClick={() => onNavSelect(link)}
-              className={`relative px-1 -mx-1 inline-flex items-center uppercase whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-1 ${focusRingClass} after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1 ${
-                isGalleryActive
-                  ? 'opacity-100'
-                  : isDark
-                    ? 'text-white/80 hover:text-white'
-                    : 'hover:opacity-50'
-              }`}
-              style={{ minHeight: `${linkMinHeightPx}px` }}
-            >
-              <span className="relative">
-                {link}
-                {isGalleryActive && (
-                  <span
-                    aria-hidden="true"
-                    className={`absolute left-0 right-0 -bottom-[4px] h-[1px] ${underlineClass}`}
-                  />
-                )}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
+      {/* Phones have no centre nav: STUDIO / TALENTS / SERVICES / GALLERY are desktop-only. */}
+      {!isPhoneLayout && (
+        <nav
+          aria-label="Primary Navigation"
+          className={`justify-self-center flex items-center font-mono row-start-1 col-start-2 font-light tracking-[0.06em] ${textToneClass} shrink-0`}
+          style={{ gap: `${navGapPx}px`, fontSize: `${linkFontPx}px` }}
+        >
+          {NAV_LINKS.filter((link) => link !== 'PRICES').map((link) => {
+            const isGalleryActive = isDark && link === 'GALLERY';
+            return (
+              <button
+                key={link}
+                type="button"
+                onClick={() => onNavSelect(link)}
+                className={`relative px-1 -mx-1 inline-flex items-center uppercase whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-1 ${focusRingClass} after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1 ${
+                  isGalleryActive
+                    ? 'opacity-100'
+                    : isDark
+                      ? 'text-white/80 hover:text-white'
+                      : 'hover:opacity-50'
+                }`}
+                style={{ minHeight: `${linkMinHeightPx}px` }}
+              >
+                <span className="relative">
+                  {link}
+                  {isGalleryActive && (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-0 right-0 -bottom-[4px] h-[1px] ${underlineClass}`}
+                    />
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       <div
         className={`justify-self-end row-start-1 flex items-center shrink-0 ${

@@ -25,8 +25,10 @@ interface CardDomCache {
   hasShadow: boolean;
 }
 
+// Warm sun-cast shadow (same tint as the 3D headline's) so the stack sits in
+// the sunlit room; the hairline ring keeps the edge readable in the darkroom.
 const CARD_SHADOW =
-  'var(--sun-x, 0px) calc(-2px + var(--sun-y, 0px)) 12px rgba(0, 0, 0, 0.28), var(--sun-x, 0px) calc(2px + var(--sun-y, 0px)) 8px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.11)';
+  'var(--sun-x, 0px) calc(-1px + var(--sun-y, 0px)) 10px rgba(70, 45, 20, 0.2), calc(var(--sun-x, 0px) * 2.5) calc(10px + var(--sun-y, 0px) * 2.5) 28px -6px rgba(70, 45, 20, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.11)';
 
 interface FieldNotesCarouselProps {
   isActive?: boolean;
@@ -297,7 +299,7 @@ export default function FieldNotesCarousel({
                   }
                 })
               }
-              className={`absolute inset-0 m-0 p-0 border-0 rounded-none overflow-visible origin-top bg-transparent text-left outline-none portfolio-card-shadow focus-visible:ring-1 focus-visible:ring-white/40 ${
+              className={`absolute inset-0 m-0 p-0 border-0 studio-card overflow-visible origin-top bg-transparent text-left outline-none portfolio-card-shadow focus-visible:ring-1 focus-visible:ring-white/40 ${
                 isDragging ? 'cursor-grabbing' : 'cursor-pointer'
               }`}
               style={{
@@ -313,7 +315,7 @@ export default function FieldNotesCarousel({
               }}
             >
               <div
-                className="relative w-full h-full rounded-none overflow-hidden"
+                className="studio-card-face relative w-full h-full overflow-hidden"
                 style={{ background: card.fallbackGradient }}
               >
                 {!imageFailed && (
@@ -337,6 +339,7 @@ export default function FieldNotesCarousel({
                   className="absolute inset-0 bg-black pointer-events-none"
                   style={{ opacity: initial.scrimAlpha }}
                 />
+                <div aria-hidden="true" className="studio-card-rim" />
               </div>
             </button>
           );

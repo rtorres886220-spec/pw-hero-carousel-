@@ -1,6 +1,32 @@
-# Status — mobile hero: brighter room, cards fit, smoother scroll (2026-12-11)
+# Status — hero / darkroom cards: rounded corners, warm shadow (2026-12-11)
 
-Branch `claude/sharp-cori-d5rejh`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+Branch `claude/epic-dijkstra-cboyx6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 10: cards sit in the room instead of sharp boxes
+
+Applies to the centre 6-card stack (`FieldNotesCarousel`, hero and darkroom) and the hero strip cards beside it (`StudioHero`), so the strip stays one family.
+- Rounded corners: `.studio-card` in `src/index.css`, `border-radius: 3.4% / 6.05%` (circular on 16:9), `5% / 8.9%` under 600px. Percent-based, so the corner keeps its proportion through the hero, fly-through and darkroom.
+- Window light on the top edge: `.studio-card-rim` (inset warm hairline) over each card.
+- Shadow re-tinted from grey to the warm brown the 3D headline uses (`rgba(70,45,20,…)`), with a longer soft drop that follows `--sun-x/--sun-y`. Darkroom stack keeps its white hairline ring.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Corners rounded at 1440x900 and iPhone 14, hero and darkroom | Playwright screenshots `scratchpad/shots/after-desk-zoom.png`, `after2-phone-zoom.png`, `after2-phone-dark.png`, `after-desk-95.png`; 0 console errors |
+| Typecheck, lint, tests | `tsc --noEmit` exit 0; `npm run lint` exit 0; `npm test` 28 pass; `npm run test:e2e -- --trace off` 14 pass, 0 fail |
+
+### UNPROVEN
+- Real iOS Safari (rounded clip under 3D transforms is guarded with `isolation` + `-webkit-mask-image`, but only Chromium was run).
+
+### Noted, not changed
+- The Libra card shows a white band along its bottom: the image itself (`public/assets/work/libra-poster.webp`) has white bottom rows.
+
+### Locks touched
+- None.
+
+### Next action
+- Check on a real iPhone; say if the corners should be tighter or rounder.
+
 
 ## Round 9: phone hero cards, Prices page cleanup
 

@@ -197,7 +197,7 @@ test('opening and closing a dialog does not re-enable hidden carousel cards', as
   await page.context().close();
 });
 
-test('hero keeps the desktop header and side-by-side columns (two-row header and stacked copy on phones), $150 hierarchy, and centered watermark across viewports', async () => {
+test('hero keeps the desktop header and side-by-side columns (one-row header without section links, and stacked copy, on phones), $150 hierarchy, and centered watermark across viewports', async () => {
   const viewports = [
     { width: 1440, height: 900 },
     { width: 1024, height: 620 },
@@ -318,9 +318,12 @@ test('hero keeps the desktop header and side-by-side columns (two-row header and
       report.docScrollWidth <= report.innerWidth + 1,
       `horizontal overflow at ${vp.width}x${vp.height}: ${report.docScrollWidth} > ${report.innerWidth}`
     );
-    assert.equal(report.navCount, 7, `expected 7 header items at ${vp.width}x${vp.height}`);
-
     const isPhone = vp.width < 600;
+    assert.equal(
+      report.navCount,
+      isPhone ? 3 : 7,
+      `expected ${isPhone ? 3 : 7} header items at ${vp.width}x${vp.height}`
+    );
     const noOverlapInRow = (row: typeof report.navRects, label: string) => {
       for (let i = 0; i < row.length; i += 1) {
         assert.ok(
@@ -337,16 +340,10 @@ test('hero keeps the desktop header and side-by-side columns (two-row header and
     };
 
     if (isPhone) {
-      // Phones: contact, prices and signature on top; section links below
-      const [contact, prices, studio, talents, services, gallery, home] =
-        report.navRects;
-      noOverlapInRow([contact, prices, home], 'the top row');
-      noOverlapInRow([studio, talents, services, gallery], 'the link row');
-      assert.ok(
-        studio.top >= prices.bottom - 1,
-        `section links not below the top row at ${vp.width}x${vp.height}`
-      );
-      for (const item of [prices, studio, talents, services, gallery, home]) {
+      // Phones: contact, prices and signature on one row; no section links
+      const [contact, prices, home] = report.navRects;
+      noOverlapInRow([contact, prices, home], 'the header row');
+      for (const item of [prices, home]) {
         assert.ok(
           item.height >= 44,
           `header item "${item.text}" tap target ${item.height}px < 44px at ${vp.width}x${vp.height}`

@@ -2,6 +2,29 @@
 
 Branch `claude/sharp-cori-d5rejh`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 
+## Round 8: removed STUDIO / TALENTS / SERVICES / GALLERY on phones
+
+`src/components/StudioHeader.tsx`: the centre nav renders only when `!isPhoneLayout` (under the phone breakpoint). The header is now one row: Contact, PRICES, signature. The hero and the Prices page share this header, so both are covered. Desktop and tablet widths keep the nav.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Nav absent on phone, present on desktop and 700px | Playwright (`scratchpad/m2.cjs`): `nav[aria-label="Primary Navigation"]` count 0 at iPhone 14, 1 at 1440 and 700; 0 console errors |
+| Hero, dark section and Prices page checked on phone | Screenshots `n-phone-top/end/prices.png` |
+| Tests | `npx tsc --noEmit -p .` exit 0; `npm run lint` exit 0; `npm run test:e2e -- --trace off`: 13 pass, 0 fail |
+
+### Changed test
+- e2e "hero keeps the desktop header..." now expects 3 header items on phones (one row, no section links) instead of 7 in two rows.
+
+### Side effect
+- On phones, the STUDIO / TALENTS / SERVICES / GALLERY panels (`NavPreviewModal`) have no entry point. GALLERY was the only phone link that jumped to the project stack.
+
+### UNPROVEN
+- Real iOS Safari and Android Chrome (Chromium emulation only).
+
+### Next action
+- Decide whether phones need another way into the project stack (the "See What's Included" link is the only nearby cue).
+
 ## Round 7: removed the bottom project index strip
 
 Removed the "Darkroom Project Index" nav (prev/next arrows plus MATERIAL · AGENTWORKS · PROMPTWORKS LIBRA · OSMOLALITY · VIDIOAI · SIDEKICK) from the bottom of the hero (`src/components/StudioHero.tsx`). Projects stay reachable by scrolling the stack. Correction: Left/Right arrow keys only work inside the case-study drawer, not on the stack.

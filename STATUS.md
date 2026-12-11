@@ -1,6 +1,37 @@
-# Status — hero / darkroom cards: rounded corners, warm shadow (2026-12-11)
+# Status — dusk transition into the darkroom, roomier phone hero (2026-12-11)
 
 Branch `claude/epic-dijkstra-cboyx6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 12: hero -> darkroom background transition, roomier phone hero
+
+### Background transition (`computeDuskTransition` in `src/utils/carouselMath.ts`, wired in `StudioHero.tsx`)
+Before: one black layer faded over the whole room (flat brown-grey dim, then black). Now, over the hero phase:
+- Camera push: the sunlit room scales up to 1.16x around the stack.
+- Setting sun: window shadows climb the wall and stretch (`--dusk`, applied with CSS `translate`/`scale` so the sun parallax `transform` is untouched).
+- Dark closes in from the edges: a multiplied radial falloff (warm pool -> umber -> black) shrinks onto the stack; solid black only finishes the last stretch (tExpand 0.6-0.98), darkroom keylight/grain come in after (0.55-1).
+- Reduced motion: unchanged plain fade.
+
+### Phone hero (`StudioHero.tsx`, `computeHeroViewportMetrics`)
+- Headline and offer spread evenly between header and stack (`justify-evenly`) instead of a centred cluster with ~140-170px empty bands above and below.
+- Offer grows with screen height (0 at 640px tall, full at 860px): price 0.9x -> 1.1x headline, body 15 -> 16.5px, eyebrow 11 -> 12.5px, CTA 1.2 -> 1.35 scale. Offer block uses full content width (was capped at 340px).
+- Three whole cards kept (Round "fit the phone hero cards").
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Transition frames, desktop + phone | Playwright frame sheets `scratchpad/fr/transition-desk.png`, `transition-phone.png` (before: `sheet-before-*.png`); videos `scratchpad/vid/transition-desk.mp4`, `transition-phone.mp4` |
+| Phone layout spread | Playwright rects at 390x750: headline top 190 -> 136, empty band above stack 98px -> 72px; at 430x860: 233 -> 160 and 141 -> 97 (`scratchpad/phonelay.cjs`); sheet `scratchpad/shots/phone-before-after.png` |
+| Typecheck, lint, tests | `tsc` exit 0; `npm run lint` exit 0; `npm test` 29 pass (new dusk test); `npm run test:e2e -- --trace off` 14 pass, 0 fail |
+
+### UNPROVEN
+- Scroll smoothness on real phones: the falloff layer repaints a full-screen gradient each scroll frame during the hero phase. Fine in desktop Chromium; not measured on a device.
+- Real iOS Safari / Android Chrome.
+
+### Locks touched
+- None.
+
+### Next action
+- Scroll it on a real phone; if it stutters, switch the falloff to a pre-rendered scaled layer.
 
 ## Round 11: desktop side cards back to square
 

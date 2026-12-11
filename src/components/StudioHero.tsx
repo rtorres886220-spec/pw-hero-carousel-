@@ -15,6 +15,7 @@ import { useWordmarkFit } from '../hooks/useWordmarkFit';
 import {
   clampProgress,
   computeDepthStackEntryTransform,
+  computeDuskTransition,
   computeHeroStageLayout,
   computeHeroViewportMetrics,
   computeHeroWingCardTransform,
@@ -144,6 +145,8 @@ export default function StudioHero({
   const backdropContainerRef = useRef<HTMLDivElement | null>(null);
   const darkBackdropRef = useRef<HTMLDivElement | null>(null);
   const darkAtmosphereRef = useRef<HTMLDivElement | null>(null);
+  const duskIrisRef = useRef<HTMLDivElement | null>(null);
+  const lastDuskKeyRef = useRef<string>('');
   const vignetteRef = useRef<HTMLDivElement | null>(null);
   const camera3DRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -394,12 +397,57 @@ export default function StudioHero({
         }
       }
 
-      if (darkBackdropRef.current) {
-        darkBackdropRef.current.style.opacity = phases.tExpand.toFixed(4);
-      }
-
-      if (darkAtmosphereRef.current) {
-        darkAtmosphereRef.current.style.opacity = phases.tExpand.toFixed(4);
+      // Dusk: the camera pushes into the room, the window light stretches and
+      // warms, and the dark closes in from the edges onto the stack.
+      const stackCx = viewW * 0.5;
+      const stackCy =
+        viewH * 0.5 +
+        layout.currentY -
+        layout.fullH * layout.currentScale * 0.12;
+      const dusk = computeDuskTransition(
+        phases.tExpand,
+        viewW,
+        viewH,
+        stackCx,
+        stackCy,
+        reducedMotion
+      );
+      const duskKey = `${phases.tExpand.toFixed(4)}|${viewW}|${viewH}|${stackCy.toFixed(1)}|${reducedMotion ? 1 : 0}`;
+      if (duskKey !== lastDuskKeyRef.current) {
+        lastDuskKeyRef.current = duskKey;
+        const backdropEl = backdropContainerRef.current;
+        if (backdropEl) {
+          backdropEl.style.transformOrigin = `${stackCx.toFixed(1)}px ${stackCy.toFixed(1)}px`;
+          backdropEl.style.transform =
+            dusk.roomScale === 1 ? '' : `scale(${dusk.roomScale.toFixed(4)})`;
+          backdropEl.style.setProperty('--dusk', dusk.dusk.toFixed(4));
+        }
+        const irisEl = duskIrisRef.current;
+        if (irisEl) {
+          if (dusk.irisOpacity <= 0.001) {
+            irisEl.style.opacity = '0';
+          } else {
+            const r = dusk.irisRadius;
+            const f = dusk.irisFeather;
+            const d = dusk.dusk;
+            const outer = r + f;
+            const pct = (px: number) => `${((px / outer) * 100).toFixed(2)}%`;
+            // Wider than tall on landscape screens, like the cards it lands on
+            const aspect = Math.min(1.45, Math.max(1, viewW / viewH));
+            // Multiplied over the room: a soft warm pool, umber falloff, black
+            const poolG = Math.round(255 - 22 * d);
+            const poolB = Math.round(255 - 58 * d);
+            irisEl.style.opacity = dusk.irisOpacity.toFixed(4);
+            irisEl.style.background = `radial-gradient(ellipse ${(outer * aspect).toFixed(1)}px ${outer.toFixed(1)}px at ${stackCx.toFixed(1)}px ${stackCy.toFixed(1)}px, rgb(255 ${poolG} ${poolB}) 0%, rgb(255 ${poolG} ${poolB}) ${pct(r)}, rgb(176 140 108) ${pct(r + f * 0.3)}, rgb(74 56 42) ${pct(r + f * 0.62)}, rgb(14 10 8) ${pct(r + f * 0.88)}, rgb(0 0 0) 100%)`;
+          }
+        }
+        if (darkBackdropRef.current) {
+          darkBackdropRef.current.style.opacity = dusk.blackOpacity.toFixed(4);
+        }
+        if (darkAtmosphereRef.current) {
+          darkAtmosphereRef.current.style.opacity =
+            dusk.atmosphereOpacity.toFixed(4);
+        }
       }
 
       if (vignetteRef.current) {
@@ -1043,6 +1091,13 @@ export default function StudioHero({
       <div className="sticky top-0 w-full h-dvh overflow-hidden flex flex-col justify-between [contain:layout_paint]">
         <SunlitStudioBackdrop containerRef={backdropContainerRef} />
 
+        {/* Dusk iris: multiplied over the room, closes the light onto the stack */}
+        <div
+          ref={duskIrisRef}
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none z-[1] opacity-0 mix-blend-multiply"
+        />
+
         {/* Continuous Background Transition Layer (Warm Ivory Daylight -> #000000) */}
         <div
           ref={darkBackdropRef}
@@ -1094,16 +1149,24 @@ export default function StudioHero({
             paddingRight: `${viewportMetrics.marginX}px`,
           }}
         >
-          <div ref={topBlockWrapperRef} className="w-full flex items-center">
+          <div
+            ref={topBlockWrapperRef}
+            className={`w-full flex ${
+              viewportMetrics.isPhoneLayout ? 'items-stretch' : 'items-center'
+            }`}
+          >
             <div
               className={`w-full flex ${
                 viewportMetrics.isPhoneLayout
-                  ? 'flex-col items-start'
+                  ? 'flex-col items-start justify-evenly'
                   : 'flex-row items-end justify-between'
               }`}
               style={
                 viewportMetrics.isPhoneLayout
-                  ? { rowGap: '28px' }
+                  ? // Phones: spread the headline and offer through the wall
+                    // between the header and the stack (whose rear cards rise
+                    // ~1/4 card above the strip) instead of a centred cluster.
+                    { rowGap: '20px', paddingBottom: '28px' }
                   : {
                       columnGap: `${Math.max(8, Math.round(24 * viewportMetrics.stageScale))}px`,
                     }
@@ -1113,10 +1176,12 @@ export default function StudioHero({
 
               <div
                 ref={conversionBlockRef}
-                className="min-w-0 flex-1 flex flex-col items-start text-left pointer-events-auto"
+                className={`min-w-0 ${
+                  viewportMetrics.isPhoneLayout ? 'flex-none' : 'flex-1'
+                } flex flex-col items-start text-left pointer-events-auto`}
                 style={
                   viewportMetrics.isPhoneLayout
-                    ? { maxWidth: '340px' }
+                    ? { maxWidth: '100%' }
                     : {
                         maxWidth: `${Math.round(486 * viewportMetrics.conversionScale)}px`,
                         marginRight: `${Math.round(28 * viewportMetrics.stageScale)}px`,

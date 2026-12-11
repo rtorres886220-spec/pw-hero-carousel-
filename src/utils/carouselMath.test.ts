@@ -11,6 +11,7 @@ import {
   computeDepthStackEntryTransform,
   computeDepthStackSettledFrame,
   PHONE_LAYOUT_MAX_WIDTH,
+  computeDuskTransition,
   computeHeroStageLayout,
   computeHeroStageScale,
   computeHeroViewportMetrics,
@@ -417,4 +418,30 @@ test('computeHeroViewportMetrics maintains proportional ratios, $150 half-headli
 test('formatIndexFraction pads zero cleanly even for double digits', () => {
   assert.equal(formatIndexFraction(0, 7), '01 / 07');
   assert.equal(formatIndexFraction(9, 12), '10 / 12');
+});
+
+test('computeDuskTransition opens on the hero, closes onto the stack, ends black', () => {
+  const [w, h, cx, cy] = [1440, 900, 720, 520];
+  const start = computeDuskTransition(0, w, h, cx, cy, false);
+  assert.equal(start.irisOpacity, 0);
+  assert.equal(start.blackOpacity, 0);
+  assert.equal(start.roomScale, 1);
+  // At rest the lit pool reaches every corner
+  assert.ok(start.irisRadius >= Math.hypot(cx, h - cy) - 0.01);
+
+  const mid = computeDuskTransition(0.5, w, h, cx, cy, false);
+  assert.ok(mid.irisRadius < start.irisRadius && mid.irisOpacity === 1);
+  assert.ok(mid.roomScale > 1 && mid.dusk > 0);
+  assert.ok(mid.blackOpacity === 0, 'solid black waits until the pool has closed');
+
+  const end = computeDuskTransition(1, w, h, cx, cy, false);
+  assert.equal(end.blackOpacity, 1);
+  assert.equal(end.atmosphereOpacity, 1);
+  assert.ok(end.irisRadius <= Math.min(w, h) * 0.26 + 0.01);
+
+  // Reduced motion: plain fade, no camera push or moving light
+  const reduced = computeDuskTransition(0.5, w, h, cx, cy, true);
+  assert.equal(reduced.roomScale, 1);
+  assert.equal(reduced.irisOpacity, 0);
+  assert.equal(reduced.blackOpacity, 0.5);
 });

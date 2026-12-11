@@ -275,6 +275,79 @@ export function computeUnifiedStagePhases(
   };
 }
 
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+export interface DuskTransitionState {
+  /** Camera push into the sunlit room (scale around the stack). */
+  roomScale: number;
+  /** 0..1 setting-sun amount: stretches and warms the window light. */
+  dusk: number;
+  /** Radius of the lit pool around the stack, in px. */
+  irisRadius: number;
+  /** Soft edge between the lit pool and the dark, in px. */
+  irisFeather: number;
+  irisOpacity: number;
+  /** Solid darkroom black over everything (finishes the close). */
+  blackOpacity: number;
+  /** Darkroom keylight and grain. */
+  atmosphereOpacity: number;
+}
+
+/**
+ * Hero -> darkroom background choreography. Instead of the room dimming in
+ * place, the camera pushes into the room, the window light stretches and
+ * warms like a setting sun, and the dark closes in from the edges onto the
+ * stack before the darkroom takes over.
+ *
+ * `tExpand` is the hero phase (0 hero, 1 darkroom); (cx, cy) is the stack's
+ * on-screen centre, where the last light lands.
+ */
+export function computeDuskTransition(
+  tExpand: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  cx: number,
+  cy: number,
+  reducedMotion: boolean
+): DuskTransitionState {
+  const e = clamp01(tExpand);
+  const farX = Math.max(cx, viewportWidth - cx);
+  const farY = Math.max(cy, viewportHeight - cy);
+  const openRadius = Math.hypot(farX, farY);
+
+  if (reducedMotion) {
+    return {
+      roomScale: 1,
+      dusk: 0,
+      irisRadius: openRadius,
+      irisFeather: 0,
+      irisOpacity: 0,
+      blackOpacity: e,
+      atmosphereOpacity: e,
+    };
+  }
+
+  const close = smoothstep(0.04, 0.84, e);
+  const closedRadius = Math.max(
+    96,
+    Math.min(viewportWidth, viewportHeight) * 0.26
+  );
+  const irisRadius = openRadius + (closedRadius - openRadius) * close;
+
+  return {
+    roomScale: 1 + 0.16 * smoothstep(0, 1, e),
+    dusk: smoothstep(0, 0.7, e),
+    irisRadius,
+    irisFeather: Math.max(140, irisRadius * 0.95),
+    irisOpacity: smoothstep(0, 0.06, e),
+    blackOpacity: smoothstep(0.6, 0.98, e),
+    atmosphereOpacity: smoothstep(0.55, 1, e),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Unified proportional hero stage scaling (1440 × 900 reference canvas)
 // ---------------------------------------------------------------------------
@@ -347,20 +420,24 @@ export function computeHeroViewportMetrics(
     // line, indented "DEVELOPMENT", is ~8.6em) and the offer sits below it.
     const contentW = Math.max(1, viewportWidth - marginX * 2);
     const headlineFontPx = Math.round(Math.min(48, contentW / 8.6) * 100) / 100;
+    // Taller phones have wall to spare above the strip: grow the offer into it
+    // (0 at 640px tall, full at 860px) instead of leaving a small block adrift.
+    const roomy = clamp01((viewportHeight - 640) / 220);
+    const round2 = (v: number) => Math.round(v * 100) / 100;
     return {
       stageScale,
       headerScale,
       conversionScale,
       marginX,
       headlineFontPx,
-      priceFontPx: Math.round(headlineFontPx * 0.9 * 100) / 100,
-      eyebrowFontPx: 11,
-      bodyFontPx: 15,
-      ctaFontPx: 12.5,
+      priceFontPx: round2(headlineFontPx * (0.9 + 0.2 * roomy)),
+      eyebrowFontPx: round2(11 + 1.5 * roomy),
+      bodyFontPx: round2(15 + 1.5 * roomy),
+      ctaFontPx: round2(12.5 + 1 * roomy),
       watermarkFontPx,
       watermarkCapHeightPx,
       watermarkBottomPadPx,
-      ctaScale: 1.2,
+      ctaScale: round2(1.2 + 0.15 * roomy),
       isPhoneLayout,
     };
   }

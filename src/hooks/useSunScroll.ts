@@ -7,8 +7,18 @@ import {
 } from '../utils/smoothScroll';
 
 /**
- * Drives `:root`'s `--sun` CSS custom property from 0 (top of page) to 1
- * (bottom of page) via requestAnimationFrame. Freezes `--sun` at 0 when
+ * Steps for the `:root` copy of `--sun`. Every element inherits it, so each
+ * write restyles the whole page; 1/16 steps move the shadows that read it
+ * (at most 4.2px over the page, under 8-12px of blur) by 0.26px, which
+ * does not show.
+ */
+const ROOT_SUN_STEPS = 16;
+
+/**
+ * Drives `--sun` from 0 (top of page) to 1 (bottom of page) via
+ * requestAnimationFrame. The window-shadow layers (`.sun-layer`) get the exact
+ * value on themselves every frame; `:root` gets it in coarse steps so the page
+ * is not restyled on every scroll frame. Freezes `--sun` at 0 when
  * `prefers-reduced-motion: reduce` is active.
  */
 export function useSunScroll(syncKey?: string): void {
@@ -23,13 +33,25 @@ export function useSunScroll(syncKey?: string): void {
     let maxScroll = 0;
     let rafId: number | null = null;
     let lastSunStr = '';
+    let lastRootSunStr = '';
+    // Live collection: backdrops that mount later are picked up on their own.
+    const sunLayers = document.getElementsByClassName('sun-layer');
 
     const writeSun = (value: number) => {
       const clamped = clamp01(value);
       const nextStr = clamped === 0 ? '0' : clamped === 1 ? '1' : clamped.toFixed(4);
       if (nextStr !== lastSunStr) {
-        root.style.setProperty('--sun', nextStr);
         lastSunStr = nextStr;
+        for (let i = 0; i < sunLayers.length; i += 1) {
+          (sunLayers[i] as HTMLElement).style.setProperty('--sun', nextStr);
+        }
+      }
+      const rootStr = String(
+        Math.round(clamped * ROOT_SUN_STEPS) / ROOT_SUN_STEPS
+      );
+      if (rootStr !== lastRootSunStr) {
+        root.style.setProperty('--sun', rootStr);
+        lastRootSunStr = rootStr;
       }
     };
 

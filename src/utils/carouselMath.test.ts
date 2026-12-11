@@ -20,6 +20,7 @@ import {
   computeUnifiedStagePhases,
   formatIndexFraction,
   invertCardDwellCurve,
+  isHeroWingSlotShown,
   mapCardIndexToScrollY,
   mapScrollYToTimeline,
   normalizeWheelDelta,
@@ -338,6 +339,33 @@ test('computeHeroStageLayout reserves bottom wordmark space and centers when exp
   const expanded = computeHeroStageLayout(1440, 900, 1);
   assert.equal(expanded.currentScale, 1);
   assert.equal(expanded.currentY, 0);
+});
+
+test('phone hero strip shows three whole cards inside the side margins', () => {
+  for (const [w, h] of [
+    [320, 568],
+    [360, 740],
+    [390, 664],
+    [412, 839],
+    [430, 932],
+    [599, 900],
+  ]) {
+    const layout = computeHeroStageLayout(w, h, 0, 26);
+    const { marginX } = computeHeroViewportMetrics(w, h);
+    const cardW = layout.fullW * layout.currentScale;
+    // Wing cards sit one card width apart, so prev, centre and next span 3 widths
+    const left = w / 2 - cardW * 1.5;
+    const right = w / 2 + cardW * 1.5;
+    assert.ok(left >= marginX - 0.01, `${w}px: strip starts at ${left}`);
+    assert.ok(right <= w - marginX + 0.01, `${w}px: strip ends at ${right}`);
+    // ...and fills the content width to within a pixel per card
+    assert.ok(right - left >= w - marginX * 2 - 3, `${w}px: strip only ${right - left}px`);
+
+    assert.ok(isHeroWingSlotShown(-1, w) && isHeroWingSlotShown(1, w));
+    assert.ok(!isHeroWingSlotShown(-2, w) && !isHeroWingSlotShown(2, w));
+  }
+  // Wider screens keep the full strip
+  assert.ok(isHeroWingSlotShown(5, PHONE_LAYOUT_MAX_WIDTH));
 });
 
 test('computeHeroViewportMetrics maintains proportional ratios, $150 half-headline hierarchy, and 60-70px desktop watermark cap height', () => {

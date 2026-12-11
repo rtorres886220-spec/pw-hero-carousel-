@@ -1,3 +1,35 @@
+# Status — mobile hero: brighter room, cards fit, smoother scroll (2026-12-11)
+
+Branch `claude/sharp-cori-d5rejh`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 7: phone hero
+
+### PROVEN
+
+| Claim | Evidence |
+| --- | --- |
+| Hero cards fit the screen on phones | `scratchpad/rects.cjs` (Playwright, card rects at scroll 0). Before: cards from -225 to 615px on a 390px iPhone 13, and the side cards clipped on a 320px iPhone SE. After: two wing cards at 21–137 and 253–369 (iPhone 13), 21–114 and 206–299 (SE), 21–151 and 280–409 (430px Pro Max), with the centre stack between them. New unit test checks 320–599px widths |
+| Phone backdrop is brighter, window light kept | Mean grey level of 390×664 hero screenshots (`scratchpad/lum.py`): whole frame 191.4 → 203.4, top-right 222.2 → 231.7, lower-left 202.6 → 224.2, left edge 193.8 → 220.8. Window-shadow canvases still drawn (opacity .16/.24 → .14/.21) |
+| Scrolling drops fewer frames | `scratchpad/perf.cjs`: iPhone 13 emulation, 4× CPU slowdown, 8 touch swipes through hero and deck. Frames over 20ms: 104 / 123 / 104 of ~480 before; 28 / 39 / 32 / 35 / 26 of ~525 after. Long-animation-frame time: 605–691ms before, 0–225ms after |
+| Cause of the jank | Trace: `--sun` was written to `:root` every frame, restyling all ~451 elements (UpdateLayoutTree 3630ms → 1400ms after the fix) |
+| Deck no longer snaps under a resting finger | `scratchpad/hold.cjs`: drag 250px into the deck and hold 700ms. Old build moved the page 241px while the finger was down; new build holds still, then snaps on release |
+| Nothing else broke | `npx tsc --noEmit -p .` exit 0; `npm run lint` exit 0; `npm test` 28 pass; `npm run test:e2e -- --trace off` 13 pass |
+
+### What changed
+- `src/utils/carouselMath.ts`: on phones (<600px) the hero strip is sized so prev, centre and next fill the width between the 20px margins; `isHeroWingSlotShown` hides the outer copies (offset ±2…±5).
+- `src/index.css`: `@media (max-width: 599px)` keylight widened and lightened, daylight shaft's dark tail lifted, window shadows slightly lighter.
+- `src/hooks/useSunScroll.ts` + `SunlitStudioBackdrop.tsx`: the two window-shadow layers get the exact `--sun` on themselves each frame; `:root` gets it in 1/16 steps (0.26px of shadow drift per step).
+- `src/components/StudioHero.tsx`: the deck snap waits until all fingers are off the screen.
+
+### UNPROVEN
+- Real iOS Safari and Android Chrome feel (momentum, address-bar collapse). Measured only in Chromium phone emulation.
+
+### Note
+- On phones the hero's PromptWorks Studio Flagship card (offset -2) is no longer shown; it was a 15px sliver at the edge before. It is still reachable through Prev/Next in the Terra Studio drawer.
+
+### Next action
+- Open the deployed preview on a real phone and swipe through hero → deck once.
+
 # Status — full case-study pages inside the site (2026-12-09)
 
 Branch `claude/busy-bohr-yxfor6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.

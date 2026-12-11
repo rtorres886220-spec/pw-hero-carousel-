@@ -64,7 +64,6 @@ export interface NavModalInfo {
 
 interface PricingTier {
   id: string;
-  kicker: string;
   title: string;
   priceDisplay: string;
   priceIsNumeric: boolean;
@@ -287,11 +286,10 @@ export const FIELD_NOTE_CARDS: readonly FieldNoteCardItem[] = [
 export const PRICING_TIERS: readonly PricingTier[] = [
   {
     id: 'launch-special',
-    kicker: '01 · Special',
     title: 'Launch Special',
     priceDisplay: '$150',
     priceIsNumeric: true,
-    priceNote: 'Limited special · One-time',
+    priceNote: 'One-time',
     description:
       'A focused single-page digital presence crafted to establish immediate editorial clarity.',
     deliverables: [
@@ -300,15 +298,14 @@ export const PRICING_TIERS: readonly PricingTier[] = [
       'Mobile-responsive layout',
       'Fast turnaround delivery',
     ],
-    ctaLabel: 'Claim the launch special',
+    ctaLabel: 'Claim this offer',
   },
   {
     id: 'studio-website',
-    kicker: '02 · Starting',
     title: 'Studio Website',
     priceDisplay: '$397',
     priceIsNumeric: true,
-    priceNote: 'Starting at · Project scope',
+    priceNote: 'Starting at',
     description:
       'A multi-section editorial website engineered with refined motion and balanced hierarchy.',
     deliverables: [
@@ -322,18 +319,17 @@ export const PRICING_TIERS: readonly PricingTier[] = [
   },
   {
     id: 'custom-flagship',
-    kicker: '03 · Bespoke',
     title: 'Custom Flagship',
     priceDisplay: 'Contact Us',
     priceIsNumeric: false,
-    priceNote: 'Tailored quote · Full scope',
+    priceNote: 'Tailored quote',
     description:
       'End-to-end interactive architecture, art direction, and tailored creative production.',
     deliverables: [
       'Full-scale digital flagship',
       'Interactive 3D & art direction',
       'Dedicated studio partnership',
-      'Custom scope & timeline',
+      'Scope & timeline set with you',
     ],
     ctaLabel: 'Request a quote',
   },

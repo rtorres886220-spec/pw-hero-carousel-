@@ -2,18 +2,11 @@ import { m, useReducedMotion } from 'framer-motion';
 import {
   EDITORIAL_EASE,
   PRICING_TIERS,
-  STUDIO_EMAIL,
   type NavActionKey,
 } from '../data/studioData';
-import { PrismaticActionLink } from './PrismaticContactButton';
+import { PrismaticActionButton } from './PrismaticContactButton';
 import StudioHeader from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
-
-function buildTierMailto(tier: (typeof PRICING_TIERS)[number]): string {
-  const price = tier.priceIsNumeric ? ` (${tier.priceDisplay})` : '';
-  const subject = `${tier.title}${price} — project inquiry`;
-  return `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(subject)}`;
-}
 
 interface PricesPageProps {
   onBackHome: () => void;
@@ -107,8 +100,7 @@ export default function PricesPage({
               }`}
             >
               <div>
-                <div className="flex items-center justify-between gap-4 font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink/80">
-                  <span>{tier.kicker}</span>
+                <div className="font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink/80">
                   <span>{tier.title}</span>
                 </div>
 
@@ -143,11 +135,10 @@ export default function PricesPage({
                 </ul>
 
                 <div className="mt-7">
-                  <PrismaticActionLink
-                    href={buildTierMailto(tier)}
+                  <PrismaticActionButton
                     label={tier.ctaLabel}
                     icon="arrow-right"
-                    external={false}
+                    onClick={() => onNavSelect('CONTACT')}
                   />
                 </div>
               </div>
@@ -170,12 +161,13 @@ export default function PricesPage({
             Custom Inquiry · Bespoke builds, motion direction &amp; ongoing
             partnerships
           </span>
-          <a
-            href={`mailto:${STUDIO_EMAIL}`}
-            className="min-h-[36px] inline-flex items-center text-ink tracking-[0.02em] whitespace-nowrap underline underline-offset-4 decoration-ink/30 hover:decoration-ink transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+          <button
+            type="button"
+            onClick={() => onNavSelect('CONTACT')}
+            className="min-h-[36px] inline-flex items-center text-ink tracking-[0.02em] whitespace-nowrap underline underline-offset-4 decoration-ink/30 hover:decoration-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
           >
-            {STUDIO_EMAIL}
-          </a>
+            Contact the studio
+          </button>
         </m.footer>
       </div>
     </section>

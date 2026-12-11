@@ -841,3 +841,43 @@ test('on a phone the outer hero cards take turns with the inner ones on a timer,
   }
   await page.context().close();
 });
+
+test('the darkroom shows the front card name with a ™ under the stack, hidden on the hero', async () => {
+  for (const viewport of [DESKTOP, { width: 390, height: 750 }]) {
+    const page = await openPage(viewport);
+    const readCaption = () =>
+      page.evaluate(() => {
+        const el = Array.from(document.querySelectorAll('p')).find((p) =>
+          p.querySelector('.trademark-mark')
+        )!;
+        // Front card: the visible, fully opaque card with the highest z-index
+        const front = Array.from(
+          document.querySelectorAll<HTMLElement>('#field-notes-carousel button')
+        )
+          .filter(
+            (b) => b.style.display === 'block' && parseFloat(b.style.opacity) > 0.99
+          )
+          .sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0];
+        return {
+          text: el.textContent,
+          opacity: parseFloat(getComputedStyle(el).opacity),
+          top: el.getBoundingClientRect().top,
+          frontBottom: front ? front.getBoundingClientRect().bottom : null,
+        };
+      });
+
+    const hero = await readCaption();
+    assert.ok(hero.opacity < 0.01, `caption visible on the hero (${hero.opacity})`);
+
+    for (const index of [FIELD_NOTE_CARDS.length - 1, FIELD_NOTE_CARDS.length - 2, 0]) {
+      await scrollToCard(page, index);
+      await page.waitForTimeout(150);
+      const cap = await readCaption();
+      assert.equal(cap.text, `${FIELD_NOTE_CARDS[index].title}™`);
+      assert.ok(cap.opacity > 0.95, `caption faint at card ${index}: ${cap.opacity}`);
+      assert.ok(cap.frontBottom !== null && cap.top > cap.frontBottom, 'caption is not under the front card');
+      assert.ok(cap.top < viewport.height, 'caption below the screen');
+    }
+    await page.context().close();
+  }
+});

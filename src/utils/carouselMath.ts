@@ -275,6 +275,62 @@ export function computeUnifiedStagePhases(
   };
 }
 
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+export interface DuskTransitionState {
+  /** Slight camera push into the sunlit room (scale around the stack). */
+  roomScale: number;
+  /** 0..1 setting-sun amount: the window light drifts up and lengthens. */
+  dusk: number;
+  /** Room brightness kept at the stack (1 = untouched, 0 = black). */
+  centerLevel: number;
+  /** Room brightness kept at the screen edges. */
+  edgeLevel: number;
+  /** Solid darkroom black over everything (finishes the close). */
+  blackOpacity: number;
+  /** Darkroom keylight and grain. */
+  atmosphereOpacity: number;
+}
+
+/**
+ * Hero -> darkroom background. Reserved on purpose: the room dims in neutral
+ * tones, a touch faster at the edges than at the stack (never brighter than
+ * the room itself), while the camera eases in slightly and the window light
+ * drifts like a lowering sun. Solid black only finishes the last stretch.
+ *
+ * `tExpand` is the hero phase (0 hero, 1 darkroom).
+ */
+export function computeDuskTransition(
+  tExpand: number,
+  reducedMotion: boolean
+): DuskTransitionState {
+  const e = clamp01(tExpand);
+
+  if (reducedMotion) {
+    return {
+      roomScale: 1,
+      dusk: 0,
+      centerLevel: 1,
+      edgeLevel: 1,
+      blackOpacity: e,
+      atmosphereOpacity: e,
+    };
+  }
+
+  const dim = smoothstep(0, 0.9, e);
+  return {
+    roomScale: 1 + 0.06 * smoothstep(0, 1, e),
+    dusk: smoothstep(0, 0.8, e),
+    centerLevel: 1 - 0.7 * dim,
+    edgeLevel: 1 - 0.88 * dim,
+    blackOpacity: smoothstep(0.6, 0.98, e),
+    atmosphereOpacity: smoothstep(0.55, 1, e),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Unified proportional hero stage scaling (1440 × 900 reference canvas)
 // ---------------------------------------------------------------------------
@@ -347,20 +403,24 @@ export function computeHeroViewportMetrics(
     // line, indented "DEVELOPMENT", is ~8.6em) and the offer sits below it.
     const contentW = Math.max(1, viewportWidth - marginX * 2);
     const headlineFontPx = Math.round(Math.min(48, contentW / 8.6) * 100) / 100;
+    // Taller phones have wall to spare above the strip: grow the offer into it
+    // (0 at 640px tall, full at 860px) instead of leaving a small block adrift.
+    const roomy = clamp01((viewportHeight - 640) / 220);
+    const round2 = (v: number) => Math.round(v * 100) / 100;
     return {
       stageScale,
       headerScale,
       conversionScale,
       marginX,
       headlineFontPx,
-      priceFontPx: Math.round(headlineFontPx * 0.9 * 100) / 100,
-      eyebrowFontPx: 11,
-      bodyFontPx: 15,
-      ctaFontPx: 12.5,
+      priceFontPx: round2(headlineFontPx * (0.9 + 0.2 * roomy)),
+      eyebrowFontPx: round2(11 + 1.5 * roomy),
+      bodyFontPx: round2(15 + 1.5 * roomy),
+      ctaFontPx: round2(12.5 + 1 * roomy),
       watermarkFontPx,
       watermarkCapHeightPx,
       watermarkBottomPadPx,
-      ctaScale: 1.2,
+      ctaScale: round2(1.2 + 0.15 * roomy),
       isPhoneLayout,
     };
   }
@@ -584,6 +644,35 @@ export function computeDepthStackSettledFrame(
   const fittedFrontBottom = (bandTop + bandBottom) / 2 + (stackH * targetScale) / 2;
   const targetY = fittedFrontBottom - (deckH * targetScale) / 2 - viewportHeight / 2;
   return { targetY, targetScale };
+}
+
+/** Gap between the settled front card and the project name under it. */
+const DEPTH_STACK_CAPTION_GAP_PX = 26;
+
+/**
+ * Screen y where the project name sits under the settled darkroom stack:
+ * just below the front card's bottom edge, in the deck's own framing
+ * (same deck width rule as computeDepthStackEntryTransform).
+ */
+export function computeDepthStackCaptionTop(
+  viewportWidth: number,
+  viewportHeight: number,
+  bandTop: number,
+  bandBottom: number
+): number {
+  const deckW =
+    viewportWidth < PHONE_LAYOUT_MAX_WIDTH
+      ? viewportWidth - 40
+      : Math.min(560, Math.max(280, viewportWidth * 0.5));
+  const deckH = (deckW * 9) / 16;
+  const { targetY, targetScale } = computeDepthStackSettledFrame(
+    viewportHeight,
+    deckH,
+    bandTop,
+    bandBottom
+  );
+  const frontBottom = viewportHeight / 2 + targetY + (deckH * targetScale) / 2;
+  return frontBottom + DEPTH_STACK_CAPTION_GAP_PX;
 }
 
 export function computeDepthStackEntryTransform(

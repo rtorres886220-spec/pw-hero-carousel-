@@ -1,6 +1,92 @@
-# Status — hero / darkroom cards: rounded corners, warm shadow (2026-12-11)
+# Status — darkroom project names, new Material image (2026-12-11)
 
 Branch `claude/epic-dijkstra-cboyx6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 14: front-card name under the darkroom stack; new Material image
+
+### Name caption (`StudioHero.tsx`, `computeDepthStackCaptionTop` in `carouselMath.ts`, `.trademark-mark` in `index.css`)
+- Under the settled stack, centred, 26px below the front card: the front card's title plus ™ (white, Geist light 200, the face used for $150; 34px desktop, 24px phone).
+- Fades in as the stack lands (heroT 0.86-1), dips out between cards so the name swaps while hidden. Hidden on the hero. `aria-hidden` (the existing live region already announces the project).
+- Mark choice: ™ (unregistered trademark). ® only after a name is registered; © covers creative works, not names.
+
+### Material image (`public/assets/work/material-poster.webp`)
+- Old: raw screenshot of the showcase doc page (sidebar nav, empty right column, feed row cut off at the bottom edge).
+- New: 16:9 poster composed from the Material showcase page itself (`public/assets/showcase/material.html`, its own fonts and components): Material lockup, headline, sub and CTA left; the "What lands in your feed" panel right. Rendered at 2x and downsampled to 1376x768 to match the other posters. Script: `scratchpad/poster.cjs`.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Caption shows the right name + ™ under the front card, hidden on the hero | New e2e test (desktop 1440x900 and phone 390x750, cards front/next/last); screenshots `scratchpad/shots/cap-desk-c0.png`, `cap-phone-c1.png` |
+| Material poster renders on the card | Screenshot `scratchpad/shots/cap-desk-c0.png` |
+| Typecheck, lint, tests | `tsc` exit 0; `npm run lint` exit 0; `npm test` 29 pass; `npm run test:e2e -- --trace off` 15 pass, 0 fail |
+
+### UNPROVEN
+- Real iOS Safari / Android Chrome.
+
+### Noted, not changed
+- Agentworks and Libra posters have a white band along their bottom edge (in the source images).
+- The Osmolality brand is written "Osmolality⁺" elsewhere; the caption uses the card title "Osmolality".
+
+### Locks touched
+- None.
+
+### Next action
+- Confirm none of the six names is a registered trademark (if one is, its mark should be ®).
+
+## Round 13: reserved background transition (replaces Round 12's light pool)
+
+Owner rejected Round 12's transition: bright round backlight and amber tones read as dramatic, not the site's quality. Now (`computeDuskTransition`, `StudioHero.tsx`):
+- No light pool, no warm colours. A neutral grey dim multiplied over the room, slightly deeper at the edges than at the stack; the stack area is never brighter than the room.
+- Camera push cut from 1.16x to 1.06x; window-light drift cut by about half (-40px / +16% on the near layer).
+- Solid black and darkroom atmosphere timing unchanged (0.6-0.98, 0.55-1). Reduced motion: plain fade.
+- Phone hero changes from Round 12 are kept.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| No pool / no amber in any frame | Playwright frame sheets `scratchpad/fr/r13-sheet-desk.png`, `r13-sheet-phone.png`; videos `scratchpad/vid/reserved-desk.mp4`, `reserved-phone.mp4` |
+| Dim never brightens the stack, ends black | Unit test `computeDuskTransition dims in neutral tones...` |
+| Typecheck, lint, tests | `tsc` exit 0; `npm run lint` exit 0; `npm test` 29 pass; `npm run test:e2e -- --trace off` 14 pass, 0 fail |
+
+### UNPROVEN
+- Real-device scroll smoothness (the dim layer still repaints a full-screen gradient per frame during the hero phase).
+
+### Locks touched
+- None.
+
+### Next action
+- Owner to check on a phone; say if the push or the edge darkening should be even subtler.
+
+## Round 12: hero -> darkroom background transition, roomier phone hero
+
+### Background transition (`computeDuskTransition` in `src/utils/carouselMath.ts`, wired in `StudioHero.tsx`)
+Before: one black layer faded over the whole room (flat brown-grey dim, then black). Now, over the hero phase:
+- Camera push: the sunlit room scales up to 1.16x around the stack.
+- Setting sun: window shadows climb the wall and stretch (`--dusk`, applied with CSS `translate`/`scale` so the sun parallax `transform` is untouched).
+- Dark closes in from the edges: a multiplied radial falloff (warm pool -> umber -> black) shrinks onto the stack; solid black only finishes the last stretch (tExpand 0.6-0.98), darkroom keylight/grain come in after (0.55-1).
+- Reduced motion: unchanged plain fade.
+
+### Phone hero (`StudioHero.tsx`, `computeHeroViewportMetrics`)
+- Headline and offer spread evenly between header and stack (`justify-evenly`) instead of a centred cluster with ~140-170px empty bands above and below.
+- Offer grows with screen height (0 at 640px tall, full at 860px): price 0.9x -> 1.1x headline, body 15 -> 16.5px, eyebrow 11 -> 12.5px, CTA 1.2 -> 1.35 scale. Offer block uses full content width (was capped at 340px).
+- Three whole cards kept (Round "fit the phone hero cards").
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Transition frames, desktop + phone | Playwright frame sheets `scratchpad/fr/transition-desk.png`, `transition-phone.png` (before: `sheet-before-*.png`); videos `scratchpad/vid/transition-desk.mp4`, `transition-phone.mp4` |
+| Phone layout spread | Playwright rects at 390x750: headline top 190 -> 136, empty band above stack 98px -> 72px; at 430x860: 233 -> 160 and 141 -> 97 (`scratchpad/phonelay.cjs`); sheet `scratchpad/shots/phone-before-after.png` |
+| Typecheck, lint, tests | `tsc` exit 0; `npm run lint` exit 0; `npm test` 29 pass (new dusk test); `npm run test:e2e -- --trace off` 14 pass, 0 fail |
+
+### UNPROVEN
+- Scroll smoothness on real phones: the falloff layer repaints a full-screen gradient each scroll frame during the hero phase. Fine in desktop Chromium; not measured on a device.
+- Real iOS Safari / Android Chrome.
+
+### Locks touched
+- None.
+
+### Next action
+- Scroll it on a real phone; if it stutters, switch the falloff to a pre-rendered scaled layer.
 
 ## Round 11: desktop side cards back to square
 

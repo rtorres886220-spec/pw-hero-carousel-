@@ -14,7 +14,9 @@ import { useReducedMotionRef } from '../hooks/useReducedMotionRef';
 import { useWordmarkFit } from '../hooks/useWordmarkFit';
 import {
   clampProgress,
+  computeDepthStackCaptionTop,
   computeDepthStackEntryTransform,
+  computeDuskTransition,
   computeHeroStageLayout,
   computeHeroViewportMetrics,
   computeHeroWingCardTransform,
@@ -144,6 +146,9 @@ export default function StudioHero({
   const backdropContainerRef = useRef<HTMLDivElement | null>(null);
   const darkBackdropRef = useRef<HTMLDivElement | null>(null);
   const darkAtmosphereRef = useRef<HTMLDivElement | null>(null);
+  const duskIrisRef = useRef<HTMLDivElement | null>(null);
+  const stackCaptionRef = useRef<HTMLParagraphElement | null>(null);
+  const lastDuskKeyRef = useRef<string>('');
   const vignetteRef = useRef<HTMLDivElement | null>(null);
   const camera3DRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -394,12 +399,44 @@ export default function StudioHero({
         }
       }
 
-      if (darkBackdropRef.current) {
-        darkBackdropRef.current.style.opacity = phases.tExpand.toFixed(4);
-      }
-
-      if (darkAtmosphereRef.current) {
-        darkAtmosphereRef.current.style.opacity = phases.tExpand.toFixed(4);
+      // Dusk: the room dims in neutral tones (a little more at the edges)
+      // while the camera eases in and the window light drifts.
+      const stackCx = viewW * 0.5;
+      const stackCy =
+        viewH * 0.5 +
+        layout.currentY -
+        layout.fullH * layout.currentScale * 0.12;
+      const dusk = computeDuskTransition(phases.tExpand, reducedMotion);
+      const duskKey = `${phases.tExpand.toFixed(4)}|${viewW}|${viewH}|${stackCy.toFixed(1)}|${reducedMotion ? 1 : 0}`;
+      if (duskKey !== lastDuskKeyRef.current) {
+        lastDuskKeyRef.current = duskKey;
+        const backdropEl = backdropContainerRef.current;
+        if (backdropEl) {
+          backdropEl.style.transformOrigin = `${stackCx.toFixed(1)}px ${stackCy.toFixed(1)}px`;
+          backdropEl.style.transform =
+            dusk.roomScale === 1 ? '' : `scale(${dusk.roomScale.toFixed(4)})`;
+          backdropEl.style.setProperty('--dusk', dusk.dusk.toFixed(4));
+        }
+        const dimEl = duskIrisRef.current;
+        if (dimEl) {
+          if (dusk.edgeLevel >= 0.999) {
+            dimEl.style.opacity = '0';
+          } else {
+            const level = (v: number) => {
+              const c = Math.round(255 * v);
+              return `rgb(${c} ${c} ${c})`;
+            };
+            dimEl.style.opacity = '1';
+            dimEl.style.background = `radial-gradient(ellipse farthest-corner at ${stackCx.toFixed(1)}px ${stackCy.toFixed(1)}px, ${level(dusk.centerLevel)} 0%, ${level(dusk.centerLevel)} 25%, ${level(dusk.edgeLevel)} 100%)`;
+          }
+        }
+        if (darkBackdropRef.current) {
+          darkBackdropRef.current.style.opacity = dusk.blackOpacity.toFixed(4);
+        }
+        if (darkAtmosphereRef.current) {
+          darkAtmosphereRef.current.style.opacity =
+            dusk.atmosphereOpacity.toFixed(4);
+        }
       }
 
       if (vignetteRef.current) {
@@ -645,6 +682,29 @@ export default function StudioHero({
             lastDeckPointerRef.current = entry.pointerEvents;
           }
         }
+      }
+
+      // Front card's name under the settled stack: fades in once the stack has
+      // landed, and dips out between cards so the name swaps while hidden.
+      const captionEl = stackCaptionRef.current;
+      if (captionEl) {
+        const landed = Math.min(1, Math.max(0, (timeline.heroT - 0.86) / 0.14));
+        const between = Math.abs(
+          timeline.cardProgress - Math.round(timeline.cardProgress)
+        );
+        const settledness = Math.max(0, 1 - between * 3.2);
+        const captionOpacity =
+          landed * landed * (3 - 2 * landed) * settledness;
+        const captionTop = computeDepthStackCaptionTop(
+          viewW,
+          viewH,
+          headerBottomRef.current + 8,
+          viewH - indexReserveRef.current
+        );
+        const lift = reducedMotion ? 0 : (1 - captionOpacity) * 6;
+        captionEl.style.opacity = captionOpacity.toFixed(4);
+        captionEl.style.transform = `translate3d(0, ${(captionTop + lift).toFixed(2)}px, 0)`;
+        captionEl.style.visibility = captionOpacity <= 0.005 ? 'hidden' : 'visible';
       }
 
       // Drive embedded 3D depth-stack cards directly 1:1 on the same animation frame
@@ -1043,6 +1103,13 @@ export default function StudioHero({
       <div className="sticky top-0 w-full h-dvh overflow-hidden flex flex-col justify-between [contain:layout_paint]">
         <SunlitStudioBackdrop containerRef={backdropContainerRef} />
 
+        {/* Dusk dim: neutral, multiplied over the room */}
+        <div
+          ref={duskIrisRef}
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none z-[1] opacity-0 mix-blend-multiply"
+        />
+
         {/* Continuous Background Transition Layer (Warm Ivory Daylight -> #000000) */}
         <div
           ref={darkBackdropRef}
@@ -1085,6 +1152,19 @@ export default function StudioHero({
           viewportMetrics={viewportMetrics}
         />
 
+        {/* Name of the project at the front of the darkroom stack */}
+        <p
+          ref={stackCaptionRef}
+          aria-hidden="true"
+          className="absolute top-0 left-0 right-0 z-[25] text-center text-white font-display display-hero-axis tracking-[-0.02em] leading-none whitespace-nowrap pointer-events-none select-none opacity-0 invisible"
+          style={{
+            fontSize: `${viewportMetrics.isPhoneLayout ? 24 : Math.round(Math.max(24, Math.min(34, 34 * viewportMetrics.stageScale)))}px`,
+          }}
+        >
+          {FIELD_NOTE_CARDS[activeCardIndex]?.title ?? ''}
+          <span className="trademark-mark">™</span>
+        </p>
+
         {/* Hero Typography Overlay */}
         <div
           ref={typoGridRef}
@@ -1094,16 +1174,24 @@ export default function StudioHero({
             paddingRight: `${viewportMetrics.marginX}px`,
           }}
         >
-          <div ref={topBlockWrapperRef} className="w-full flex items-center">
+          <div
+            ref={topBlockWrapperRef}
+            className={`w-full flex ${
+              viewportMetrics.isPhoneLayout ? 'items-stretch' : 'items-center'
+            }`}
+          >
             <div
               className={`w-full flex ${
                 viewportMetrics.isPhoneLayout
-                  ? 'flex-col items-start'
+                  ? 'flex-col items-start justify-evenly'
                   : 'flex-row items-end justify-between'
               }`}
               style={
                 viewportMetrics.isPhoneLayout
-                  ? { rowGap: '28px' }
+                  ? // Phones: spread the headline and offer through the wall
+                    // between the header and the stack (whose rear cards rise
+                    // ~1/4 card above the strip) instead of a centred cluster.
+                    { rowGap: '20px', paddingBottom: '28px' }
                   : {
                       columnGap: `${Math.max(8, Math.round(24 * viewportMetrics.stageScale))}px`,
                     }
@@ -1113,10 +1201,12 @@ export default function StudioHero({
 
               <div
                 ref={conversionBlockRef}
-                className="min-w-0 flex-1 flex flex-col items-start text-left pointer-events-auto"
+                className={`min-w-0 ${
+                  viewportMetrics.isPhoneLayout ? 'flex-none' : 'flex-1'
+                } flex flex-col items-start text-left pointer-events-auto`}
                 style={
                   viewportMetrics.isPhoneLayout
-                    ? { maxWidth: '340px' }
+                    ? { maxWidth: '100%' }
                     : {
                         maxWidth: `${Math.round(486 * viewportMetrics.conversionScale)}px`,
                         marginRight: `${Math.round(28 * viewportMetrics.stageScale)}px`,

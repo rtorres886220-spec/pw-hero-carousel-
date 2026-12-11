@@ -11,6 +11,7 @@ import {
   computeDepthStackEntryTransform,
   computeDepthStackSettledFrame,
   PHONE_LAYOUT_MAX_WIDTH,
+  computeDuskTransition,
   computeHeroStageLayout,
   computeHeroStageScale,
   computeHeroViewportMetrics,
@@ -417,4 +418,30 @@ test('computeHeroViewportMetrics maintains proportional ratios, $150 half-headli
 test('formatIndexFraction pads zero cleanly even for double digits', () => {
   assert.equal(formatIndexFraction(0, 7), '01 / 07');
   assert.equal(formatIndexFraction(9, 12), '10 / 12');
+});
+
+test('computeDuskTransition dims in neutral tones, never brightens the stack, ends black', () => {
+  const start = computeDuskTransition(0, false);
+  assert.equal(start.centerLevel, 1);
+  assert.equal(start.edgeLevel, 1);
+  assert.equal(start.blackOpacity, 0);
+  assert.equal(start.roomScale, 1);
+
+  for (const t of [0.2, 0.4, 0.6, 0.8]) {
+    const d = computeDuskTransition(t, false);
+    // Dims everywhere, slightly more at the edges, never above the room
+    assert.ok(d.centerLevel < 1 && d.edgeLevel <= d.centerLevel);
+    assert.ok(d.roomScale > 1 && d.roomScale <= 1.06);
+  }
+  assert.equal(computeDuskTransition(0.5, false).blackOpacity, 0);
+
+  const end = computeDuskTransition(1, false);
+  assert.equal(end.blackOpacity, 1);
+  assert.equal(end.atmosphereOpacity, 1);
+
+  // Reduced motion: plain fade, no camera move or moving light
+  const reduced = computeDuskTransition(0.5, true);
+  assert.equal(reduced.roomScale, 1);
+  assert.equal(reduced.edgeLevel, 1);
+  assert.equal(reduced.blackOpacity, 0.5);
 });

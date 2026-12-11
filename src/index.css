@@ -44,6 +44,17 @@ html {
   font-variation-settings: 'wght' 200;
 }
 
+/* ™ after a project name: small, raised to cap height, a step lighter */
+.trademark-mark {
+  display: inline-block;
+  margin-left: 0.08em;
+  font-size: 0.36em;
+  line-height: 1;
+  vertical-align: 1.35em;
+  letter-spacing: 0;
+  opacity: 0.72;
+}
+
 .display-hero-mona {
   font-family: 'Mona Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 250;
@@ -82,6 +93,11 @@ html {
     calc(var(--sun-y) * 7.6923),
     0
   );
+  /* --dusk (hero -> darkroom): the sun drops, so the window light climbs the
+     wall and lengthens a little. Separate properties keep the sun parallax in
+     `transform` on its own. */
+  translate: 0 calc(var(--dusk, 0) * -28px);
+  scale: calc(1 + var(--dusk, 0) * 0.03) calc(1 + var(--dusk, 0) * 0.12);
   will-change: transform;
 }
 
@@ -91,6 +107,11 @@ html {
     calc(var(--sun-y) * 10),
     0
   );
+  /* --dusk (hero -> darkroom): the sun drops, so the window light climbs the
+     wall and lengthens a little. Separate properties keep the sun parallax in
+     `transform` on its own. */
+  translate: 0 calc(var(--dusk, 0) * -40px);
+  scale: calc(1 + var(--dusk, 0) * 0.04) calc(1 + var(--dusk, 0) * 0.16);
   will-change: transform;
 }
 

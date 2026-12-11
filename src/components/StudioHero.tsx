@@ -1243,7 +1243,7 @@ export default function StudioHero({
                         cardRefs.current[index] = el;
                       }}
                       aria-hidden="true"
-                      className="absolute inset-0 m-0 p-0 border-0 studio-card overflow-visible origin-center bg-transparent pointer-events-none cursor-default portfolio-card-shadow"
+                      className="absolute inset-0 m-0 p-0 border-0 studio-card studio-card-wing overflow-visible origin-center bg-transparent pointer-events-none cursor-default portfolio-card-shadow"
                       style={{
                         zIndex: initial.zIndex,
                         display:
@@ -1297,7 +1297,7 @@ export default function StudioHero({
                     aria-label={`${project.tag} — ${project.title}`}
                     tabIndex={slot.primary ? 0 : -1}
                     onClick={() => setSelectedProject(project)}
-                    className="absolute inset-0 m-0 p-0 border-0 studio-card overflow-visible origin-center bg-transparent text-left outline-none portfolio-card-shadow focus-visible:ring-1 focus-visible:ring-white/40 cursor-pointer"
+                    className="absolute inset-0 m-0 p-0 border-0 studio-card studio-card-wing overflow-visible origin-center bg-transparent text-left outline-none portfolio-card-shadow focus-visible:ring-1 focus-visible:ring-white/40 cursor-pointer"
                     style={{
                       zIndex: initial.zIndex,
                       display:

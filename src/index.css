@@ -117,6 +117,13 @@ html {
   }
 }
 
+/* Hero side cards stay square on desktop and tablet; only phones round them */
+@media (min-width: 600px) {
+  .studio-card-wing {
+    border-radius: 0;
+  }
+}
+
 .studio-card-face {
   border-radius: inherit;
   /* Keeps the rounded clip under 3D transforms in WebKit */

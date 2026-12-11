@@ -2,6 +2,26 @@
 
 Branch `claude/epic-dijkstra-cboyx6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 
+## Round 11: desktop side cards back to square
+
+The hero side cards (Terra, Aura, OC Detailing, Flagship) are square again at 600px and wider (`.studio-card-wing` in `src/index.css`, on both side-card elements in `StudioHero.tsx`). Phones (<600px, same cutoff as `PHONE_LAYOUT_MAX_WIDTH`) keep them rounded. The centre stack stays rounded everywhere.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Square side cards on desktop, rounded centre stack | Playwright 1440x900 screenshot `scratchpad/shots/r11-desk.png` |
+| Phone unchanged (rounded side cards) | Playwright iPhone 14 screenshot `scratchpad/shots/r11-phone.png` |
+| Typecheck, lint, tests | `tsc` exit 0; `npm run lint` exit 0; `npm test` 28 pass; `npm run test:e2e -- --trace off` 14 pass, 0 fail |
+
+### UNPROVEN
+- Real iOS Safari / Android Chrome.
+
+### Locks touched
+- None.
+
+### Next action
+- Tablets (600px and up) now get square side cards too; say if tablet should match phone instead.
+
 ## Round 10: cards sit in the room instead of sharp boxes
 
 Applies to the centre 6-card stack (`FieldNotesCarousel`, hero and darkroom) and the hero strip cards beside it (`StudioHero`), so the strip stays one family.

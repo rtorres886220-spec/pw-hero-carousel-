@@ -83,10 +83,10 @@ html {
     0
   );
   /* --dusk (hero -> darkroom): the sun drops, so the window light climbs the
-     wall and stretches long. Separate properties keep the sun parallax in
+     wall and lengthens a little. Separate properties keep the sun parallax in
      `transform` on its own. */
-  translate: 0 calc(var(--dusk, 0) * -60px);
-  scale: calc(1 + var(--dusk, 0) * 0.06) calc(1 + var(--dusk, 0) * 0.26);
+  translate: 0 calc(var(--dusk, 0) * -28px);
+  scale: calc(1 + var(--dusk, 0) * 0.03) calc(1 + var(--dusk, 0) * 0.12);
   will-change: transform;
 }
 
@@ -97,10 +97,10 @@ html {
     0
   );
   /* --dusk (hero -> darkroom): the sun drops, so the window light climbs the
-     wall and stretches long. Separate properties keep the sun parallax in
+     wall and lengthens a little. Separate properties keep the sun parallax in
      `transform` on its own. */
-  translate: 0 calc(var(--dusk, 0) * -90px);
-  scale: calc(1 + var(--dusk, 0) * 0.1) calc(1 + var(--dusk, 0) * 0.38);
+  translate: 0 calc(var(--dusk, 0) * -40px);
+  scale: calc(1 + var(--dusk, 0) * 0.04) calc(1 + var(--dusk, 0) * 0.16);
   will-change: transform;
 }
 

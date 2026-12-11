@@ -420,28 +420,28 @@ test('formatIndexFraction pads zero cleanly even for double digits', () => {
   assert.equal(formatIndexFraction(9, 12), '10 / 12');
 });
 
-test('computeDuskTransition opens on the hero, closes onto the stack, ends black', () => {
-  const [w, h, cx, cy] = [1440, 900, 720, 520];
-  const start = computeDuskTransition(0, w, h, cx, cy, false);
-  assert.equal(start.irisOpacity, 0);
+test('computeDuskTransition dims in neutral tones, never brightens the stack, ends black', () => {
+  const start = computeDuskTransition(0, false);
+  assert.equal(start.centerLevel, 1);
+  assert.equal(start.edgeLevel, 1);
   assert.equal(start.blackOpacity, 0);
   assert.equal(start.roomScale, 1);
-  // At rest the lit pool reaches every corner
-  assert.ok(start.irisRadius >= Math.hypot(cx, h - cy) - 0.01);
 
-  const mid = computeDuskTransition(0.5, w, h, cx, cy, false);
-  assert.ok(mid.irisRadius < start.irisRadius && mid.irisOpacity === 1);
-  assert.ok(mid.roomScale > 1 && mid.dusk > 0);
-  assert.ok(mid.blackOpacity === 0, 'solid black waits until the pool has closed');
+  for (const t of [0.2, 0.4, 0.6, 0.8]) {
+    const d = computeDuskTransition(t, false);
+    // Dims everywhere, slightly more at the edges, never above the room
+    assert.ok(d.centerLevel < 1 && d.edgeLevel <= d.centerLevel);
+    assert.ok(d.roomScale > 1 && d.roomScale <= 1.06);
+  }
+  assert.equal(computeDuskTransition(0.5, false).blackOpacity, 0);
 
-  const end = computeDuskTransition(1, w, h, cx, cy, false);
+  const end = computeDuskTransition(1, false);
   assert.equal(end.blackOpacity, 1);
   assert.equal(end.atmosphereOpacity, 1);
-  assert.ok(end.irisRadius <= Math.min(w, h) * 0.26 + 0.01);
 
-  // Reduced motion: plain fade, no camera push or moving light
-  const reduced = computeDuskTransition(0.5, w, h, cx, cy, true);
+  // Reduced motion: plain fade, no camera move or moving light
+  const reduced = computeDuskTransition(0.5, true);
   assert.equal(reduced.roomScale, 1);
-  assert.equal(reduced.irisOpacity, 0);
+  assert.equal(reduced.edgeLevel, 1);
   assert.equal(reduced.blackOpacity, 0.5);
 });

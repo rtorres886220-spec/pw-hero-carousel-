@@ -397,21 +397,14 @@ export default function StudioHero({
         }
       }
 
-      // Dusk: the camera pushes into the room, the window light stretches and
-      // warms, and the dark closes in from the edges onto the stack.
+      // Dusk: the room dims in neutral tones (a little more at the edges)
+      // while the camera eases in and the window light drifts.
       const stackCx = viewW * 0.5;
       const stackCy =
         viewH * 0.5 +
         layout.currentY -
         layout.fullH * layout.currentScale * 0.12;
-      const dusk = computeDuskTransition(
-        phases.tExpand,
-        viewW,
-        viewH,
-        stackCx,
-        stackCy,
-        reducedMotion
-      );
+      const dusk = computeDuskTransition(phases.tExpand, reducedMotion);
       const duskKey = `${phases.tExpand.toFixed(4)}|${viewW}|${viewH}|${stackCy.toFixed(1)}|${reducedMotion ? 1 : 0}`;
       if (duskKey !== lastDuskKeyRef.current) {
         lastDuskKeyRef.current = duskKey;
@@ -422,23 +415,17 @@ export default function StudioHero({
             dusk.roomScale === 1 ? '' : `scale(${dusk.roomScale.toFixed(4)})`;
           backdropEl.style.setProperty('--dusk', dusk.dusk.toFixed(4));
         }
-        const irisEl = duskIrisRef.current;
-        if (irisEl) {
-          if (dusk.irisOpacity <= 0.001) {
-            irisEl.style.opacity = '0';
+        const dimEl = duskIrisRef.current;
+        if (dimEl) {
+          if (dusk.edgeLevel >= 0.999) {
+            dimEl.style.opacity = '0';
           } else {
-            const r = dusk.irisRadius;
-            const f = dusk.irisFeather;
-            const d = dusk.dusk;
-            const outer = r + f;
-            const pct = (px: number) => `${((px / outer) * 100).toFixed(2)}%`;
-            // Wider than tall on landscape screens, like the cards it lands on
-            const aspect = Math.min(1.45, Math.max(1, viewW / viewH));
-            // Multiplied over the room: a soft warm pool, umber falloff, black
-            const poolG = Math.round(255 - 22 * d);
-            const poolB = Math.round(255 - 58 * d);
-            irisEl.style.opacity = dusk.irisOpacity.toFixed(4);
-            irisEl.style.background = `radial-gradient(ellipse ${(outer * aspect).toFixed(1)}px ${outer.toFixed(1)}px at ${stackCx.toFixed(1)}px ${stackCy.toFixed(1)}px, rgb(255 ${poolG} ${poolB}) 0%, rgb(255 ${poolG} ${poolB}) ${pct(r)}, rgb(176 140 108) ${pct(r + f * 0.3)}, rgb(74 56 42) ${pct(r + f * 0.62)}, rgb(14 10 8) ${pct(r + f * 0.88)}, rgb(0 0 0) 100%)`;
+            const level = (v: number) => {
+              const c = Math.round(255 * v);
+              return `rgb(${c} ${c} ${c})`;
+            };
+            dimEl.style.opacity = '1';
+            dimEl.style.background = `radial-gradient(ellipse farthest-corner at ${stackCx.toFixed(1)}px ${stackCy.toFixed(1)}px, ${level(dusk.centerLevel)} 0%, ${level(dusk.centerLevel)} 25%, ${level(dusk.edgeLevel)} 100%)`;
           }
         }
         if (darkBackdropRef.current) {
@@ -1091,7 +1078,7 @@ export default function StudioHero({
       <div className="sticky top-0 w-full h-dvh overflow-hidden flex flex-col justify-between [contain:layout_paint]">
         <SunlitStudioBackdrop containerRef={backdropContainerRef} />
 
-        {/* Dusk iris: multiplied over the room, closes the light onto the stack */}
+        {/* Dusk dim: neutral, multiplied over the room */}
         <div
           ref={duskIrisRef}
           aria-hidden="true"

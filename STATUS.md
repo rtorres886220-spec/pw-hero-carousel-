@@ -1,6 +1,30 @@
-# Status — dusk transition into the darkroom, roomier phone hero (2026-12-11)
+# Status — reserved darkroom transition, roomier phone hero (2026-12-11)
 
 Branch `claude/epic-dijkstra-cboyx6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 13: reserved background transition (replaces Round 12's light pool)
+
+Owner rejected Round 12's transition: bright round backlight and amber tones read as dramatic, not the site's quality. Now (`computeDuskTransition`, `StudioHero.tsx`):
+- No light pool, no warm colours. A neutral grey dim multiplied over the room, slightly deeper at the edges than at the stack; the stack area is never brighter than the room.
+- Camera push cut from 1.16x to 1.06x; window-light drift cut by about half (-40px / +16% on the near layer).
+- Solid black and darkroom atmosphere timing unchanged (0.6-0.98, 0.55-1). Reduced motion: plain fade.
+- Phone hero changes from Round 12 are kept.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| No pool / no amber in any frame | Playwright frame sheets `scratchpad/fr/r13-sheet-desk.png`, `r13-sheet-phone.png`; videos `scratchpad/vid/reserved-desk.mp4`, `reserved-phone.mp4` |
+| Dim never brightens the stack, ends black | Unit test `computeDuskTransition dims in neutral tones...` |
+| Typecheck, lint, tests | `tsc` exit 0; `npm run lint` exit 0; `npm test` 29 pass; `npm run test:e2e -- --trace off` 14 pass, 0 fail |
+
+### UNPROVEN
+- Real-device scroll smoothness (the dim layer still repaints a full-screen gradient per frame during the hero phase).
+
+### Locks touched
+- None.
+
+### Next action
+- Owner to check on a phone; say if the push or the edge darkening should be even subtler.
 
 ## Round 12: hero -> darkroom background transition, roomier phone hero
 

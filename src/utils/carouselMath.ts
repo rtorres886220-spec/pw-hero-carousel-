@@ -281,15 +281,14 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 export interface DuskTransitionState {
-  /** Camera push into the sunlit room (scale around the stack). */
+  /** Slight camera push into the sunlit room (scale around the stack). */
   roomScale: number;
-  /** 0..1 setting-sun amount: stretches and warms the window light. */
+  /** 0..1 setting-sun amount: the window light drifts up and lengthens. */
   dusk: number;
-  /** Radius of the lit pool around the stack, in px. */
-  irisRadius: number;
-  /** Soft edge between the lit pool and the dark, in px. */
-  irisFeather: number;
-  irisOpacity: number;
+  /** Room brightness kept at the stack (1 = untouched, 0 = black). */
+  centerLevel: number;
+  /** Room brightness kept at the screen edges. */
+  edgeLevel: number;
   /** Solid darkroom black over everything (finishes the close). */
   blackOpacity: number;
   /** Darkroom keylight and grain. */
@@ -297,52 +296,36 @@ export interface DuskTransitionState {
 }
 
 /**
- * Hero -> darkroom background choreography. Instead of the room dimming in
- * place, the camera pushes into the room, the window light stretches and
- * warms like a setting sun, and the dark closes in from the edges onto the
- * stack before the darkroom takes over.
+ * Hero -> darkroom background. Reserved on purpose: the room dims in neutral
+ * tones, a touch faster at the edges than at the stack (never brighter than
+ * the room itself), while the camera eases in slightly and the window light
+ * drifts like a lowering sun. Solid black only finishes the last stretch.
  *
- * `tExpand` is the hero phase (0 hero, 1 darkroom); (cx, cy) is the stack's
- * on-screen centre, where the last light lands.
+ * `tExpand` is the hero phase (0 hero, 1 darkroom).
  */
 export function computeDuskTransition(
   tExpand: number,
-  viewportWidth: number,
-  viewportHeight: number,
-  cx: number,
-  cy: number,
   reducedMotion: boolean
 ): DuskTransitionState {
   const e = clamp01(tExpand);
-  const farX = Math.max(cx, viewportWidth - cx);
-  const farY = Math.max(cy, viewportHeight - cy);
-  const openRadius = Math.hypot(farX, farY);
 
   if (reducedMotion) {
     return {
       roomScale: 1,
       dusk: 0,
-      irisRadius: openRadius,
-      irisFeather: 0,
-      irisOpacity: 0,
+      centerLevel: 1,
+      edgeLevel: 1,
       blackOpacity: e,
       atmosphereOpacity: e,
     };
   }
 
-  const close = smoothstep(0.04, 0.84, e);
-  const closedRadius = Math.max(
-    96,
-    Math.min(viewportWidth, viewportHeight) * 0.26
-  );
-  const irisRadius = openRadius + (closedRadius - openRadius) * close;
-
+  const dim = smoothstep(0, 0.9, e);
   return {
-    roomScale: 1 + 0.16 * smoothstep(0, 1, e),
-    dusk: smoothstep(0, 0.7, e),
-    irisRadius,
-    irisFeather: Math.max(140, irisRadius * 0.95),
-    irisOpacity: smoothstep(0, 0.06, e),
+    roomScale: 1 + 0.06 * smoothstep(0, 1, e),
+    dusk: smoothstep(0, 0.8, e),
+    centerLevel: 1 - 0.7 * dim,
+    edgeLevel: 1 - 0.88 * dim,
     blackOpacity: smoothstep(0.6, 0.98, e),
     atmosphereOpacity: smoothstep(0.55, 1, e),
   };

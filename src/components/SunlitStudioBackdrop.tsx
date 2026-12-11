@@ -215,7 +215,7 @@ export default function SunlitStudioBackdrop({
         data-window-layer="far"
         width={FAR_W}
         height={FAR_H}
-        className="window-shadow-far fixed -inset-[64px] w-[calc(100vw+128px)] h-[calc(100dvh+128px)] pointer-events-none z-0 mix-blend-multiply opacity-[0.16] block"
+        className="window-shadow-far sun-layer fixed -inset-[64px] w-[calc(100vw+128px)] h-[calc(100dvh+128px)] pointer-events-none z-0 mix-blend-multiply opacity-[0.16] block"
       />
 
       {/* Window Shadow Layer 2 (Near): Less pre-blurred, slightly smaller, stronger */}
@@ -224,7 +224,7 @@ export default function SunlitStudioBackdrop({
         data-window-layer="near"
         width={NEAR_W}
         height={NEAR_H}
-        className="window-shadow-near fixed -inset-[64px] w-[calc(100vw+128px)] h-[calc(100dvh+128px)] pointer-events-none z-0 mix-blend-multiply opacity-[0.24] block"
+        className="window-shadow-near sun-layer fixed -inset-[64px] w-[calc(100vw+128px)] h-[calc(100dvh+128px)] pointer-events-none z-0 mix-blend-multiply opacity-[0.24] block"
       />
     </div>
   );

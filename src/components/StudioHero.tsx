@@ -21,6 +21,7 @@ import {
   computeInitialTrackHeightVh,
   computeUnifiedScrollMetrics,
   computeUnifiedStagePhases,
+  isHeroWingSlotShown,
   mapCardIndexToScrollY,
   mapScrollYToTimeline,
   stepLerpProgress,
@@ -195,6 +196,8 @@ export default function StudioHero({
   const lastInDarkroomRef = useRef<boolean>(false);
   const darkroomSnapTimerRef = useRef<number | null>(null);
   const snapTargetYRef = useRef<number | null>(null);
+  // Fingers on the screen: the deck never snaps out from under a held drag.
+  const activeTouchesRef = useRef<number>(0);
   const lastTimelineKeyRef = useRef<string>('');
   const lastCameraTransformRef = useRef<string>('');
 
@@ -545,7 +548,11 @@ export default function StudioHero({
         const isOffscreen =
           screenCenterX + halfExtent < 0 || screenCenterX - halfExtent > viewW;
 
-        if (!t.visible || isOffscreen) {
+        if (
+          !t.visible ||
+          isOffscreen ||
+          !isHeroWingSlotShown(slot.offset, viewW)
+        ) {
           if (cache.display !== 'none') {
             cardEl.style.display = 'none';
             cache.display = 'none';
@@ -697,13 +704,20 @@ export default function StudioHero({
 
   const scheduleDarkroomSnap = useCallback(() => {
     clearDarkroomSnapTimer();
-    if (hasModalOpenRef.current || reducedMotionRef.current) return;
+    if (
+      hasModalOpenRef.current ||
+      reducedMotionRef.current ||
+      activeTouchesRef.current > 0
+    ) {
+      return;
+    }
 
     darkroomSnapTimerRef.current = window.setTimeout(() => {
       darkroomSnapTimerRef.current = null;
       if (
         hasModalOpenRef.current ||
         reducedMotionRef.current ||
+        activeTouchesRef.current > 0 ||
         isSmoothScrolling()
       ) {
         return;
@@ -883,6 +897,20 @@ export default function StudioHero({
       snapTargetYRef.current = null;
     };
 
+    const handleTouchStart = (e: TouchEvent) => {
+      activeTouchesRef.current = e.touches.length;
+      cancelAutoSnapOnInput();
+    };
+
+    // Lifting the last finger arms the snap; a fling's momentum scroll events
+    // keep pushing it back until the page comes to rest.
+    const handleTouchEnd = (e: TouchEvent) => {
+      activeTouchesRef.current = e.touches.length;
+      if (activeTouchesRef.current === 0 && snapTargetYRef.current === null) {
+        scheduleDarkroomSnap();
+      }
+    };
+
     const coarsePointerQuery = window.matchMedia?.('(pointer: coarse)');
 
     const handleResize = () => {
@@ -936,9 +964,11 @@ export default function StudioHero({
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('wheel', cancelAutoSnapOnInput, { passive: true });
-    window.addEventListener('touchstart', cancelAutoSnapOnInput, {
+    window.addEventListener('touchstart', handleTouchStart, {
       passive: true,
     });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
     window.addEventListener('pointerdown', cancelAutoSnapOnInput, {
       passive: true,
     });
@@ -957,7 +987,9 @@ export default function StudioHero({
       clearDarkroomSnapTimer();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('wheel', cancelAutoSnapOnInput);
-      window.removeEventListener('touchstart', cancelAutoSnapOnInput);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('touchcancel', handleTouchEnd);
       window.removeEventListener('pointerdown', cancelAutoSnapOnInput);
       window.removeEventListener('keydown', cancelAutoSnapOnInput);
       window.removeEventListener('resize', handleResize);
@@ -1277,7 +1309,10 @@ export default function StudioHero({
                       className="absolute inset-0 m-0 p-0 border-0 rounded-none overflow-visible origin-center bg-transparent pointer-events-none cursor-default portfolio-card-shadow"
                       style={{
                         zIndex: initial.zIndex,
-                        display: initial.visible ? 'block' : 'none',
+                        display:
+                          initial.visible && isHeroWingSlotShown(offset, initialWidth)
+                            ? 'block'
+                            : 'none',
                         transform: `translate3d(${initial.translateX.toFixed(3)}px, 0, 0) scale(${initial.scale.toFixed(5)})`,
                         opacity: initial.opacity,
                         pointerEvents: 'none',
@@ -1327,7 +1362,10 @@ export default function StudioHero({
                     className="absolute inset-0 m-0 p-0 border-0 rounded-none overflow-visible origin-center bg-transparent text-left outline-none portfolio-card-shadow focus-visible:ring-1 focus-visible:ring-white/40 cursor-pointer"
                     style={{
                       zIndex: initial.zIndex,
-                      display: initial.visible ? 'block' : 'none',
+                      display:
+                          initial.visible && isHeroWingSlotShown(offset, initialWidth)
+                            ? 'block'
+                            : 'none',
                       transform: `translate3d(${initial.translateX.toFixed(3)}px, 0, 0) scale(${initial.scale.toFixed(5)})`,
                       opacity: initial.opacity,
                       pointerEvents: initial.pointerEvents,

@@ -396,6 +396,25 @@ export function computeHeroViewportMetrics(
 // Hero stage layout & wing-card transforms
 // ---------------------------------------------------------------------------
 
+/** Hero cards shown at rest on phones: the centre card and one each side. */
+export const PHONE_HERO_VISIBLE_CARDS = 3;
+/** Resting scale of the phone hero strip (the stage grows to 1 as it opens). */
+const PHONE_HERO_CARD_SCALE0 = 0.86;
+
+/**
+ * Phones show only the centre card and its two neighbours; the rest of the
+ * strip would sit past the screen edges.
+ */
+export function isHeroWingSlotShown(
+  offset: number,
+  viewportWidth: number
+): boolean {
+  return (
+    viewportWidth >= PHONE_LAYOUT_MAX_WIDTH ||
+    Math.abs(offset) <= (PHONE_HERO_VISIBLE_CARDS - 1) / 2
+  );
+}
+
 export function computeHeroStageLayout(
   viewportWidth: number,
   viewportHeight: number,
@@ -403,14 +422,24 @@ export function computeHeroStageLayout(
   measuredCapHeight?: number
 ): HeroStageLayout {
   const metrics = computeHeroViewportMetrics(viewportWidth, viewportHeight);
-  const fullW = Math.round(
-    Math.min(440, Math.max(140, 410 * metrics.stageScale))
-  );
-  const fullH = Math.round((fullW * 9) / 16);
-  const compactH = Math.round(
-    Math.min(248, Math.max(84, 230 * metrics.stageScale))
-  );
-  const scale0 = Math.min(0.86, compactH / fullH);
+  let fullW: number;
+  let fullH: number;
+  let scale0: number;
+  if (metrics.isPhoneLayout) {
+    // Phones show exactly three cards (prev, centre, next) edge to edge,
+    // filling the content width between the side margins.
+    scale0 = PHONE_HERO_CARD_SCALE0;
+    const contentW = Math.max(1, viewportWidth - metrics.marginX * 2);
+    fullW = Math.floor(contentW / PHONE_HERO_VISIBLE_CARDS / scale0);
+    fullH = Math.round((fullW * 9) / 16);
+  } else {
+    fullW = Math.round(Math.min(440, Math.max(140, 410 * metrics.stageScale)));
+    fullH = Math.round((fullW * 9) / 16);
+    const compactH = Math.round(
+      Math.min(248, Math.max(84, 230 * metrics.stageScale))
+    );
+    scale0 = Math.min(0.86, compactH / fullH);
+  }
 
   const y1 = 0;
 

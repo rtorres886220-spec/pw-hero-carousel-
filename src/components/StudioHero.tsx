@@ -22,6 +22,7 @@ import {
   computeUnifiedScrollMetrics,
   computeUnifiedStagePhases,
   isHeroWingSlotShown,
+  PHONE_LAYOUT_MAX_WIDTH,
   mapCardIndexToScrollY,
   mapScrollYToTimeline,
   stepLerpProgress,
@@ -58,6 +59,14 @@ const INITIAL_TRACK_HEIGHT_VH = computeInitialTrackHeightVh(
 );
 const DARKROOM_SNAP_DELAY_MS = 220;
 const DARKROOM_SNAP_THRESHOLD = 0.015;
+
+/**
+ * Phones fit three hero cards (previous, centre, next). The strip's outer
+ * cards (offset +/-2, visible on larger screens) take turns in the +/-1 slots
+ * on a timer, so every card on the desktop strip also appears on a phone.
+ */
+const PHONE_WING_ROTATE_MS = 3600;
+const PHONE_WING_FADE_MS = 700;
 
 interface WingCardDomCache {
   display: string;
@@ -180,6 +189,8 @@ export default function StudioHero({
   const lastHeaderPointerRef = useRef<string>('');
   const lastHeaderToneRef = useRef<StudioHeaderTone>('daylight');
   const lastActiveCardIndexRef = useRef<number>(FRONT_CARD_INDEX);
+  // 0 = the +/-1 cards fill the phone wing slots, 1 = the +/-2 cards do.
+  const phoneWingRef = useRef({ value: 0, target: 0 });
   const lastDeckDisplayRef = useRef<string>('');
   const lastDeckPointerRef = useRef<string>('');
   const lastInDarkroomRef = useRef<boolean>(false);
@@ -285,6 +296,15 @@ export default function StudioHero({
       }
 
       const { width: viewW, height: viewH } = viewportRef.current;
+      const phoneWing = phoneWingRef.current;
+      if (phoneWing.value !== phoneWing.target) {
+        const step = reducedMotion ? 1 : dtMs / PHONE_WING_FADE_MS;
+        phoneWing.value =
+          phoneWing.target > phoneWing.value
+            ? Math.min(phoneWing.target, phoneWing.value + step)
+            : Math.max(phoneWing.target, phoneWing.value - step);
+      }
+      const isPhoneViewport = viewW < PHONE_LAYOUT_MAX_WIDTH;
       const timeline = mapScrollYToTimeline(
         scrollYRef.current,
         sectionTopRef.current,
@@ -318,12 +338,13 @@ export default function StudioHero({
       const heroGone = !reducedMotion && phases.eFly >= 0.99;
 
       // Skip all scroll-driven DOM updates on pure mouse-tilt frames
-      const timelineKey = `${timeline.scrolledPx.toFixed(1)}|${viewW}|${viewH}|${wordmarkCapHeightRef.current.toFixed(1)}|${reducedMotion ? 1 : 0}|${hasModalOpenRef.current ? 1 : 0}`;
+      const timelineKey = `${timeline.scrolledPx.toFixed(1)}|${viewW}|${viewH}|${wordmarkCapHeightRef.current.toFixed(1)}|${reducedMotion ? 1 : 0}|${hasModalOpenRef.current ? 1 : 0}|${phoneWing.value.toFixed(3)}`;
       if (timelineKey === lastTimelineKeyRef.current) {
         return (
-          !reducedMotion &&
-          (Math.abs(tiltXRef.current - targetTiltXRef.current) > 0.01 ||
-            Math.abs(tiltYRef.current - targetTiltYRef.current) > 0.01)
+          phoneWing.value !== phoneWing.target ||
+          (!reducedMotion &&
+            (Math.abs(tiltXRef.current - targetTiltXRef.current) > 0.01 ||
+              Math.abs(tiltYRef.current - targetTiltYRef.current) > 0.01))
         );
       }
       lastTimelineKeyRef.current = timelineKey;
@@ -497,12 +518,26 @@ export default function StudioHero({
           wingCacheRef.current[i] = cache;
         }
 
+        // On phones the +/-2 cards share the +/-1 slots and crossfade with them
+        let slotOffset = slot.offset;
+        let slotWeight = 1;
+        if (isPhoneViewport) {
+          const far = Math.abs(slot.offset) === 2;
+          const near = Math.abs(slot.offset) === 1;
+          if (far || near) {
+            slotOffset = Math.sign(slot.offset);
+            slotWeight = far ? phoneWing.value : 1 - phoneWing.value;
+          } else if (slot.offset !== 0) {
+            slotWeight = 0;
+          }
+        }
         const t = computeHeroWingCardTransform(
-          slot.offset,
+          slotOffset,
           layout.fullW,
           phases.eFly,
           reducedMotion
         );
+        t.opacity *= slotWeight;
         // Cull flanking cards positioned completely outside the horizontal viewport
         const screenCenterX = viewW * 0.5 + t.translateX * layout.currentScale;
         const halfExtent =
@@ -512,8 +547,9 @@ export default function StudioHero({
 
         if (
           !t.visible ||
+          slotWeight <= 0.005 ||
           isOffscreen ||
-          !isHeroWingSlotShown(slot.offset, viewW)
+          (!isPhoneViewport && !isHeroWingSlotShown(slot.offset, viewW))
         ) {
           if (cache.display !== 'none') {
             cardEl.style.display = 'none';
@@ -532,12 +568,20 @@ export default function StudioHero({
 
         const isInteractiveSlot = slot.kind === 'project';
         const nextZ = String(t.zIndex);
+        const holdsSlot = slotWeight > 0.5;
         const nextPointer =
-          isInteractiveSlot && heroInteractive ? t.pointerEvents : 'none';
+          isInteractiveSlot && heroInteractive && holdsSlot
+            ? t.pointerEvents
+            : 'none';
         const nextTabIndex =
-          isInteractiveSlot && heroInteractive && slot.primary ? 0 : -1;
+          isInteractiveSlot && heroInteractive && slot.primary && holdsSlot
+            ? 0
+            : -1;
         const nextAriaHidden =
-          !isInteractiveSlot || !heroInteractive || !slot.primary;
+          !isInteractiveSlot ||
+          !heroInteractive ||
+          !slot.primary ||
+          !holdsSlot;
 
         if (cache.display !== 'block') {
           cardEl.style.display = 'block';
@@ -621,9 +665,10 @@ export default function StudioHero({
       }
 
       return (
-        !reducedMotion &&
-        (Math.abs(tiltXRef.current - targetTiltXRef.current) > 0.01 ||
-          Math.abs(tiltYRef.current - targetTiltYRef.current) > 0.01)
+        phoneWing.value !== phoneWing.target ||
+        (!reducedMotion &&
+          (Math.abs(tiltXRef.current - targetTiltXRef.current) > 0.01 ||
+            Math.abs(tiltYRef.current - targetTiltYRef.current) > 0.01))
       );
     },
     []
@@ -656,6 +701,23 @@ export default function StudioHero({
   useEffect(() => {
     wakeLoopRef.current = wakeLoop;
   }, [wakeLoop]);
+
+  // Phones: the +/-2 hero cards take turns with the +/-1 cards on a timer
+  const isPhoneLayout = viewportMetrics.isPhoneLayout;
+  useEffect(() => {
+    if (!isPhoneLayout) return;
+    const wing = phoneWingRef.current;
+    const id = window.setInterval(() => {
+      if (document.hidden || hasModalOpenRef.current) return;
+      wing.target = wing.target === 0 ? 1 : 0;
+      wakeLoop();
+    }, PHONE_WING_ROTATE_MS);
+    return () => {
+      window.clearInterval(id);
+      wing.target = 0;
+      wing.value = 0;
+    };
+  }, [isPhoneLayout, wakeLoop]);
 
   const clearDarkroomSnapTimer = useCallback(() => {
     if (darkroomSnapTimerRef.current !== null) {

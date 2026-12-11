@@ -2,6 +2,34 @@
 
 Branch `claude/sharp-cori-d5rejh`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 
+## Round 9: phone hero cards, Prices page cleanup
+
+### Phone hero (`src/components/StudioHero.tsx`)
+Phones fit three cards, so the outer cards (offset +/-2, shown on larger screens) now share the +/-1 slots and crossfade with them every 3.6s (0.7s fade). Terra + Aura show first, then PromptWorks Studio Flagship + OC Detailing. The centre stack is unchanged. Skipped while the tab is hidden or a modal is open; with reduced motion the swap is instant. Desktop is untouched.
+
+### Prices page
+- Removed the 01 / 02 / 03 kickers.
+- Repeated words trimmed: "Special" (kicker, title, price note, button), "Starting" (kicker and note), "scope" (three notes and one deliverable). Notes now read One-time, Starting at, Tailored quote; first button reads "Claim this offer"; last deliverable reads "Scope & timeline set with you".
+- Removed hello@promptworks.studio from the page. The three tier buttons and the footer now open the contact form instead of a mailto.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| All four outer cards appear on a phone | Playwright, iPhone 14: visible cards at 0s/2s/4s/6s/8s/10s alternate Terra+Aura and Flagship+OC; screenshots `c-1.png`, `far.png`; new e2e test passes |
+| No email, no 01/02/03 on Prices | Playwright: body text matches neither `/promptworks\.studio|hello@/` nor `/\b0[123]\b/` |
+| Tier button opens the contact form | Playwright: click "Claim this offer" shows a form |
+| Typecheck, lint, tests | `tsc` exit 0; `npm run lint` exit 0; `npm test` 28 pass; `npm run test:e2e -- --trace off` 14 pass |
+
+### UNPROVEN
+- Real iOS Safari and Android Chrome (Chromium emulation only).
+
+### Left as is
+- `STUDIO_EMAIL` still exists in `studioData.ts` and feeds the "Use this as my brief" / "Let's talk" mailto links inside the case-study drawers (`caseStudy/kit.tsx`). Not on the Prices page, so not touched.
+- Other repeats not changed: "Custom" (Custom Flagship, Custom Inquiry, Custom motion), "Bespoke" (a deliverable and the footer), "Contact" (Contact Us price, footer link).
+
+### Next action
+- Say whether the drawer briefs should also stop using that mailto address, and which other repeated words to cut.
+
 ## Round 8: removed STUDIO / TALENTS / SERVICES / GALLERY on phones
 
 `src/components/StudioHeader.tsx`: the centre nav renders only when `!isPhoneLayout` (under the phone breakpoint). The header is now one row: Contact, PRICES, signature. The hero and the Prices page share this header, so both are covered. Desktop and tablet widths keep the nav.

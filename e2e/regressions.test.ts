@@ -810,3 +810,34 @@ test('on a phone the contact form fits and scrolls inside the window', async () 
   assert.ok(await send.isVisible());
   await page.context().close();
 });
+
+test('on a phone the outer hero cards take turns with the inner ones on a timer, so every card appears', async () => {
+  const page = await openPage({ width: 390, height: 844 });
+  const seen = new Set<string>();
+  const readVisible = () =>
+    page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '[aria-label="Featured Web Design Works"] > *'
+        )
+      )
+        .filter(
+          (el) =>
+            el.style.display === 'block' && parseFloat(el.style.opacity) > 0.9
+        )
+        .map((el) => el.querySelector('img')?.alt ?? '')
+    );
+  for (let i = 0; i < 14; i += 1) {
+    for (const alt of await readVisible()) seen.add(alt);
+    await page.waitForTimeout(500);
+  }
+  for (const alt of [
+    'Terra Studio',
+    'Aura Studio',
+    'PromptWorks Studio Flagship',
+    'OC Detailing',
+  ]) {
+    assert.ok(seen.has(alt), `"${alt}" never shown on a phone; saw ${[...seen].join(', ')}`);
+  }
+  await page.context().close();
+});

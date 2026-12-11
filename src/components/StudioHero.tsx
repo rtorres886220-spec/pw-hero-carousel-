@@ -59,14 +59,6 @@ const INITIAL_TRACK_HEIGHT_VH = computeInitialTrackHeightVh(
 const DARKROOM_SNAP_DELAY_MS = 220;
 const DARKROOM_SNAP_THRESHOLD = 0.015;
 
-const DARKROOM_INDEX_ITEMS = [...FIELD_NOTE_CARDS]
-  .map((card, cardIndex) => ({
-    id: card.id,
-    title: card.title,
-    cardIndex,
-  }))
-  .reverse();
-
 interface WingCardDomCache {
   display: string;
   zIndex: string;
@@ -147,7 +139,6 @@ export default function StudioHero({
   const camera3DRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const typoGridRef = useRef<HTMLDivElement | null>(null);
-  const bottomIndexRef = useRef<HTMLElement | null>(null);
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
   const depthStackLayerRef = useRef<HTMLDivElement | null>(null);
   const deckControllerRef = useRef<DepthStackController | null>(null);
@@ -188,8 +179,6 @@ export default function StudioHero({
   const lastHeaderHiddenRef = useRef<boolean | null>(null);
   const lastHeaderPointerRef = useRef<string>('');
   const lastHeaderToneRef = useRef<StudioHeaderTone>('daylight');
-  const lastIndexHiddenRef = useRef<boolean | null>(null);
-  const lastIndexPointerRef = useRef<string>('');
   const lastActiveCardIndexRef = useRef<number>(FRONT_CARD_INDEX);
   const lastDeckDisplayRef = useRef<string>('');
   const lastDeckPointerRef = useRef<string>('');
@@ -482,33 +471,6 @@ export default function StudioHero({
       }
       lastHeaderHiddenRef.current = headerHidden;
       lastHeaderPointerRef.current = headerPointer;
-
-      if (bottomIndexRef.current) {
-        const indexOpacity = Math.max(0, (phases.tExpand - 0.72) / 0.28);
-        const indexHidden = indexOpacity <= 0.015;
-        const indexPointer = indexOpacity > 0.2 ? 'auto' : 'none';
-        const indexHiddenChanged = indexHidden !== lastIndexHiddenRef.current;
-        if (!indexHidden || indexHiddenChanged) {
-          bottomIndexRef.current.style.opacity = indexHidden
-            ? '0'
-            : indexOpacity.toFixed(4);
-        }
-        if (indexPointer !== lastIndexPointerRef.current) {
-          bottomIndexRef.current.style.pointerEvents = indexPointer;
-          lastIndexPointerRef.current = indexPointer;
-        }
-        if (indexHiddenChanged) {
-          bottomIndexRef.current.style.visibility = indexHidden
-            ? 'hidden'
-            : 'visible';
-          if (indexHidden) {
-            bottomIndexRef.current.setAttribute('aria-hidden', 'true');
-          } else {
-            bottomIndexRef.current.removeAttribute('aria-hidden');
-          }
-          lastIndexHiddenRef.current = indexHidden;
-        }
-      }
 
       const nextActiveCard = Math.round(timeline.cardProgress);
       if (nextActiveCard !== lastActiveCardIndexRef.current) {
@@ -849,12 +811,6 @@ export default function StudioHero({
       if (headerRef.current) {
         headerBottomRef.current = headerRef.current.offsetHeight;
       }
-      if (bottomIndexRef.current) {
-        const indexBottom =
-          parseFloat(getComputedStyle(bottomIndexRef.current).bottom) || 0;
-        indexReserveRef.current =
-          bottomIndexRef.current.offsetHeight + indexBottom + 8;
-      }
       applyStaticStageDimensions();
     };
 
@@ -1049,87 +1005,6 @@ export default function StudioHero({
           className="darkroom-vignette absolute inset-0 pointer-events-none z-10 opacity-0"
         />
 
-        {/* Bottom Darkroom Project Index (visible once expanded into the darkroom) */}
-        <nav
-          ref={bottomIndexRef}
-          aria-label="Darkroom Project Index"
-          aria-hidden="true"
-          className="absolute bottom-3 md:bottom-4 left-0 right-0 z-30 opacity-0 pointer-events-none invisible"
-          style={{
-            paddingLeft: `${viewportMetrics.marginX}px`,
-            paddingRight: `${viewportMetrics.marginX}px`,
-          }}
-        >
-          <div className="w-full border-t border-white/12 pt-2 md:pt-2.5 flex items-center justify-between gap-3">
-            <button
-              type="button"
-              aria-label="Previous project"
-              aria-disabled={activeCardIndex >= FRONT_CARD_INDEX}
-              onClick={() => {
-                if (activeCardIndex < FRONT_CARD_INDEX) {
-                  handleRequestCardScroll(
-                    activeCardIndex + 1,
-                    getScrollBehavior()
-                  );
-                }
-              }}
-              className="min-h-[40px] px-2 -ml-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.06em] uppercase text-white/70 hover:text-white transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/45 aria-disabled:opacity-25 aria-disabled:cursor-default aria-disabled:hover:text-white/70"
-            >
-              ←
-            </button>
-
-            <div className="flex flex-wrap md:flex-nowrap items-center justify-center gap-x-4 gap-y-0.5 md:gap-x-6">
-              {DARKROOM_INDEX_ITEMS.map((item) => {
-                const isActive = activeCardIndex === item.cardIndex;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-current={isActive ? 'true' : undefined}
-                    onClick={() =>
-                      handleRequestCardScroll(
-                        item.cardIndex,
-                        getScrollBehavior()
-                      )
-                    }
-                    className={`relative min-h-[40px] py-2 inline-flex items-center font-mono text-[10.5px] lg:text-[11px] font-light tracking-[0.06em] uppercase whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/45 ${
-                      isActive
-                        ? 'text-white'
-                        : 'text-white/65 hover:text-white/95'
-                    }`}
-                  >
-                    <span className="relative">
-                      {item.title}
-                      {isActive && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-0 right-0 -bottom-[4px] h-[1px] bg-white"
-                        />
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              aria-label="Next project"
-              aria-disabled={activeCardIndex <= 0}
-              onClick={() => {
-                if (activeCardIndex > 0) {
-                  handleRequestCardScroll(
-                    activeCardIndex - 1,
-                    getScrollBehavior()
-                  );
-                }
-              }}
-              className="min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.06em] uppercase text-white/70 hover:text-white transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/45 aria-disabled:opacity-25 aria-disabled:cursor-default aria-disabled:hover:text-white/70"
-            >
-              →
-            </button>
-          </div>
-        </nav>
 
         {/* Screen-reader announcement of the card at the front of the stack */}
         <p className="sr-only" aria-live="polite" aria-atomic="true">

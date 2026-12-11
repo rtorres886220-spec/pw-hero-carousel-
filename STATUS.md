@@ -2,6 +2,25 @@
 
 Branch `claude/sharp-cori-d5rejh`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 
+## Round 7: removed the bottom project index strip
+
+Removed the "Darkroom Project Index" nav (prev/next arrows plus MATERIAL · AGENTWORKS · PROMPTWORKS LIBRA · OSMOLALITY · VIDIOAI · SIDEKICK) from the bottom of the hero (`src/components/StudioHero.tsx`). Projects stay reachable by scrolling the stack, the Left/Right arrow keys and clicking a card.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Strip is gone at 1440 and 390 | Playwright (`scratchpad/shot.cjs`): `nav[aria-label="Darkroom Project Index"]` count 0, 0 console errors; screenshots at 90% scroll checked |
+| Typecheck, lint, unit, e2e clean | `npx tsc --noEmit -p .` exit 0; `npm run lint` exit 0; `npm test` fail 0; `npm run test:e2e -- --trace off`: 13 pass, 0 fail |
+
+### UNPROVEN
+- The stage still reserves the old strip's height (`indexReserveRef`, 86px) at the bottom of the dark section. Left as is so card positions do not move. Say if you want it tightened.
+
+### Locks touched
+- None.
+
+### Next action
+- Review on the preview, then decide whether to reclaim the 86px.
+
 ## Round 7: phone hero
 
 ### PROVEN

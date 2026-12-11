@@ -44,6 +44,17 @@ html {
   font-variation-settings: 'wght' 200;
 }
 
+/* ™ after a project name: small, raised to cap height, a step lighter */
+.trademark-mark {
+  display: inline-block;
+  margin-left: 0.08em;
+  font-size: 0.36em;
+  line-height: 1;
+  vertical-align: 1.35em;
+  letter-spacing: 0;
+  opacity: 0.72;
+}
+
 .display-hero-mona {
   font-family: 'Mona Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 250;

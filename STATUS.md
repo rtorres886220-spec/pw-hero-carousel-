@@ -1,6 +1,37 @@
-# Status — reserved darkroom transition, roomier phone hero (2026-12-11)
+# Status — darkroom project names, new Material image (2026-12-11)
 
 Branch `claude/epic-dijkstra-cboyx6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 14: front-card name under the darkroom stack; new Material image
+
+### Name caption (`StudioHero.tsx`, `computeDepthStackCaptionTop` in `carouselMath.ts`, `.trademark-mark` in `index.css`)
+- Under the settled stack, centred, 26px below the front card: the front card's title plus ™ (white, Geist light 200, the face used for $150; 34px desktop, 24px phone).
+- Fades in as the stack lands (heroT 0.86-1), dips out between cards so the name swaps while hidden. Hidden on the hero. `aria-hidden` (the existing live region already announces the project).
+- Mark choice: ™ (unregistered trademark). ® only after a name is registered; © covers creative works, not names.
+
+### Material image (`public/assets/work/material-poster.webp`)
+- Old: raw screenshot of the showcase doc page (sidebar nav, empty right column, feed row cut off at the bottom edge).
+- New: 16:9 poster composed from the Material showcase page itself (`public/assets/showcase/material.html`, its own fonts and components): Material lockup, headline, sub and CTA left; the "What lands in your feed" panel right. Rendered at 2x and downsampled to 1376x768 to match the other posters. Script: `scratchpad/poster.cjs`.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Caption shows the right name + ™ under the front card, hidden on the hero | New e2e test (desktop 1440x900 and phone 390x750, cards front/next/last); screenshots `scratchpad/shots/cap-desk-c0.png`, `cap-phone-c1.png` |
+| Material poster renders on the card | Screenshot `scratchpad/shots/cap-desk-c0.png` |
+| Typecheck, lint, tests | `tsc` exit 0; `npm run lint` exit 0; `npm test` 29 pass; `npm run test:e2e -- --trace off` 15 pass, 0 fail |
+
+### UNPROVEN
+- Real iOS Safari / Android Chrome.
+
+### Noted, not changed
+- Agentworks and Libra posters have a white band along their bottom edge (in the source images).
+- The Osmolality brand is written "Osmolality⁺" elsewhere; the caption uses the card title "Osmolality".
+
+### Locks touched
+- None.
+
+### Next action
+- Confirm none of the six names is a registered trademark (if one is, its mark should be ®).
 
 ## Round 13: reserved background transition (replaces Round 12's light pool)
 

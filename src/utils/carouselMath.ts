@@ -646,6 +646,35 @@ export function computeDepthStackSettledFrame(
   return { targetY, targetScale };
 }
 
+/** Gap between the settled front card and the project name under it. */
+const DEPTH_STACK_CAPTION_GAP_PX = 26;
+
+/**
+ * Screen y where the project name sits under the settled darkroom stack:
+ * just below the front card's bottom edge, in the deck's own framing
+ * (same deck width rule as computeDepthStackEntryTransform).
+ */
+export function computeDepthStackCaptionTop(
+  viewportWidth: number,
+  viewportHeight: number,
+  bandTop: number,
+  bandBottom: number
+): number {
+  const deckW =
+    viewportWidth < PHONE_LAYOUT_MAX_WIDTH
+      ? viewportWidth - 40
+      : Math.min(560, Math.max(280, viewportWidth * 0.5));
+  const deckH = (deckW * 9) / 16;
+  const { targetY, targetScale } = computeDepthStackSettledFrame(
+    viewportHeight,
+    deckH,
+    bandTop,
+    bandBottom
+  );
+  const frontBottom = viewportHeight / 2 + targetY + (deckH * targetScale) / 2;
+  return frontBottom + DEPTH_STACK_CAPTION_GAP_PX;
+}
+
 export function computeDepthStackEntryTransform(
   viewportWidth: number,
   heroFullW: number,

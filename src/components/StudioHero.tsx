@@ -14,6 +14,7 @@ import { useReducedMotionRef } from '../hooks/useReducedMotionRef';
 import { useWordmarkFit } from '../hooks/useWordmarkFit';
 import {
   clampProgress,
+  computeDepthStackCaptionTop,
   computeDepthStackEntryTransform,
   computeDuskTransition,
   computeHeroStageLayout,
@@ -146,6 +147,7 @@ export default function StudioHero({
   const darkBackdropRef = useRef<HTMLDivElement | null>(null);
   const darkAtmosphereRef = useRef<HTMLDivElement | null>(null);
   const duskIrisRef = useRef<HTMLDivElement | null>(null);
+  const stackCaptionRef = useRef<HTMLParagraphElement | null>(null);
   const lastDuskKeyRef = useRef<string>('');
   const vignetteRef = useRef<HTMLDivElement | null>(null);
   const camera3DRef = useRef<HTMLDivElement | null>(null);
@@ -682,6 +684,29 @@ export default function StudioHero({
         }
       }
 
+      // Front card's name under the settled stack: fades in once the stack has
+      // landed, and dips out between cards so the name swaps while hidden.
+      const captionEl = stackCaptionRef.current;
+      if (captionEl) {
+        const landed = Math.min(1, Math.max(0, (timeline.heroT - 0.86) / 0.14));
+        const between = Math.abs(
+          timeline.cardProgress - Math.round(timeline.cardProgress)
+        );
+        const settledness = Math.max(0, 1 - between * 3.2);
+        const captionOpacity =
+          landed * landed * (3 - 2 * landed) * settledness;
+        const captionTop = computeDepthStackCaptionTop(
+          viewW,
+          viewH,
+          headerBottomRef.current + 8,
+          viewH - indexReserveRef.current
+        );
+        const lift = reducedMotion ? 0 : (1 - captionOpacity) * 6;
+        captionEl.style.opacity = captionOpacity.toFixed(4);
+        captionEl.style.transform = `translate3d(0, ${(captionTop + lift).toFixed(2)}px, 0)`;
+        captionEl.style.visibility = captionOpacity <= 0.005 ? 'hidden' : 'visible';
+      }
+
       // Drive embedded 3D depth-stack cards directly 1:1 on the same animation frame
       const deckController = deckControllerRef.current;
       if (deckController) {
@@ -1126,6 +1151,19 @@ export default function StudioHero({
           tone={headerTone}
           viewportMetrics={viewportMetrics}
         />
+
+        {/* Name of the project at the front of the darkroom stack */}
+        <p
+          ref={stackCaptionRef}
+          aria-hidden="true"
+          className="absolute top-0 left-0 right-0 z-[25] text-center text-white font-display display-hero-axis tracking-[-0.02em] leading-none whitespace-nowrap pointer-events-none select-none opacity-0 invisible"
+          style={{
+            fontSize: `${viewportMetrics.isPhoneLayout ? 24 : Math.round(Math.max(24, Math.min(34, 34 * viewportMetrics.stageScale)))}px`,
+          }}
+        >
+          {FIELD_NOTE_CARDS[activeCardIndex]?.title ?? ''}
+          <span className="trademark-mark">™</span>
+        </p>
 
         {/* Hero Typography Overlay */}
         <div

@@ -30,12 +30,15 @@ interface CardDomCache {
   opacity: string;
   scrim: string;
   hasShadow: boolean;
+  front: string;
 }
 
 // Warm sun-cast shadow (same tint as the 3D headline's) so the stack sits in
 // the sunlit room; the hairline ring keeps the edge readable in the darkroom.
+// The hero turns the tint to black as the room goes dark (--stack-shadow-rgb):
+// brown at this alpha over black reads as an amber glow, not a shadow.
 const CARD_SHADOW =
-  'var(--sun-x, 0px) calc(-1px + var(--sun-y, 0px)) 10px rgba(70, 45, 20, 0.2), calc(var(--sun-x, 0px) * 2.5) calc(10px + var(--sun-y, 0px) * 2.5) 28px -6px rgba(70, 45, 20, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.11)';
+  'var(--sun-x, 0px) calc(-1px + var(--sun-y, 0px)) 10px rgb(var(--stack-shadow-rgb, 70 45 20) / 0.2), calc(var(--sun-x, 0px) * 2.5) calc(10px + var(--sun-y, 0px) * 2.5) 28px -6px rgb(var(--stack-shadow-rgb, 70 45 20) / 0.34), 0 0 0 1px rgba(255, 255, 255, 0.11)';
 
 interface FieldNotesCarouselProps {
   isActive?: boolean;
@@ -62,6 +65,7 @@ function FieldNotesCarousel({
   const deckWrapperRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const scrimRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const reflectionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardDomCacheRef = useRef<(CardDomCache | null)[]>([]);
 
   const isActiveRef = useRef<boolean>(isActive);
@@ -113,6 +117,7 @@ function FieldNotesCarousel({
           opacity: '',
           scrim: '',
           hasShadow: true,
+          front: '',
         };
         cardDomCacheRef.current[i] = cache;
       }
@@ -206,6 +211,17 @@ function FieldNotesCarousel({
       if (cache.scrim !== nextScrim) {
         scrimEl.style.opacity = nextScrim;
         cache.scrim = nextScrim;
+      }
+
+      // Only the front card reflects in the darkroom floor; a card's
+      // reflection fades as it leaves the front (0.05 steps).
+      const reflectionEl = reflectionRefs.current[i];
+      const nextFront = (
+        Math.round(Math.max(0, 1 - Math.abs(t.depth) * 2.5) * 20) / 20
+      ).toFixed(2);
+      if (reflectionEl && cache.front !== nextFront) {
+        reflectionEl.style.setProperty('--front', nextFront);
+        cache.front = nextFront;
       }
     }
   }, []);
@@ -347,6 +363,29 @@ function FieldNotesCarousel({
                   style={{ opacity: initial.scrimAlpha }}
                 />
                 <div aria-hidden="true" className="studio-card-rim" />
+              </div>
+              {/* Faint reflection on the darkroom floor (shown by the hero
+                  once the stack has landed; see .stack-reflection) */}
+              <div
+                ref={(el) => {
+                  reflectionRefs.current[index] = el;
+                }}
+                aria-hidden="true"
+                className="stack-reflection"
+                style={{ background: card.fallbackGradient }}
+              >
+                {!imageFailed && (
+                  <img
+                    src={card.image}
+                    alt=""
+                    draggable={false}
+                    decoding="async"
+                    loading={
+                      index >= FIELD_NOTE_CARDS.length - 3 ? 'eager' : 'lazy'
+                    }
+                    className="w-full h-full object-cover block select-none"
+                  />
+                )}
               </div>
             </button>
           );

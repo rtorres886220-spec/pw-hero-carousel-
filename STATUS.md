@@ -1,6 +1,52 @@
-# Status — scroll audit: no stuck darkroom, no per-frame repaints, dead code out (2026-12-12)
+# Status — background: sharper window bars, cooler shade, darkroom floor, no amber halo (2026-12-12)
 
-Branch `claude/funny-goodall-vw9fmd`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+Branch `claude/gallant-fermat-svaohr`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 17: background light that behaves like real light
+
+The owner approved this from before/after mockups (window shadows, darkroom floor, amber halo).
+
+### Window shadows (`SunlitStudioBackdrop.tsx`)
+- The near shadow layer is now sharp near the window (upper right, 3.5px blur) and softens with distance (lower left, 13px), blended along a diagonal. Before: 8.5px everywhere. Same window geometry, so $150 stays clear of the bars.
+- Shadow tints moved half-way from warm brown toward a cool neutral grey (near `#5f4e3a` → `#575049`, far `#6b5943` → `#625b52`): shade lit by the sky reads slightly cooler than the sunlit wall. Half strength, because full strength looked grey and muddy in the mockup.
+- Not built: the warm glow along the edges of the lit panes (it barely showed in the mockup) and the white floor sheen under the stack (a light, which the owner rejected in Round 12).
+
+### Amber halo around darkroom cards (`FieldNotesCarousel.tsx`, `StudioHero.tsx`)
+- Cause: the stack's sun shadow is brown `rgb(70 45 20)` at 0.2/0.34 alpha. Over black, that is brighter than the background, so it showed as a warm glow (most visible around dark cards like Sidekick).
+- Now: the tint is `--stack-shadow-rgb`, which the hero sets from brown to black as the room goes dark (`dusk.blackOpacity`, 8 steps, so the cards repaint 8 times over the transition). In the darkroom it is a true black shadow. Daylight is unchanged.
+
+### Darkroom floor reflection (`FieldNotesCarousel.tsx`, `.stack-reflection` in `index.css`)
+- Each stack card carries a flipped copy of its image under its bottom edge: 4px gap, 1.5px blur, faded out within 30% of the card's height, 9% opacity at most.
+- It is shown only once the stack has landed (`--floor` = smoothstep of heroT 0.86–1, set by the hero; `.stack-floor-on` puts it in the page at all) and only for the front card (`--front`, 0.05 steps, fades as a card leaves the front). It sits on its own layer, so these changes never repaint the card.
+- It follows the card's own transform, so it tracks scroll, drag and scale on every viewport.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Amber halo gone | `scratchpad/amber.cjs`, mean RGB of the strip 2–18px under the Sidekick card, 1440x900: before `22.0,15.8,10.1` (warm), after `7.4,7.1,6.8` (neutral) |
+| Reflection only on the front card, after landing; shadow black in the darkroom | `scratchpad/built.cjs` at 1440x900 and 390x844, last card: `.stack-floor-on` present, `--stack-shadow-rgb: 0 0 0`, reflection opacity 0.09 on the front card and 0 on the other visible cards (the second 0.09 belongs to a hidden card, `display:none`); no console or page errors |
+| Renders as intended: hero, transition, darkroom, last card, desktop and phone | Screenshots `scratchpad/built/board-hero.png`, `board-darkroom.png`, `board-phone.png` |
+| Typecheck, lint, tests | `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 20 pass, 0 fail (includes "$150 clear of shadow bars") |
+
+### UNPROVEN
+- Cost on a real phone of the extra reflection layer (one composited layer per visible stack card in the darkroom) and the 8 card repaints during the dusk transition.
+- How the reflection looks while moving between cards on real hardware (checked only in still frames here).
+
+### BLOCKED
+- Real iOS Safari / Android Chrome / macOS trackpad: not reachable from this environment.
+
+### FAKE
+- None.
+
+### Notes
+- One e2e run failed 20/20 with "vite preview did not start" while a separate preview server and screenshot run were also going; with nothing else running it passed 20/20. That was the environment, not this change.
+- To tune: reflection strength is `0.09` in `.stack-reflection`; fade length is the `30%` in its mask; sharp/soft blur is `3.5` / `13` in `getNearWindowBitmap`.
+
+### Locks touched
+- None.
+
+### Next action
+- Owner looks at the hero and darkroom on a phone and a laptop and says whether the reflection reads as a floor or as clutter under the name.
 
 ## Round 16: whole-site scroll audit and clean-up
 

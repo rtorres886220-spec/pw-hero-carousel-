@@ -173,6 +173,32 @@ html {
 }
 
 /* Window light catching the top edge of each card */
+/* Darkroom floor: the front card's reflection, flipped under its bottom edge,
+   blurred and faded out within a third of the card. Hidden until the hero
+   adds .stack-floor-on; --floor (hero) and --front (stack) set its strength.
+   Its own layer, so those changes never repaint the card. */
+.stack-reflection {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  transform: scaleY(-1);
+  filter: blur(1.5px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 30%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 30%);
+  opacity: calc(0.09 * var(--floor, 0) * var(--front, 0));
+  will-change: opacity;
+}
+
+.stack-floor-on .stack-reflection {
+  display: block;
+}
+
 .studio-card-rim {
   position: absolute;
   inset: 0;

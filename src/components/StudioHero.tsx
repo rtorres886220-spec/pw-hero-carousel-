@@ -50,7 +50,7 @@ import CaseStudyDrawer from './CaseStudyDrawer';
 import FieldNotesCarousel, {
   type DepthStackController,
 } from './FieldNotesCarousel';
-import PerspectiveHeadline3D from './PerspectiveHeadline3D';
+import HeroHeadline from './HeroHeadline';
 import { PrismaticActionButton } from './PrismaticContactButton';
 import StudioHeader, { type StudioHeaderTone } from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
@@ -1381,7 +1381,7 @@ export default function StudioHero({
                     }
               }
             >
-              <PerspectiveHeadline3D fontSizePx={viewportMetrics.headlineFontPx} />
+              <HeroHeadline fontSizePx={viewportMetrics.headlineFontPx} />
 
               <div
                 ref={conversionBlockRef}

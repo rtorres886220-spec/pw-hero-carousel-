@@ -1,3 +1,32 @@
+# Status — full-bleed hero strip, flat headline (2026-12-12)
+
+Branch `claude/stoic-mendel-u5wkmu`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 17: bigger hero cards, no 3D on the headline
+
+### Hero strip fills the screen edge to edge (`computeHeroStageLayout` in `carouselMath.ts`)
+- Before: the 5 (or 3 on phones) strip cards were sized to fit inside the page margins (64px each side at 1440, 20px on phones), leaving bare wall at both edges.
+- Now: they are sized to the full viewport width. Card base width also grows on wide screens (up to 480px) so 1920 reaches the edges too.
+- Measured strip extents (Playwright, `getBoundingClientRect` on the wing cards): 1440x900 1→1439px (was 65→1375); 1920x1080 1→1919 (was 70→1850); 1280x720 1→1279 (was 52→1228); 390x844 1→389 (was 21→369).
+- Cards are ~10% wider/taller at 1440 (288 vs 262px).
+- Unit tests for the strip now assert "on screen, fills the width" instead of "inside the page margins".
+
+### Headline is flat (`HeroHeadline.tsx`, was `PerspectiveHeadline3D.tsx`; `index.css`)
+- Removed the 8 extrusion layers, the perspective stage and the bevel highlight. The `<h1>` is now one flat layer.
+- Kept the soft cast shadow that follows the window sun (now on the face), so the type still sits in the room light. e2e sun-shadow test now reads it from `.hero-headline-face`.
+
+### PROVEN
+- `bun run typecheck`: pass. `bun run lint`: pass. `bun run test`: 36/36 pass. `bun run test:e2e`: 20/20 pass.
+- Screenshots (untracked, in `screenshots/`): `before-*.png`, `after-*.png` at 1440x900, 1920x1080, 1280x720, 390x844.
+
+### UNPROVEN
+- Ultrawide (>2200px wide): card width caps at 480px and the height budget (248px) still applies, so a small edge gap may return there. Not screenshotted.
+
+### Next action
+- Owner review of the full-bleed strip and flat headline on a real device.
+
+---
+
 # Status — scroll audit: no stuck darkroom, no per-frame repaints, dead code out (2026-12-12)
 
 Branch `claude/funny-goodall-vw9fmd`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.

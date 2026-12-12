@@ -573,20 +573,26 @@ export function computeHeroStageLayout(
   let scale0: number;
   if (metrics.isPhoneLayout) {
     // Phones show exactly three cards (prev, centre, next) edge to edge,
-    // filling the content width between the side margins.
+    // filling the full screen width (the strip bleeds past the side margins).
     scale0 = PHONE_HERO_CARD_SCALE0;
-    const contentW = Math.max(1, viewportWidth - metrics.marginX * 2);
-    fullW = Math.floor(contentW / PHONE_HERO_VISIBLE_CARDS / scale0);
+    const stripW = Math.max(1, viewportWidth);
+    fullW = Math.floor(stripW / PHONE_HERO_VISIBLE_CARDS / scale0);
     fullH = Math.round((fullW * 9) / 16);
   } else {
-    fullW = Math.round(Math.min(440, Math.max(140, 410 * metrics.stageScale)));
+    // The cards shown at rest fill the full screen width, edge to edge
+    const stripW = Math.max(1, viewportWidth);
+    const fitW = stripW / metrics.heroWingCount;
+    // Wide screens: the card grows so the strip still reaches both edges
+    fullW = Math.ceil(
+      Math.max(
+        Math.min(440, Math.max(140, 410 * metrics.stageScale)),
+        Math.min(480, fitW / 0.86)
+      )
+    );
     fullH = Math.round((fullW * 9) / 16);
     const compactH = Math.round(
       Math.min(248, Math.max(84, 230 * metrics.stageScale))
     );
-    // Every card shown at rest sits whole inside the page margins
-    const contentW = Math.max(1, viewportWidth - metrics.marginX * 2);
-    const fitW = contentW / metrics.heroWingCount;
     scale0 = Math.min(0.86, compactH / fullH, fitW / fullW);
   }
 

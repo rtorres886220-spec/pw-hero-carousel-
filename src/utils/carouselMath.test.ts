@@ -391,7 +391,7 @@ test('computeHeroStageLayout reserves bottom wordmark space and centers when exp
   assert.equal(expanded.currentY, 0);
 });
 
-test('phone hero strip shows three whole cards inside the side margins', () => {
+test('phone hero strip shows three whole cards filling the screen width', () => {
   for (const [w, h] of [
     [320, 568],
     [360, 740],
@@ -401,22 +401,21 @@ test('phone hero strip shows three whole cards inside the side margins', () => {
     [599, 900],
   ]) {
     const layout = computeHeroStageLayout(w, h, 0, 26);
-    const { marginX } = computeHeroViewportMetrics(w, h);
     const cardW = layout.fullW * layout.currentScale;
     // Wing cards sit one card width apart, so prev, centre and next span 3 widths
     const left = w / 2 - cardW * 1.5;
     const right = w / 2 + cardW * 1.5;
-    assert.ok(left >= marginX - 0.01, `${w}px: strip starts at ${left}`);
-    assert.ok(right <= w - marginX + 0.01, `${w}px: strip ends at ${right}`);
-    // ...and fills the content width to within a pixel per card
-    assert.ok(right - left >= w - marginX * 2 - 3, `${w}px: strip only ${right - left}px`);
+    assert.ok(left >= -0.01, `${w}px: strip starts at ${left}`);
+    assert.ok(right <= w + 0.01, `${w}px: strip ends at ${right}`);
+    // ...and fills the screen width, edge to edge, to within a pixel per card
+    assert.ok(right - left >= w - 3, `${w}px: strip only ${right - left}px`);
 
     assert.ok(isHeroWingSlotShown(-1, w, h) && isHeroWingSlotShown(1, w, h));
     assert.ok(!isHeroWingSlotShown(-2, w, h) && !isHeroWingSlotShown(2, w, h));
   }
 });
 
-test('desktop and tablet hero strips keep every shown card inside the page margins', () => {
+test('desktop and tablet hero strips keep every shown card on screen', () => {
   for (const [w, h] of [
     [600, 900],
     [720, 900],
@@ -437,8 +436,8 @@ test('desktop and tablet hero strips keep every shown card inside the page margi
     const half = (metrics.heroWingCount - 1) / 2;
     const left = w / 2 - cardW * (half + 0.5);
     const right = w / 2 + cardW * (half + 0.5);
-    assert.ok(left >= metrics.marginX - 0.5, `${w}x${h}: strip starts at ${left}`);
-    assert.ok(right <= w - metrics.marginX + 0.5, `${w}x${h}: strip ends at ${right}`);
+    assert.ok(left >= -0.5, `${w}x${h}: strip starts at ${left}`);
+    assert.ok(right <= w + 0.5, `${w}x${h}: strip ends at ${right}`);
     // Shown slots are exactly the ones that fit; nothing beyond them
     assert.ok(isHeroWingSlotShown(half, w, h) && isHeroWingSlotShown(-half, w, h));
     assert.ok(!isHeroWingSlotShown(half + 1, w, h) && !isHeroWingSlotShown(-half - 1, w, h));

@@ -523,9 +523,7 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
       return [parts[4] || 0, parts[5] || 0];
     };
 
-    const headlineLayer8 = Array.from(
-      document.querySelectorAll<HTMLElement>('.hero-3d-layer')
-    ).pop()!;
+    const headlineFace = document.querySelector<HTMLElement>('.hero-headline-face')!;
     const stripCard = document.querySelector<HTMLElement>(
       '[aria-label="Featured Web Design Works"] > *'
     )!;
@@ -547,7 +545,7 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
       nearMaxAlphaOverPrice: sampleMaxAlpha(near),
       farTranslate: parseTranslate(farStyle.transform),
       nearTranslate: parseTranslate(nearStyle.transform),
-      headlineShadow: parseFirstShadowOffset(getComputedStyle(headlineLayer8).textShadow),
+      headlineShadow: parseFirstShadowOffset(getComputedStyle(headlineFace).textShadow),
       stripShadow: parseFirstShadowOffset(getComputedStyle(stripCard).boxShadow),
       deckShadow: parseFirstShadowOffset(getComputedStyle(deckCard).boxShadow),
     };
@@ -602,9 +600,7 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
       return match ? [parseFloat(match[1]), parseFloat(match[2])] : [0, 0];
     };
 
-    const headlineLayer8 = Array.from(
-      document.querySelectorAll<HTMLElement>('.hero-3d-layer')
-    ).pop()!;
+    const headlineFace = document.querySelector<HTMLElement>('.hero-headline-face')!;
     const stripCard = document.querySelector<HTMLElement>(
       '[aria-label="Featured Web Design Works"] > *'
     )!;
@@ -616,7 +612,7 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
       sun: parseFloat(rootStyle.getPropertyValue('--sun').trim() || '0'),
       farTranslate: parseTranslate(getComputedStyle(far).transform),
       nearTranslate: parseTranslate(getComputedStyle(near).transform),
-      headlineShadow: parseFirstShadowOffset(getComputedStyle(headlineLayer8).textShadow),
+      headlineShadow: parseFirstShadowOffset(getComputedStyle(headlineFace).textShadow),
       stripShadow: parseFirstShadowOffset(getComputedStyle(stripCard).boxShadow),
       deckShadow: parseFirstShadowOffset(getComputedStyle(deckCard).boxShadow),
     };

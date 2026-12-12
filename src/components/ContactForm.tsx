@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { BODY, MONO_SMALL, TITLE } from './caseStudy/kit';
 import { PrismaticActionButton } from './PrismaticContactButton';
 import {
   ALLOWED_SCOPES,
@@ -9,6 +8,13 @@ import {
   sanitizeInquiryPayload,
   validateContactForm,
 } from '../utils/inquiry';
+
+// Label, body and title type (the classes the case-study plate uses)
+const MONO_SMALL =
+  'font-mono text-[10.5px] font-light tracking-[0.04em] uppercase text-ink/70';
+const BODY = 'text-[13.5px] font-light leading-[1.6] text-ink/85';
+const TITLE =
+  'font-display display-hero-axis text-[23px] leading-[1.25] tracking-[-0.025em] text-ink';
 
 /*
  * The contact form inside the Contact window. Same type, hairlines and pill

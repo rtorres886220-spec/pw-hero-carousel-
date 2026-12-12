@@ -358,7 +358,16 @@ export interface HeroViewportMetrics {
   ctaScale: number;
   /** Narrow portrait screens: two-row header, headline stacked above the offer */
   isPhoneLayout: boolean;
+  /**
+   * Hero strip cards shown at rest, all inside the page margins: 5 (centre
+   * and two each side) where they stay a readable size, else 3 (the +/-2
+   * cards then take turns with the +/-1 cards on a timer).
+   */
+  heroWingCount: 3 | 5;
 }
+
+/** Narrowest hero strip card (display px) before the strip drops to 3 cards. */
+export const HERO_MIN_FIT_CARD_W = 170;
 
 /** Below this width the hero stacks and the header wraps to two rows. */
 export const PHONE_LAYOUT_MAX_WIDTH = 600;
@@ -422,6 +431,7 @@ export function computeHeroViewportMetrics(
       watermarkBottomPadPx,
       ctaScale: round2(1.2 + 0.15 * roomy),
       isPhoneLayout,
+      heroWingCount: 3,
     };
   }
 
@@ -449,6 +459,8 @@ export function computeHeroViewportMetrics(
     watermarkBottomPadPx,
     ctaScale,
     isPhoneLayout,
+    heroWingCount:
+      (viewportWidth - marginX * 2) / 5 >= HERO_MIN_FIT_CARD_W ? 5 : 3,
   };
 }
 
@@ -462,17 +474,19 @@ export const PHONE_HERO_VISIBLE_CARDS = 3;
 const PHONE_HERO_CARD_SCALE0 = 0.86;
 
 /**
- * Phones show only the centre card and its two neighbours; the rest of the
- * strip would sit past the screen edges.
+ * Only the cards that fit inside the page margins are shown at rest: the
+ * centre card and its neighbours out to +/-2 (5 cards) or +/-1 (3 cards).
  */
 export function isHeroWingSlotShown(
   offset: number,
-  viewportWidth: number
+  viewportWidth: number,
+  viewportHeight: number
 ): boolean {
-  return (
-    viewportWidth >= PHONE_LAYOUT_MAX_WIDTH ||
-    Math.abs(offset) <= (PHONE_HERO_VISIBLE_CARDS - 1) / 2
+  const { heroWingCount } = computeHeroViewportMetrics(
+    viewportWidth,
+    viewportHeight
   );
+  return Math.abs(offset) <= (heroWingCount - 1) / 2;
 }
 
 export function computeHeroStageLayout(
@@ -498,7 +512,10 @@ export function computeHeroStageLayout(
     const compactH = Math.round(
       Math.min(248, Math.max(84, 230 * metrics.stageScale))
     );
-    scale0 = Math.min(0.86, compactH / fullH);
+    // Every card shown at rest sits whole inside the page margins
+    const contentW = Math.max(1, viewportWidth - metrics.marginX * 2);
+    const fitW = contentW / metrics.heroWingCount;
+    scale0 = Math.min(0.86, compactH / fullH, fitW / fullW);
   }
 
   const y1 = 0;

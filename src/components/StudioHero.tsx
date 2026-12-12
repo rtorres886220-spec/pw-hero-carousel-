@@ -24,7 +24,6 @@ import {
   computeUnifiedScrollMetrics,
   computeUnifiedStagePhases,
   isHeroWingSlotShown,
-  PHONE_LAYOUT_MAX_WIDTH,
   mapCardIndexToScrollY,
   mapScrollYToTimeline,
   stepLerpProgress,
@@ -115,6 +114,71 @@ const HERO_WING_SLOTS: readonly HeroWingSlot[] = [
 // scroll track as-is, so the page length (and the animation) never jumps.
 const ADDRESS_BAR_RESIZE_RATIO = 0.25;
 
+/**
+ * Smallest distance, in px, between the hero headline / offer and any visible
+ * card (strip or stack). Negative or zero when they touch. Null when no card
+ * shares the text's columns.
+ */
+function measureTextCardGap(
+  typoEl: HTMLElement,
+  offerEl: HTMLElement | null,
+  wingCards: readonly (HTMLElement | null)[],
+  deckEl: HTMLElement | null
+): number | null {
+  const blocks: DOMRect[] = [];
+  const headline = typoEl.querySelector('h1');
+  if (headline) blocks.push(headline.getBoundingClientRect());
+  if (offerEl) blocks.push(offerEl.getBoundingClientRect());
+  if (blocks.length === 0) return null;
+
+  const cards: DOMRect[] = [];
+  const isShown = (el: HTMLElement) =>
+    el.style.display !== 'none' &&
+    el.style.visibility !== 'hidden' &&
+    parseFloat(el.style.opacity || '1') > 0.02;
+  for (const el of wingCards) {
+    if (el && isShown(el)) cards.push(el.getBoundingClientRect());
+  }
+  if (deckEl && isShown(deckEl)) {
+    deckEl
+      .querySelectorAll<HTMLElement>(':scope > button')
+      .forEach((el) => {
+        if (isShown(el)) cards.push(el.getBoundingClientRect());
+      });
+  }
+
+  let minGap: number | null = null;
+  for (const t of blocks) {
+    for (const c of cards) {
+      if (Math.min(t.right, c.right) - Math.max(t.left, c.left) <= 0) continue;
+      const gap =
+        c.top >= t.bottom
+          ? c.top - t.bottom
+          : c.bottom <= t.top
+            ? t.top - c.bottom
+            : -Math.min(t.bottom - c.top, c.bottom - t.top);
+      if (minGap === null || gap < minGap) minGap = gap;
+    }
+  }
+  return minGap;
+}
+
+/** Below this clearance (px) the hero text is fully faded. */
+const TEXT_CONTACT_PX = 2;
+/** The text starts fading once a card is this close (px), or at rest if nearer. */
+const TEXT_FADE_SPAN_PX = 64;
+
+function textClearanceOpacity(gap: number, restGap: number | null): number {
+  const span = Math.max(
+    TEXT_CONTACT_PX + 10,
+    Math.min(TEXT_FADE_SPAN_PX, restGap ?? TEXT_FADE_SPAN_PX)
+  );
+  return Math.min(
+    1,
+    Math.max(0, (gap - TEXT_CONTACT_PX) / (span - TEXT_CONTACT_PX))
+  );
+}
+
 interface StudioHeroProps {
   onNavSelect: (key: NavActionKey) => void;
   externalModalOpen?: boolean;
@@ -149,6 +213,8 @@ export default function StudioHero({
   const duskIrisRef = useRef<HTMLDivElement | null>(null);
   const stackCaptionRef = useRef<HTMLParagraphElement | null>(null);
   const lastDuskKeyRef = useRef<string>('');
+  // Clearance between the hero text and the nearest card at rest (heroT 0)
+  const textRestGapRef = useRef<number | null>(null);
   const vignetteRef = useRef<HTMLDivElement | null>(null);
   const camera3DRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -309,7 +375,10 @@ export default function StudioHero({
             ? Math.min(phoneWing.target, phoneWing.value + step)
             : Math.max(phoneWing.target, phoneWing.value - step);
       }
-      const isPhoneViewport = viewW < PHONE_LAYOUT_MAX_WIDTH;
+      // 3-card strips (phones, narrow screens): the +/-2 cards take turns
+      // with the +/-1 cards; 5-card strips show all four side cards at once.
+      const isThreeCardStrip =
+        computeHeroViewportMetrics(viewW, viewH).heroWingCount === 3;
       const timeline = mapScrollYToTimeline(
         scrollYRef.current,
         sectionTopRef.current,
@@ -455,28 +524,14 @@ export default function StudioHero({
       const chromePointerChanged =
         chromePointer !== lastChromePointerRef.current;
 
-      if (typoGridRef.current) {
-        if (!chromeHidden || chromeHiddenChanged) {
-          typoGridRef.current.style.opacity = chromeHidden
-            ? '0'
-            : chromeOpacity.toFixed(4);
-          typoGridRef.current.style.transform = `translate3d(0, ${chromeTranslateY.toFixed(2)}px, 0)`;
-        }
-        if (chromeHiddenChanged) {
-          typoGridRef.current.style.visibility = chromeHidden
-            ? 'hidden'
-            : 'visible';
-          if (chromeHidden) {
-            typoGridRef.current.setAttribute('aria-hidden', 'true');
-          } else {
-            typoGridRef.current.removeAttribute('aria-hidden');
-          }
-        }
+      // Lift now; the text's opacity is set after the cards have moved this
+      // frame, so it can also fade ahead of any card that comes near it.
+      if (typoGridRef.current && (chromeOpacity > 0.015 || chromeHiddenChanged)) {
+        typoGridRef.current.style.transform = `translate3d(0, ${chromeTranslateY.toFixed(2)}px, 0)`;
       }
       if (conversionBlockRef.current && chromePointerChanged) {
         conversionBlockRef.current.style.pointerEvents = chromePointer;
       }
-      lastChromeHiddenRef.current = chromeHidden;
       lastChromePointerRef.current = chromePointer;
 
       // Single header swaps invisibly from daylight -> inverted darkroom once faded
@@ -555,10 +610,10 @@ export default function StudioHero({
           wingCacheRef.current[i] = cache;
         }
 
-        // On phones the +/-2 cards share the +/-1 slots and crossfade with them
+        // In 3-card strips the +/-2 cards share the +/-1 slots and crossfade
         let slotOffset = slot.offset;
         let slotWeight = 1;
-        if (isPhoneViewport) {
+        if (isThreeCardStrip) {
           const far = Math.abs(slot.offset) === 2;
           const near = Math.abs(slot.offset) === 1;
           if (far || near) {
@@ -586,7 +641,7 @@ export default function StudioHero({
           !t.visible ||
           slotWeight <= 0.005 ||
           isOffscreen ||
-          (!isPhoneViewport && !isHeroWingSlotShown(slot.offset, viewW))
+          (!isThreeCardStrip && !isHeroWingSlotShown(slot.offset, viewW, viewH))
         ) {
           if (cache.display !== 'none') {
             cardEl.style.display = 'none';
@@ -684,6 +739,42 @@ export default function StudioHero({
         }
       }
 
+      // Hero text never shares space with a card: on top of the timed fade it
+      // fades as the nearest visible card closes in, and is gone on contact.
+      let typoOpacity = chromeOpacity;
+      const typoEl = typoGridRef.current;
+      if (typoEl && chromeOpacity > 0.015) {
+        const gap = measureTextCardGap(
+          typoEl,
+          conversionBlockRef.current,
+          cardRefs.current,
+          depthStackLayerRef.current
+        );
+        if (gap !== null) {
+          if (timeline.heroT === 0) textRestGapRef.current = gap;
+          typoOpacity = Math.min(
+            typoOpacity,
+            textClearanceOpacity(gap, textRestGapRef.current)
+          );
+        }
+      }
+      const typoHidden = typoOpacity <= 0.015;
+      if (typoEl) {
+        const typoHiddenChanged = typoHidden !== lastChromeHiddenRef.current;
+        if (!typoHidden || typoHiddenChanged) {
+          typoEl.style.opacity = typoHidden ? '0' : typoOpacity.toFixed(4);
+        }
+        if (typoHiddenChanged) {
+          typoEl.style.visibility = typoHidden ? 'hidden' : 'visible';
+          if (typoHidden) {
+            typoEl.setAttribute('aria-hidden', 'true');
+          } else {
+            typoEl.removeAttribute('aria-hidden');
+          }
+        }
+      }
+      lastChromeHiddenRef.current = typoHidden;
+
       // Front card's name under the settled stack: fades in once the stack has
       // landed, and dips out between cards so the name swaps while hidden.
       const captionEl = stackCaptionRef.current;
@@ -762,10 +853,10 @@ export default function StudioHero({
     wakeLoopRef.current = wakeLoop;
   }, [wakeLoop]);
 
-  // Phones: the +/-2 hero cards take turns with the +/-1 cards on a timer
-  const isPhoneLayout = viewportMetrics.isPhoneLayout;
+  // 3-card strips: the +/-2 hero cards take turns with the +/-1 cards on a timer
+  const isThreeCardStrip = viewportMetrics.heroWingCount === 3;
   useEffect(() => {
-    if (!isPhoneLayout) return;
+    if (!isThreeCardStrip) return;
     const wing = phoneWingRef.current;
     const id = window.setInterval(() => {
       if (document.hidden || hasModalOpenRef.current) return;
@@ -777,7 +868,7 @@ export default function StudioHero({
       wing.target = 0;
       wing.value = 0;
     };
-  }, [isPhoneLayout, wakeLoop]);
+  }, [isThreeCardStrip, wakeLoop]);
 
   const clearDarkroomSnapTimer = useCallback(() => {
     if (darkroomSnapTimerRef.current !== null) {
@@ -907,6 +998,7 @@ export default function StudioHero({
       const next = computeHeroViewportMetrics(viewW, viewH);
       setViewportMetrics((prev) =>
         prev.isPhoneLayout === next.isPhoneLayout &&
+        prev.heroWingCount === next.heroWingCount &&
         prev.stageScale === next.stageScale &&
         prev.headerScale === next.headerScale &&
         prev.marginX === next.marginX
@@ -1337,7 +1429,7 @@ export default function StudioHero({
                       style={{
                         zIndex: initial.zIndex,
                         display:
-                          initial.visible && isHeroWingSlotShown(offset, initialWidth)
+                          initial.visible && isHeroWingSlotShown(offset, initialWidth, initialHeight)
                             ? 'block'
                             : 'none',
                         transform: `translate3d(${initial.translateX.toFixed(3)}px, 0, 0) scale(${initial.scale.toFixed(5)})`,
@@ -1391,7 +1483,7 @@ export default function StudioHero({
                     style={{
                       zIndex: initial.zIndex,
                       display:
-                          initial.visible && isHeroWingSlotShown(offset, initialWidth)
+                          initial.visible && isHeroWingSlotShown(offset, initialWidth, initialHeight)
                             ? 'block'
                             : 'none',
                       transform: `translate3d(${initial.translateX.toFixed(3)}px, 0, 0) scale(${initial.scale.toFixed(5)})`,

@@ -1044,3 +1044,97 @@ test('every project page opens in full, top to bottom, on desktop and phone', as
     await page.context().close();
   }
 });
+
+/** Page scroll position of each darkroom card, front card first. */
+async function darkroomCardStops(page: Page): Promise<number[]> {
+  const { sectionTop, viewportHeight } = await page.evaluate(() => ({
+    sectionTop: document.getElementById('studio-hero')!.offsetTop,
+    viewportHeight: window.innerHeight,
+  }));
+  const count = FIELD_NOTE_CARDS.length;
+  const metrics = computeUnifiedScrollMetrics(viewportHeight, count);
+  return Array.from({ length: count }, (_, step) =>
+    mapCardIndexToScrollY(count - 1 - step, sectionTop, metrics, count)
+  );
+}
+
+/** Waits for the page to come to rest, including the settle onto a card. */
+async function waitForRest(page: Page): Promise<number> {
+  await waitForScrollSettled(page);
+  await new Promise((r) => setTimeout(r, 250));
+  await waitForScrollSettled(page);
+  return page.evaluate(() => window.scrollY);
+}
+
+test('one mouse-wheel notch at a time walks the whole darkroom stack, both ways, and a nudge returns to the card', async () => {
+  const page = await openPage();
+  const stops = await darkroomCardStops(page);
+  await scrollToCard(page, FIELD_NOTE_CARDS.length - 1);
+  await page.mouse.move(DESKTOP.width / 2, DESKTOP.height / 2);
+
+  // Down: every notch moves on to the next card (it used to pull back)
+  for (let step = 1; step < stops.length; step += 1) {
+    await page.mouse.wheel(0, 100);
+    assert.equal(await waitForRest(page), stops[step], `notch ${step} down`);
+  }
+  // Up again
+  for (let step = stops.length - 2; step >= 0; step -= 1) {
+    await page.mouse.wheel(0, -100);
+    assert.equal(await waitForRest(page), stops[step], `notch back to card ${step}`);
+  }
+  // A small nudge (under the commit distance) settles back on the same card
+  await scrollToCard(page, FIELD_NOTE_CARDS.length - 3);
+  await page.mouse.wheel(0, 30);
+  assert.equal(await waitForRest(page), stops[2]);
+  await page.mouse.wheel(0, -30);
+  assert.equal(await waitForRest(page), stops[2]);
+
+  // Page Down / Page Up step one card too
+  await page.keyboard.press('PageDown');
+  assert.equal(await waitForRest(page), stops[3]);
+  await page.keyboard.press('PageUp');
+  assert.equal(await waitForRest(page), stops[2]);
+
+  // Arrow Up off the front card heads back into the hero and is not pulled back
+  await scrollToCard(page, FIELD_NOTE_CARDS.length - 1);
+  await page.keyboard.press('ArrowUp');
+  const afterArrow = await waitForRest(page);
+  assert.ok(afterArrow < stops[0], `stayed at ${afterArrow}, front card is at ${stops[0]}`);
+  await page.context().close();
+});
+
+test('on a phone, one short swipe in the darkroom moves to the next card', async () => {
+  const context = await newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await page.goto(BASE_URL, { waitUntil: 'load' });
+  await page.waitForSelector('#studio-hero');
+  const stops = await darkroomCardStops(page);
+  await scrollToCard(page, FIELD_NOTE_CARDS.length - 1);
+  const cdp = await context.newCDPSession(page);
+
+  const swipe = async (dy: number) => {
+    const x = 195;
+    const y0 = dy < 0 ? 640 : 300;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
+    for (let i = 1; i <= 10; i += 1) {
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x, y: y0 + (dy * i) / 10 }],
+      });
+      await new Promise((r) => setTimeout(r, 16));
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+
+  for (let step = 1; step <= 2; step += 1) {
+    await swipe(-220);
+    assert.equal(await waitForRest(page), stops[step], `swipe ${step} up the page`);
+  }
+  await swipe(220);
+  assert.equal(await waitForRest(page), stops[1], 'swipe back down the page');
+  await context.close();
+});

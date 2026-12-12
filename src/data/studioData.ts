@@ -1,6 +1,6 @@
 export const DAYLIGHT_BG = '#e9d8bf';
 export const DARKROOM_BG = '#000000';
-export const STUDIO_EMAIL = 'hello@promptworks.studio';
+const STUDIO_EMAIL = 'hello@promptworks.studio';
 export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface PortfolioCredit {
@@ -124,14 +124,14 @@ export const HERO_RIGHT_SHOWCASE_PLATES: readonly HeroShowcasePlate[] = [
   {
     id: 'aura-studio',
     title: 'Aura Studio',
-    image: '/assets/work/aura-studio.jpg',
+    image: '/assets/work/aura-studio.webp',
     fallbackGradient:
       'linear-gradient(145deg, #d7c7b0 0%, #243b44 48%, #0c1418 100%)',
   },
   {
     id: 'oc-detailing',
     title: 'OC Detailing',
-    image: '/assets/work/oc-detailing.jpg',
+    image: '/assets/work/oc-detailing.webp',
     fallbackGradient:
       'linear-gradient(145deg, #d7c7b0 0%, #3a3127 48%, #100e0b 100%)',
   },

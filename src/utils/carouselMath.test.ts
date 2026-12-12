@@ -21,6 +21,8 @@ import {
   computeUnifiedStagePhases,
   formatIndexFraction,
   invertCardDwellCurve,
+  mapDarkroomStepToScrollY,
+  resolveDarkroomSnapStep,
   isHeroWingSlotShown,
   HERO_MIN_FIT_CARD_W,
   mapCardIndexToScrollY,
@@ -44,19 +46,65 @@ test('computeInitialTrackHeightVh derives height dynamically from card count', (
   assert.equal(computeInitialTrackHeightVh(1), 295);
 });
 
-test('applyCardDwellCurve creates soft dwell plateaus and invertCardDwellCurve inverts accurately', () => {
+test('applyCardDwellCurve eases each card into place with no frozen stretch, and inverts accurately', () => {
   assert.equal(applyCardDwellCurve(0), 0);
   assert.equal(applyCardDwellCurve(0.5), 0.5);
   assert.equal(applyCardDwellCurve(1), 1);
 
-  // Near endpoints, progress lingers close to the active card
-  assert.ok(applyCardDwellCurve(0.15) < 0.02);
-  assert.ok(applyCardDwellCurve(0.85) > 0.98);
+  // Every 2% of scroll moves the stack by at least a third of the linear
+  // rate, including right next to a card (no stretch where scroll does nothing).
+  for (let u = 0; u < 1; u += 0.02) {
+    const moved = applyCardDwellCurve(Math.min(1, u + 0.02)) - applyCardDwellCurve(u);
+    assert.ok(moved >= 0.02 * 0.33, `stack barely moves between ${u.toFixed(2)} and ${(u + 0.02).toFixed(2)}`);
+  }
+  // Still eased: slower near a card than in the middle of the move
+  assert.ok(applyCardDwellCurve(0.1) < 0.1);
+  assert.ok(applyCardDwellCurve(0.9) > 0.9);
 
   // Monotonic and invertible across fractional steps
   for (const sample of [0.1, 0.25, 0.37, 0.5, 0.68, 0.9]) {
     const roundTrip = applyCardDwellCurve(invertCardDwellCurve(sample));
     assert.ok(Math.abs(roundTrip - sample) < 1e-4);
+  }
+});
+
+test('resolveDarkroomSnapStep carries on in the scroll direction and only pulls back after a nudge', () => {
+  const cards = 6;
+  const metrics = computeUnifiedScrollMetrics(900, cards);
+  const span = metrics.cardSpanPx;
+  const dark = metrics.heroTransitionPx;
+  const at = (step: number) => dark + step * span;
+
+  // One mouse-wheel notch (100px) from a resting card moves on to the next card, either way
+  assert.equal(resolveDarkroomSnapStep(at(2) + 100, at(2), metrics, cards), 3);
+  assert.equal(resolveDarkroomSnapStep(at(2) - 100, at(2), metrics, cards), 1);
+  // A nudge under the commit distance returns to the card
+  assert.equal(resolveDarkroomSnapStep(at(2) + 40, at(2), metrics, cards), 2);
+  assert.equal(resolveDarkroomSnapStep(at(2) - 40, at(2), metrics, cards), 2);
+  // A long scroll that ends just past a card stays on that card
+  assert.equal(resolveDarkroomSnapStep(at(3) + 20, at(1), metrics, cards), 3);
+  assert.equal(resolveDarkroomSnapStep(at(1) - 20, at(4), metrics, cards), 1);
+  // ...and one that ends well past it carries on
+  assert.equal(resolveDarkroomSnapStep(at(3) + 200, at(1), metrics, cards), 4);
+  // Never past either end of the stack
+  assert.equal(resolveDarkroomSnapStep(at(5) + 300, at(5), metrics, cards), 5);
+  assert.equal(resolveDarkroomSnapStep(at(0), at(0), metrics, cards), 0);
+
+  // Coming in from the hero lands on the nearest card
+  assert.equal(resolveDarkroomSnapStep(at(0) + 0.4 * span, dark - 600, metrics, cards), 0);
+  assert.equal(resolveDarkroomSnapStep(at(0) + 0.6 * span, dark - 600, metrics, cards), 1);
+  // The hero transition never snaps, so even a short scroll (or one arrow
+  // key, 40px) up off the front card is never pulled back into the darkroom
+  assert.equal(resolveDarkroomSnapStep(dark - 300, dark - 600, metrics, cards), null);
+  assert.equal(resolveDarkroomSnapStep(dark - 300, at(0), metrics, cards), null);
+  assert.equal(resolveDarkroomSnapStep(dark - 40, at(0), metrics, cards), null);
+
+  // Card positions match the scroll positions the deck uses
+  for (let step = 0; step < cards; step += 1) {
+    assert.equal(
+      mapDarkroomStepToScrollY(step, 0, metrics),
+      mapCardIndexToScrollY(cards - 1 - step, 0, metrics, cards)
+    );
   }
 });
 

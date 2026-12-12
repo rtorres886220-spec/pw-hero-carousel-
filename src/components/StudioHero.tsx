@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   DARKROOM_BG,
-    DAYLIGHT_BG,
+  DAYLIGHT_BG,
   FIELD_NOTE_CARDS,
   HERO_RIGHT_SHOWCASE_PLATES,
   PRICING_TIERS,
@@ -23,9 +23,13 @@ import {
   computeInitialTrackHeightVh,
   computeUnifiedScrollMetrics,
   computeUnifiedStagePhases,
+  DUSK_DIM_CENTER,
+  DUSK_DIM_EDGE,
   isHeroWingSlotShown,
   mapCardIndexToScrollY,
+  mapDarkroomStepToScrollY,
   mapScrollYToTimeline,
+  resolveDarkroomSnapStep,
   stepLerpProgress,
   type HeroViewportMetrics,
   type UnifiedScrollMetrics,
@@ -36,6 +40,7 @@ import {
   subscribeViewportPointerLeave,
 } from '../utils/scroll';
 import {
+  getScrollTarget,
   getScrollY,
   isSmoothScrolling,
   scrollToY,
@@ -58,8 +63,20 @@ const FRONT_CARD_INDEX = FIELD_NOTE_CARDS.length - 1;
 const INITIAL_TRACK_HEIGHT_VH = computeInitialTrackHeightVh(
   FIELD_NOTE_CARDS.length
 );
-const DARKROOM_SNAP_DELAY_MS = 220;
-const DARKROOM_SNAP_THRESHOLD = 0.015;
+/** Quiet time after the last scroll input before the darkroom stack settles on a card. */
+const DARKROOM_SNAP_DELAY_MS = 160;
+/** Already this close (px) to a card: no settle needed. */
+const DARKROOM_SNAP_TOLERANCE_PX = 1.5;
+/** Keys that scroll the page (the deck takes the arrows in the darkroom). */
+const PAGE_SCROLL_KEYS = new Set([
+  ' ',
+  'PageDown',
+  'PageUp',
+  'Home',
+  'End',
+  'ArrowDown',
+  'ArrowUp',
+]);
 
 /**
  * Phones fit three hero cards (previous, centre, next). The strip's outer
@@ -113,6 +130,9 @@ const HERO_WING_SLOTS: readonly HeroWingSlot[] = [
 // Height-only changes below this share of the track's viewport height keep the
 // scroll track as-is, so the page length (and the animation) never jumps.
 const ADDRESS_BAR_RESIZE_RATIO = 0.25;
+
+/** The dusk dim layer overhangs the screen by this much, so no edge ever shows. */
+const DUSK_DIM_BLEED_PX = 16;
 
 /**
  * Smallest distance, in px, between the hero headline / offer and any visible
@@ -188,10 +208,12 @@ export default function StudioHero({
   onNavSelect,
   externalModalOpen = false,
 }: StudioHeroProps) {
-  const initialWidth =
-    typeof window !== 'undefined' ? window.innerWidth : 1440;
-  const initialHeight =
-    typeof window !== 'undefined' ? window.innerHeight : 900;
+  // Mount-time viewport. Kept fixed so a later re-render renders the same
+  // initial card styles, and React never rewrites what the frame loop set.
+  const [{ width: initialWidth, height: initialHeight }] = useState(() => ({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1440,
+    height: typeof window !== 'undefined' ? window.innerHeight : 900,
+  }));
 
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [selectedProject, setSelectedProject] =
@@ -202,8 +224,6 @@ export default function StudioHero({
   // Mirrors the per-frame header visibility so StudioHeader alone owns `chrome-paused`
   const [headerPaused, setHeaderPaused] = useState<boolean>(false);
   const [headerTone, setHeaderTone] = useState<StudioHeaderTone>('daylight');
-  const [activeCardIndex, setActiveCardIndex] =
-    useState<number>(FRONT_CARD_INDEX);
   const tier1Package = PRICING_TIERS[0];
 
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -212,7 +232,13 @@ export default function StudioHero({
   const darkAtmosphereRef = useRef<HTMLDivElement | null>(null);
   const duskIrisRef = useRef<HTMLDivElement | null>(null);
   const stackCaptionRef = useRef<HTMLParagraphElement | null>(null);
+  // Front card name and its screen-reader announcement, written by the frame
+  // loop so a card change never re-renders the hero mid-scroll.
+  const stackCaptionTitleRef = useRef<HTMLSpanElement | null>(null);
+  const liveRegionRef = useRef<HTMLParagraphElement | null>(null);
+  const lastLiveTextRef = useRef<string>('');
   const lastDuskKeyRef = useRef<string>('');
+  const lastDuskGeometryKeyRef = useRef<string>('');
   // Clearance between the hero text and the nearest card at rest (heroT 0)
   const textRestGapRef = useRef<number | null>(null);
   const vignetteRef = useRef<HTMLDivElement | null>(null);
@@ -233,9 +259,8 @@ export default function StudioHero({
   const scrimRefs = useRef<(HTMLDivElement | null)[]>([]);
   const wingCacheRef = useRef<(WingCardDomCache | null)[]>([]);
 
-  const initialCardWidth = useMemo(
-    () => computeHeroStageLayout(initialWidth, initialHeight, 0).fullW,
-    [initialHeight, initialWidth]
+  const [initialCardWidth] = useState(
+    () => computeHeroStageLayout(initialWidth, initialHeight, 0).fullW
   );
 
   const viewportRef = useRef<{ width: number; height: number }>({
@@ -248,8 +273,8 @@ export default function StudioHero({
     computeUnifiedScrollMetrics(initialHeight, FIELD_NOTE_CARDS.length)
   );
   const headerBottomRef = useRef<number>(76);
-  // Space the bottom project index takes up, so the settled stack clears it
-  const indexReserveRef = useRef<number>(86);
+  // Space kept clear under the settled stack (its name caption sits in it)
+  const stackBottomReserveRef = useRef<number>(86);
   const lastSurfaceDarkRef = useRef<boolean | null>(null);
   const lastBackdropOccludedRef = useRef<boolean | null>(null);
   const lastStageVisRef = useRef<string>('');
@@ -267,8 +292,13 @@ export default function StudioHero({
   const lastInDarkroomRef = useRef<boolean>(false);
   const darkroomSnapTimerRef = useRef<number | null>(null);
   const snapTargetYRef = useRef<number | null>(null);
+  // Px scrolled into the section where the stack last came to rest; a settle
+  // carries on in the direction the reader scrolled away from it.
+  const restScrolledPxRef = useRef<number>(0);
   // Fingers on the screen: the deck never snaps out from under a held drag.
   const activeTouchesRef = useRef<number>(0);
+  // Mouse button held (scrollbar drag): never snap out from under it.
+  const pointerHeldRef = useRef<boolean>(false);
   const lastTimelineKeyRef = useRef<string>('');
   const lastCameraTransformRef = useRef<string>('');
 
@@ -488,16 +518,25 @@ export default function StudioHero({
         }
         const dimEl = duskIrisRef.current;
         if (dimEl) {
-          if (dusk.edgeLevel >= 0.999) {
-            dimEl.style.opacity = '0';
-          } else {
-            const level = (v: number) => {
-              const c = Math.round(255 * v);
-              return `rgb(${c} ${c} ${c})`;
-            };
-            dimEl.style.opacity = '1';
-            dimEl.style.background = `radial-gradient(ellipse farthest-corner at ${stackCx.toFixed(1)}px ${stackCy.toFixed(1)}px, ${level(dusk.centerLevel)} 0%, ${level(dusk.centerLevel)} 25%, ${level(dusk.edgeLevel)} 100%)`;
+          // The gradient is painted once per viewport size (centred, as if
+          // the stack sat mid-screen); each frame only moves, stretches and
+          // fades it on the compositor. Same pixels as a farthest-corner
+          // ellipse centred on the stack, without a repaint per frame.
+          const geometryKey = `${viewW}|${viewH}`;
+          if (geometryKey !== lastDuskGeometryKeyRef.current) {
+            lastDuskGeometryKeyRef.current = geometryKey;
+            const rx0 = Math.SQRT2 * viewW * 0.5;
+            const ry0 = Math.SQRT2 * viewH * 0.5;
+            dimEl.style.left = `${-DUSK_DIM_BLEED_PX}px`;
+            dimEl.style.top = `${-DUSK_DIM_BLEED_PX}px`;
+            dimEl.style.width = `${viewW + DUSK_DIM_BLEED_PX * 2}px`;
+            dimEl.style.height = `${viewH + DUSK_DIM_BLEED_PX * 2}px`;
+            dimEl.style.background = `radial-gradient(ellipse ${rx0.toFixed(1)}px ${ry0.toFixed(1)}px at 50% 50%, rgb(0 0 0 / ${DUSK_DIM_CENTER}) 0%, rgb(0 0 0 / ${DUSK_DIM_CENTER}) 25%, rgb(0 0 0 / ${DUSK_DIM_EDGE}) 100%)`;
           }
+          const sx = Math.max(stackCx, viewW - stackCx) / (viewW * 0.5);
+          const sy = Math.max(stackCy, viewH - stackCy) / (viewH * 0.5);
+          dimEl.style.opacity = dusk.dim <= 0.0005 ? '0' : dusk.dim.toFixed(4);
+          dimEl.style.transform = `translate3d(${(stackCx - viewW * 0.5).toFixed(2)}px, ${(stackCy - viewH * 0.5).toFixed(2)}px, 0) scale(${sx.toFixed(5)}, ${sy.toFixed(5)})`;
         }
         if (darkBackdropRef.current) {
           darkBackdropRef.current.style.opacity = dusk.blackOpacity.toFixed(4);
@@ -588,7 +627,19 @@ export default function StudioHero({
       const nextActiveCard = Math.round(timeline.cardProgress);
       if (nextActiveCard !== lastActiveCardIndexRef.current) {
         lastActiveCardIndexRef.current = nextActiveCard;
-        setActiveCardIndex(nextActiveCard);
+        if (stackCaptionTitleRef.current) {
+          stackCaptionTitleRef.current.textContent =
+            FIELD_NOTE_CARDS[nextActiveCard]?.title ?? '';
+        }
+      }
+      // Announce the front card once the stack is in view
+      const liveText =
+        nextHeaderTone === 'darkroom'
+          ? `Project ${FIELD_NOTE_CARDS.length - nextActiveCard} of ${FIELD_NOTE_CARDS.length}: ${FIELD_NOTE_CARDS[nextActiveCard]?.title ?? ''}`
+          : '';
+      if (liveText !== lastLiveTextRef.current && liveRegionRef.current) {
+        liveRegionRef.current.textContent = liveText;
+        lastLiveTextRef.current = liveText;
       }
 
       const heroInteractive = phases.tFly < 0.48;
@@ -716,7 +767,7 @@ export default function StudioHero({
           {
             viewportHeight: viewH,
             bandTop: headerBottomRef.current + 8,
-            bandBottom: viewH - indexReserveRef.current,
+            bandBottom: viewH - stackBottomReserveRef.current,
           }
         );
         if (!entry.visible) {
@@ -790,7 +841,7 @@ export default function StudioHero({
           viewW,
           viewH,
           headerBottomRef.current + 8,
-          viewH - indexReserveRef.current
+          viewH - stackBottomReserveRef.current
         );
         const lift = reducedMotion ? 0 : (1 - captionOpacity) * 6;
         captionEl.style.opacity = captionOpacity.toFixed(4);
@@ -877,62 +928,63 @@ export default function StudioHero({
     }
   }, []);
 
-  const scheduleDarkroomSnap = useCallback(() => {
-    clearDarkroomSnapTimer();
+  /** Px scrolled into the section for a page scroll position. */
+  const toScrolledPx = useCallback(
+    (y: number) => y - sectionTopRef.current,
+    []
+  );
+
+  // Once scrolling goes quiet, settle the darkroom stack on a card: the next
+  // one in the direction the reader was scrolling, unless they only nudged it.
+  // Measured from the last input, and from where a running glide will land,
+  // so the settle picks up a glide's motion instead of waiting for it to stop.
+  const settleDarkroomStack = useCallback(() => {
     if (
       hasModalOpenRef.current ||
       reducedMotionRef.current ||
-      activeTouchesRef.current > 0
+      activeTouchesRef.current > 0 ||
+      pointerHeldRef.current ||
+      snapTargetYRef.current !== null
     ) {
       return;
     }
 
+    const endY = getScrollTarget();
+    const metrics = scrollMetricsRef.current;
+    const step = resolveDarkroomSnapStep(
+      toScrolledPx(endY),
+      restScrolledPxRef.current,
+      metrics,
+      FIELD_NOTE_CARDS.length
+    );
+    if (step === null) {
+      restScrolledPxRef.current = toScrolledPx(endY);
+      return;
+    }
+
+    const maxY = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const snapY = Math.min(
+      maxY,
+      mapDarkroomStepToScrollY(step, sectionTopRef.current, metrics)
+    );
+    if (Math.abs(endY - snapY) <= DARKROOM_SNAP_TOLERANCE_PX) {
+      restScrolledPxRef.current = toScrolledPx(snapY);
+      return;
+    }
+    snapTargetYRef.current = snapY;
+    scrollToY(snapY, true);
+  }, [reducedMotionRef, toScrolledPx]);
+
+  const scheduleDarkroomSnap = useCallback(() => {
+    clearDarkroomSnapTimer();
     darkroomSnapTimerRef.current = window.setTimeout(() => {
       darkroomSnapTimerRef.current = null;
-      if (
-        hasModalOpenRef.current ||
-        reducedMotionRef.current ||
-        activeTouchesRef.current > 0 ||
-        isSmoothScrolling()
-      ) {
-        return;
-      }
-
-      const timeline = mapScrollYToTimeline(
-        getScrollY(),
-        sectionTopRef.current,
-        scrollMetricsRef.current,
-        FIELD_NOTE_CARDS.length
-      );
-      if (
-        timeline.scrolledPx <
-        scrollMetricsRef.current.heroTransitionPx + 8
-      ) {
-        return;
-      }
-
-      const nearest = Math.round(timeline.cardProgress);
-      if (Math.abs(timeline.cardProgress - nearest) <= DARKROOM_SNAP_THRESHOLD) {
-        return;
-      }
-
-      const maxY = Math.max(
-        0,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      const snapY = Math.min(
-        maxY,
-        mapCardIndexToScrollY(
-          nearest,
-          sectionTopRef.current,
-          scrollMetricsRef.current,
-          FIELD_NOTE_CARDS.length
-        )
-      );
-      snapTargetYRef.current = snapY;
-      scrollToY(snapY, true);
+      settleDarkroomStack();
     }, DARKROOM_SNAP_DELAY_MS);
-  }, [clearDarkroomSnapTimer, reducedMotionRef]);
+  }, [clearDarkroomSnapTimer, settleDarkroomStack]);
 
   useEffect(() => {
     hasModalOpenRef.current = hasModalOpen;
@@ -961,6 +1013,7 @@ export default function StudioHero({
         snapTargetYRef.current = Math.min(maxY, top);
       } else {
         snapTargetYRef.current = null;
+        restScrolledPxRef.current = toScrolledPx(top);
       }
       scrollToY(top, behavior === 'smooth');
       if (behavior === 'auto') {
@@ -971,7 +1024,7 @@ export default function StudioHero({
         wakeLoop();
       }
     },
-    [clearDarkroomSnapTimer, wakeLoop]
+    [clearDarkroomSnapTimer, toScrolledPx, wakeLoop]
   );
 
   const handleCapHeightChange = useCallback(
@@ -1031,11 +1084,12 @@ export default function StudioHero({
     measureStaticLayout();
     targetScrollYRef.current = window.scrollY;
     scrollYRef.current = window.scrollY;
+    restScrolledPxRef.current = toScrolledPx(window.scrollY);
     wakeLoop();
 
-    // Pure passive zero-reflow scroll read
+    // Native scrolls (touch, momentum, scrollbar, anchors). While the glide
+    // loop runs it feeds exact values in the same tick instead.
     const handleScroll = () => {
-      // While the glide loop runs it feeds exact values in the same tick.
       if (isSmoothScrolling()) return;
       targetScrollYRef.current = window.scrollY;
       wakeLoop();
@@ -1053,32 +1107,55 @@ export default function StudioHero({
         rafIdRef.current = null;
       }
       runLoopRef.current?.(performance.now());
-      if (snapTargetYRef.current !== null) {
-        if (Math.abs(y - snapTargetYRef.current) <= 1.5) {
-          snapTargetYRef.current = null;
-        }
-      } else {
-        scheduleDarkroomSnap();
+      const snapY = snapTargetYRef.current;
+      if (snapY !== null && Math.abs(y - snapY) <= DARKROOM_SNAP_TOLERANCE_PX) {
+        snapTargetYRef.current = null;
+        restScrolledPxRef.current = toScrolledPx(snapY);
       }
     });
 
-    const cancelAutoSnapOnInput = () => {
+    // The reader takes over from any settle in progress.
+    const takeOverFromSnap = () => {
       clearDarkroomSnapTimer();
       snapTargetYRef.current = null;
     };
 
-    const handleTouchStart = (e: TouchEvent) => {
-      activeTouchesRef.current = e.touches.length;
-      cancelAutoSnapOnInput();
+    const handleWheel = (e: WheelEvent) => {
+      // Horizontal wheels belong to the deck, which settles them itself.
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.ctrlKey) return;
+      takeOverFromSnap();
+      scheduleDarkroomSnap();
     };
 
-    // Lifting the last finger arms the snap; a fling's momentum scroll events
-    // keep pushing it back until the page comes to rest.
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || !PAGE_SCROLL_KEYS.has(e.key)) return;
+      takeOverFromSnap();
+      scheduleDarkroomSnap();
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      activeTouchesRef.current = e.touches.length;
+      takeOverFromSnap();
+    };
+
+    // Lifting the last finger arms the settle; a fling's momentum scroll
+    // events keep pushing it back until the page comes to rest.
     const handleTouchEnd = (e: TouchEvent) => {
       activeTouchesRef.current = e.touches.length;
       if (activeTouchesRef.current === 0 && snapTargetYRef.current === null) {
         scheduleDarkroomSnap();
       }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') pointerHeldRef.current = true;
+      takeOverFromSnap();
+    };
+
+    const releasePointer = () => {
+      if (!pointerHeldRef.current) return;
+      pointerHeldRef.current = false;
+      if (snapTargetYRef.current === null) scheduleDarkroomSnap();
     };
 
     const coarsePointerQuery = window.matchMedia?.('(pointer: coarse)');
@@ -1103,7 +1180,10 @@ export default function StudioHero({
     };
 
     const handleStageMouseMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse' || hasModalOpenRef.current) return;
+      if (e.pointerType !== 'mouse') return;
+      // A release outside the window (or a scrollbar drag) sends no pointerup
+      if (e.buttons === 0) releasePointer();
+      if (hasModalOpenRef.current) return;
       const { width, height } = viewportRef.current;
       const nx = e.clientX / Math.max(1, width) - 0.5;
       const ny = e.clientY / Math.max(1, height) - 0.5;
@@ -1133,16 +1213,18 @@ export default function StudioHero({
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('wheel', cancelAutoSnapOnInput, { passive: true });
+    window.addEventListener('wheel', handleWheel, { passive: true });
     window.addEventListener('touchstart', handleTouchStart, {
       passive: true,
     });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
     window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
-    window.addEventListener('pointerdown', cancelAutoSnapOnInput, {
+    window.addEventListener('pointerdown', handlePointerDown, {
       passive: true,
     });
-    window.addEventListener('keydown', cancelAutoSnapOnInput);
+    window.addEventListener('pointerup', releasePointer, { passive: true });
+    window.addEventListener('pointercancel', releasePointer, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('pointermove', handleStageMouseMove, {
       passive: true,
@@ -1156,12 +1238,14 @@ export default function StudioHero({
       unsubscribeFrames();
       clearDarkroomSnapTimer();
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('wheel', cancelAutoSnapOnInput);
+      window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('touchcancel', handleTouchEnd);
-      window.removeEventListener('pointerdown', cancelAutoSnapOnInput);
-      window.removeEventListener('keydown', cancelAutoSnapOnInput);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', releasePointer);
+      window.removeEventListener('pointercancel', releasePointer);
+      window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handleStageMouseMove);
       unsubscribeLeave();
@@ -1175,6 +1259,7 @@ export default function StudioHero({
     applyStaticStageDimensions,
     clearDarkroomSnapTimer,
     scheduleDarkroomSnap,
+    toScrolledPx,
     wakeLoop,
   ]);
 
@@ -1193,27 +1278,30 @@ export default function StudioHero({
       style={{ height: `${INITIAL_TRACK_HEIGHT_VH}vh` }}
     >
       <div className="sticky top-0 w-full h-dvh overflow-hidden flex flex-col justify-between [contain:layout_paint]">
-        <SunlitStudioBackdrop containerRef={backdropContainerRef} />
+        {/* The room and every layer over it below are their own compositor
+            layers: scroll only moves, scales and fades them, never repaints. */}
+        <SunlitStudioBackdrop containerRef={backdropContainerRef} layered />
 
-        {/* Dusk dim: neutral, multiplied over the room */}
+        {/* Dusk dim: neutral black, a touch deeper at the edges (geometry and
+            gradient are set by the frame loop) */}
         <div
           ref={duskIrisRef}
           aria-hidden="true"
-          className="absolute inset-0 pointer-events-none z-[1] opacity-0 mix-blend-multiply"
+          className="absolute inset-0 pointer-events-none z-[1] opacity-0 origin-center will-change-[transform,opacity]"
         />
 
         {/* Continuous Background Transition Layer (Warm Ivory Daylight -> #000000) */}
         <div
           ref={darkBackdropRef}
           aria-hidden="true"
-          className="absolute inset-0 bg-darkroom pointer-events-none z-[1] opacity-0"
+          className="absolute inset-0 bg-darkroom pointer-events-none z-[1] opacity-0 will-change-[opacity]"
         />
 
         {/* Subtle Darkroom Keylight Falloff & Matte Grain on Pure #000000 */}
         <div
           ref={darkAtmosphereRef}
           aria-hidden="true"
-          className="absolute inset-0 pointer-events-none z-[2] opacity-0 overflow-hidden"
+          className="absolute inset-0 pointer-events-none z-[2] opacity-0 overflow-hidden will-change-[opacity]"
         >
           <div className="darkroom-keylight absolute inset-0" />
           <div className="darkroom-grain absolute inset-0" />
@@ -1223,16 +1311,18 @@ export default function StudioHero({
         <div
           ref={vignetteRef}
           aria-hidden="true"
-          className="darkroom-vignette absolute inset-0 pointer-events-none z-10 opacity-0"
+          className="darkroom-vignette absolute inset-0 pointer-events-none z-10 opacity-0 will-change-[opacity]"
         />
 
 
-        {/* Screen-reader announcement of the card at the front of the stack */}
-        <p className="sr-only" aria-live="polite" aria-atomic="true">
-          {headerTone === 'darkroom'
-            ? `Project ${FIELD_NOTE_CARDS.length - activeCardIndex} of ${FIELD_NOTE_CARDS.length}: ${FIELD_NOTE_CARDS[activeCardIndex]?.title ?? ''}`
-            : ''}
-        </p>
+        {/* Screen-reader announcement of the card at the front of the stack
+            (text written by the frame loop) */}
+        <p
+          ref={liveRegionRef}
+          className="sr-only"
+          aria-live="polite"
+          aria-atomic="true"
+        />
 
         <StudioHeader
           headerRef={headerRef}
@@ -1253,7 +1343,9 @@ export default function StudioHero({
             fontSize: `${viewportMetrics.isPhoneLayout ? 24 : Math.round(Math.max(24, Math.min(34, 34 * viewportMetrics.stageScale)))}px`,
           }}
         >
-          {FIELD_NOTE_CARDS[activeCardIndex]?.title ?? ''}
+          <span ref={stackCaptionTitleRef}>
+            {FIELD_NOTE_CARDS[FRONT_CARD_INDEX]?.title ?? ''}
+          </span>
           <span className="trademark-mark">™</span>
         </p>
 

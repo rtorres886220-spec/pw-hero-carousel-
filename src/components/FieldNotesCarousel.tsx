@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import { FIELD_NOTE_CARDS } from '../data/studioData';
 import { useDepthStackCarousel } from '../hooks/useDepthStackCarousel';
 import { computeCardTransform } from '../utils/carouselMath';
@@ -42,7 +49,7 @@ interface FieldNotesCarouselProps {
   ) => void;
 }
 
-export default function FieldNotesCarousel({
+function FieldNotesCarousel({
   isActive = true,
   layerRef,
   controllerRef,
@@ -348,3 +355,6 @@ export default function FieldNotesCarousel({
     </div>
   );
 }
+
+// Props are stable, so the hero's own re-renders (header tone) skip this.
+export default memo(FieldNotesCarousel);

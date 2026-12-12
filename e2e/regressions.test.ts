@@ -14,10 +14,8 @@ import {
   type Page,
 } from 'playwright';
 import { FIELD_NOTE_CARDS, WORK_PROJECTS } from '../src/data/studioData';
-import {
-  CASE_STUDY_DETAILS_ID,
-  hasCaseStudyDetails,
-} from '../src/components/caseStudy/CaseStudyDetails';
+import { SHOWCASE_PAGES } from '../src/data/showcasePages';
+import { SHOWCASE_SHEET_TEST_ID } from '../src/components/caseStudy/ShowcaseSheet';
 import {
   computeUnifiedScrollMetrics,
   mapCardIndexToScrollY,
@@ -462,24 +460,16 @@ test('every project card in the carousel opens its own case study', async () => 
     const dialog = page.getByRole('dialog');
     await dialog.waitFor();
     assert.equal(await dialog.locator('h2').innerText(), project.title);
-    if (hasCaseStudyDetails(project.id)) {
-      // Projects with a full case study: the plate's action scrolls the dialog
-      // down to it instead of leaving the site.
-      const details = dialog.locator(`#${CASE_STUDY_DETAILS_ID}`);
-      await details.waitFor();
-      await details.locator('h2, h3, p').first().waitFor();
-      await dialog.getByRole('button', { name: project.link!.label }).click();
-      await page.waitForFunction(
-        (id) => Math.abs(document.getElementById(id)!.getBoundingClientRect().top) < 2,
-        CASE_STUDY_DETAILS_ID
-      );
-      assert.equal(await page.evaluate(() => location.hash), '');
-    } else {
-      assert.equal(
-        await dialog.locator('a[target="_blank"]').getAttribute('href'),
-        project.link?.href
-      );
-    }
+    // The plate lays the project's own page out in full; its action opens the live page.
+    const capture = SHOWCASE_PAGES[project.id];
+    assert.ok(capture, `${project.title} has no full page`);
+    const sheet = dialog.getByTestId(SHOWCASE_SHEET_TEST_ID);
+    await sheet.waitFor();
+    assert.equal(await sheet.locator('img').count(), capture.desktop.tiles.length);
+    assert.equal(
+      await dialog.getByRole('link', { name: project.link!.label }).getAttribute('href'),
+      project.link!.href
+    );
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'detached' });
     await waitForScrollSettled(page);
@@ -877,6 +867,179 @@ test('the darkroom shows the front card name with a ™ under the stack, hidden 
       assert.ok(cap.opacity > 0.95, `caption faint at card ${index}: ${cap.opacity}`);
       assert.ok(cap.frontBottom !== null && cap.top > cap.frontBottom, 'caption is not under the front card');
       assert.ok(cap.top < viewport.height, 'caption below the screen');
+    }
+    await page.context().close();
+  }
+});
+
+test('hero text never overlaps a visible card at any point of the hero to darkroom scroll', async () => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 1713, height: 960 },
+    { width: 1280, height: 720 },
+    { width: 1024, height: 620 },
+    { width: 390, height: 664 },
+    { width: 360, height: 640 },
+    { width: 844, height: 390 },
+  ]) {
+    const page = await openPage(viewport);
+    await page.evaluate(() => document.fonts?.ready);
+    const hits = await page.evaluate(async () => {
+      const frame = () =>
+        new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const section = document.getElementById('studio-hero')!;
+      const span = Math.round(window.innerHeight * 1.95);
+      const visibleOpacity = (el: Element) => {
+        let o = 1;
+        for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
+          const cs = getComputedStyle(e);
+          if (cs.display === 'none' || cs.visibility === 'hidden') return 0;
+          o *= parseFloat(cs.opacity);
+        }
+        return o;
+      };
+      const touches = (a: DOMRect, b: DOMRect) =>
+        Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+        Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+      const headline = section.querySelector('h1')!;
+      const offer = Array.from(section.querySelectorAll('p')).find(
+        (p) => p.textContent?.trim() === 'LAUNCH SPECIAL'
+      )!.parentElement!;
+      const cards = [
+        ...Array.from(
+          document.querySelectorAll('[aria-label="Featured Web Design Works"] > *')
+        ),
+        ...Array.from(document.querySelectorAll('#field-notes-carousel button')),
+      ];
+      const found: string[] = [];
+      for (let t = 0; t <= 1.0001; t += 0.02) {
+        window.scrollTo(0, section.offsetTop + Math.round(t * span));
+        await frame();
+        for (const text of [headline, offer]) {
+          const textOpacity = visibleOpacity(text);
+          if (textOpacity <= 0.01) continue;
+          const tr = text.getBoundingClientRect();
+          for (const card of cards) {
+            if (visibleOpacity(card) <= 0.02) continue;
+            if (touches(tr, card.getBoundingClientRect())) {
+              found.push(
+                `t=${t.toFixed(2)} ${text.tagName} (opacity ${textOpacity.toFixed(2)}) under ${card.getAttribute('aria-label') ?? 'strip card'}`
+              );
+              break;
+            }
+          }
+        }
+      }
+      return found;
+    });
+    assert.deepEqual(hits, [], `${viewport.width}x${viewport.height}: ${hits.slice(0, 3).join('; ')}`);
+
+    // At rest the text is fully visible
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await waitForScrollSettled(page);
+    const restOpacity = await page.evaluate(() =>
+      parseFloat(
+        getComputedStyle(
+          document.querySelector('#studio-hero h1')!.closest('.flex-1')!
+        ).opacity
+      )
+    );
+    assert.equal(restOpacity, 1, `hero text not fully visible at rest at ${viewport.width}x${viewport.height}`);
+    await page.context().close();
+  }
+});
+
+test('every hero strip card shown at rest sits whole inside the screen', async () => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 1713, height: 960 },
+    { width: 1920, height: 1080 },
+    { width: 1280, height: 720 },
+    { width: 1024, height: 768 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+    { width: 320, height: 568 },
+  ]) {
+    const page = await openPage(viewport);
+    await waitForScrollSettled(page);
+    const rects = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '[aria-label="Featured Web Design Works"] > *, #field-notes-carousel button'
+        )
+      )
+        .filter((el) => {
+          const cs = getComputedStyle(el);
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.02;
+        })
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right };
+        })
+    );
+    assert.ok(rects.length >= 3, `only ${rects.length} cards visible at ${viewport.width}x${viewport.height}`);
+    for (const r of rects) {
+      assert.ok(
+        r.left >= -0.5 && r.right <= viewport.width + 0.5,
+        `card cut off at ${viewport.width}x${viewport.height}: ${r.left.toFixed(1)}-${r.right.toFixed(1)}`
+      );
+    }
+    await page.context().close();
+  }
+});
+
+test('every project page opens in full, top to bottom, on desktop and phone', async () => {
+  const views = [
+    { viewport: DESKTOP, variant: 'desktop' as const },
+    { viewport: { width: 390, height: 844 }, variant: 'phone' as const },
+  ];
+  for (const { viewport, variant } of views) {
+    const page = await openPage(viewport);
+    for (const project of WORK_PROJECTS) {
+      const capture = SHOWCASE_PAGES[project.id]?.[variant];
+      assert.ok(capture, `${project.title} has no ${variant} capture`);
+      await scrollToCard(page, FIELD_NOTE_CARDS.findIndex((c) => c.projectId === project.id));
+      await page
+        .locator(`#field-notes-carousel button[aria-label$="${project.title}"]`)
+        .click();
+      const dialog = page.getByRole('dialog');
+      await dialog.waitFor();
+      await dialog.getByTestId(SHOWCASE_SHEET_TEST_ID).waitFor();
+      // Walk the dialog down so every lazy tile has to load
+      const result = await page.evaluate(async (testId) => {
+        const d = document.querySelector<HTMLElement>('[role="dialog"]')!;
+        for (let y = 0; y <= d.scrollHeight; y += 600) {
+          d.scrollTop = y;
+          await new Promise((r) => setTimeout(r, 30));
+        }
+        const sheet = d.querySelector<HTMLElement>(`[data-testid="${testId}"]`)!;
+        const imgs = [...sheet.querySelectorAll('img')];
+        await Promise.all(imgs.map((img) => img.decode().catch(() => undefined)));
+        const slots = [...sheet.children]
+          .filter((el) => el.tagName === 'DIV')
+          .map((el) => el.getBoundingClientRect());
+        const rect = sheet.getBoundingClientRect();
+        return {
+          srcs: imgs.map((img) => new URL(img.currentSrc).pathname),
+          broken: imgs.filter((img) => !img.complete || img.naturalWidth === 0).length,
+          maxSeam: Math.max(0, ...slots.slice(1).map((s, i) => Math.abs(s.top - slots[i].bottom))),
+          ratio: rect.height / rect.width,
+          sideways: d.scrollWidth > d.clientWidth,
+        };
+      }, SHOWCASE_SHEET_TEST_ID);
+      const label = `${project.title} ${variant}`;
+      assert.deepEqual(result.srcs, capture.tiles.map((t) => t.src), `${label} tiles`);
+      assert.equal(result.broken, 0, `${label}: a tile did not load`);
+      assert.ok(result.maxSeam < 0.01, `${label}: tiles do not meet (${result.maxSeam}px)`);
+      const expected = capture.height / capture.width;
+      assert.ok(
+        Math.abs(result.ratio - expected) / expected < 0.002,
+        `${label}: sheet is ${result.ratio.toFixed(4)} tall per width, page is ${expected.toFixed(4)}`
+      );
+      assert.equal(result.sideways, false, `${label}: the drawer scrolls sideways`);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+      await waitForScrollSettled(page);
     }
     await page.context().close();
   }

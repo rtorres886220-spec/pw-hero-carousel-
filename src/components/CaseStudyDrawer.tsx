@@ -1,18 +1,13 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
+import { SHOWCASE_PAGES } from '../data/showcasePages';
 import { EDITORIAL_EASE, type PortfolioProject } from '../data/studioData';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { formatIndexFraction } from '../utils/carouselMath';
 import { hasModifierKey } from '../utils/keyboard';
-import {
-  PrismaticActionButton,
-  PrismaticActionLink,
-} from './PrismaticContactButton';
-import CaseStudyDetails, {
-  CASE_STUDY_DETAILS_ID,
-  hasCaseStudyDetails,
-} from './caseStudy/CaseStudyDetails';
+import { PrismaticActionLink } from './PrismaticContactButton';
+import ShowcaseSheet from './caseStudy/ShowcaseSheet';
 import PromptWorksSignature from './PromptWorksSignature';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
 
@@ -89,13 +84,6 @@ export default function CaseStudyDrawer({
     if (selectedId) dialogRef.current?.scrollTo({ top: 0 });
   }, [selectedId]);
 
-  const scrollToDetails = useCallback(() => {
-    document.getElementById(CASE_STUDY_DETAILS_ID)?.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'start',
-    });
-  }, [prefersReducedMotion]);
-
   if (typeof document === 'undefined') {
     return null;
   }
@@ -107,6 +95,56 @@ export default function CaseStudyDrawer({
         selectedProject.year,
       ].filter((part): part is string => Boolean(part))
     : [];
+
+  const showcase = selectedProject
+    ? SHOWCASE_PAGES[selectedProject.id]
+    : undefined;
+
+  const storyBlock = selectedProject && (
+    <div>
+      <p className="text-[15px] md:text-[16px] font-light leading-[1.65] text-ink/85 max-w-[46ch]">
+        {selectedProject.story}
+      </p>
+
+      {selectedProject.link && (
+        <div className="mt-6">
+          <PrismaticActionLink
+            href={selectedProject.link.href}
+            label={selectedProject.link.label}
+          />
+        </div>
+      )}
+    </div>
+  );
+
+  const creditsBlock = selectedProject && (
+    <div>
+      <div className="font-mono text-[11px] font-light tracking-[0.07em] uppercase text-ink/75 mb-3">
+        {selectedProject.detailsHeading ?? 'Project Credits'}
+      </div>
+      <dl className="divide-y divide-ink/10 border-t border-ink/10">
+        <div className="py-2.5 flex items-center justify-between gap-4 text-[12.5px]">
+          <dt className="font-mono text-ink/70 font-light uppercase tracking-[0.04em] text-[10.5px]">
+            Discipline
+          </dt>
+          <dd className="font-light text-ink text-right">
+            {selectedProject.discipline}
+          </dd>
+        </div>
+        {selectedProject.credits.map((credit) => (
+          <div
+            key={credit.role}
+            className="py-2.5 flex items-center justify-between gap-4 text-[12.5px]"
+          >
+            <dt className="font-mono text-ink/70 font-light uppercase tracking-[0.04em] text-[10.5px]">
+              {credit.role}
+            </dt>
+            <dd className="font-light text-ink text-right">{credit.name}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
 
   return createPortal(
     <AnimatePresence>
@@ -199,82 +237,69 @@ export default function CaseStudyDrawer({
                 }}
                 className="w-full grid grid-cols-1 lg:grid-cols-12 items-stretch border-t border-b border-ink/15"
               >
-                {/* Left Column: Sharp Architectural 16:9 Media Stage */}
-                <div className="lg:col-span-7 py-6 lg:py-8 lg:pr-10 flex items-center">
-                  <div className="w-full aspect-[16/9] rounded-none overflow-hidden bg-[#0a0a0c]">
-                    {selectedProject.image &&
-                    !failedImages[selectedProject.id] ? (
-                      <img
-                        src={selectedProject.image}
-                        alt={selectedProject.title}
-                        decoding="async"
-                        onError={() => onImageError(selectedProject.id)}
-                        className="w-full h-full object-cover block"
-                      />
-                    ) : (
-                      <div
-                        className="w-full h-full"
-                        style={{ background: selectedProject.fallbackGradient }}
-                      />
-                    )}
-                  </div>
-                </div>
-
-                {/* Right Column: Editorial Story, Prismatic CTA & Hairline Credits */}
-                <div className="lg:col-span-5 py-6 lg:py-8 lg:pl-10 border-t lg:border-t-0 lg:border-l border-ink/15 flex flex-col justify-between gap-8">
-                  <div>
-                    <p className="text-[15px] md:text-[16px] font-light leading-[1.65] text-ink/85 max-w-[46ch]">
-                      {selectedProject.story}
-                    </p>
-
-                    {selectedProject.link && (
-                      <div className="mt-6">
-                        {hasCaseStudyDetails(selectedProject.id) ? (
-                          <PrismaticActionButton
-                            label={selectedProject.link.label}
-                            icon="arrow-up-right"
-                            onClick={scrollToDetails}
+                {showcase ? (
+                  <>
+                    {/* Story and the way out to the live page, credits beside */}
+                    <div className="lg:col-span-7 py-6 lg:py-8 lg:pr-10">
+                      {storyBlock}
+                    </div>
+                    <div className="lg:col-span-5 py-6 lg:py-8 lg:pl-10 border-t lg:border-t-0 lg:border-l border-ink/15 flex flex-col justify-end">
+                      {creditsBlock}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {/* Left Column: Sharp Architectural 16:9 Media Stage */}
+                    <div className="lg:col-span-7 py-6 lg:py-8 lg:pr-10 flex items-center">
+                      <div className="w-full aspect-[16/9] rounded-none overflow-hidden bg-[#0a0a0c]">
+                        {selectedProject.image &&
+                        !failedImages[selectedProject.id] ? (
+                          <img
+                            src={selectedProject.image}
+                            alt={selectedProject.title}
+                            decoding="async"
+                            onError={() => onImageError(selectedProject.id)}
+                            className="w-full h-full object-cover block"
                           />
                         ) : (
-                          <PrismaticActionLink
-                            href={selectedProject.link.href}
-                            label={selectedProject.link.label}
+                          <div
+                            className="w-full h-full"
+                            style={{
+                              background: selectedProject.fallbackGradient,
+                            }}
                           />
                         )}
                       </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <div className="font-mono text-[11px] font-light tracking-[0.07em] uppercase text-ink/75 mb-3">
-                      {selectedProject.detailsHeading ?? 'Project Credits'}
                     </div>
-                    <dl className="divide-y divide-ink/10 border-t border-ink/10">
-                      <div className="py-2.5 flex items-center justify-between gap-4 text-[12.5px]">
-                        <dt className="font-mono text-ink/70 font-light uppercase tracking-[0.04em] text-[10.5px]">
-                          Discipline
-                        </dt>
-                        <dd className="font-light text-ink text-right">
-                          {selectedProject.discipline}
-                        </dd>
-                      </div>
-                      {selectedProject.credits.map((credit) => (
-                        <div
-                          key={credit.role}
-                          className="py-2.5 flex items-center justify-between gap-4 text-[12.5px]"
-                        >
-                          <dt className="font-mono text-ink/70 font-light uppercase tracking-[0.04em] text-[10.5px]">
-                            {credit.role}
-                          </dt>
-                          <dd className="font-light text-ink text-right">
-                            {credit.name}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                </div>
+
+                    {/* Right Column: Editorial Story, Prismatic CTA & Hairline Credits */}
+                    <div className="lg:col-span-5 py-6 lg:py-8 lg:pl-10 border-t lg:border-t-0 lg:border-l border-ink/15 flex flex-col justify-between gap-8">
+                      {storyBlock}
+                      {creditsBlock}
+                    </div>
+                  </>
+                )}
               </m.div>
+
+              {/* The project's own page, top to bottom */}
+              {showcase && (
+                <m.div
+                  key={`sheet-${selectedProject.id}`}
+                  initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.42,
+                    delay: prefersReducedMotion ? 0 : 0.08,
+                    ease: EDITORIAL_EASE,
+                  }}
+                  className="w-full"
+                >
+                  <ShowcaseSheet
+                    page={showcase}
+                    title={selectedProject.title}
+                  />
+                </m.div>
+              )}
             </div>
 
             {/* Bottom Plate Stepping Footer */}
@@ -303,11 +328,6 @@ export default function CaseStudyDrawer({
             </footer>
           </div>
 
-          {/* Full case study, scrolled to below the plate */}
-          <CaseStudyDetails
-            key={selectedProject.id}
-            projectId={selectedProject.id}
-          />
         </m.div>
       )}
     </AnimatePresence>,

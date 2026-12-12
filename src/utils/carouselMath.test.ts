@@ -22,6 +22,7 @@ import {
   formatIndexFraction,
   invertCardDwellCurve,
   isHeroWingSlotShown,
+  HERO_MIN_FIT_CARD_W,
   mapCardIndexToScrollY,
   mapScrollYToTimeline,
   normalizeWheelDelta,
@@ -362,11 +363,44 @@ test('phone hero strip shows three whole cards inside the side margins', () => {
     // ...and fills the content width to within a pixel per card
     assert.ok(right - left >= w - marginX * 2 - 3, `${w}px: strip only ${right - left}px`);
 
-    assert.ok(isHeroWingSlotShown(-1, w) && isHeroWingSlotShown(1, w));
-    assert.ok(!isHeroWingSlotShown(-2, w) && !isHeroWingSlotShown(2, w));
+    assert.ok(isHeroWingSlotShown(-1, w, h) && isHeroWingSlotShown(1, w, h));
+    assert.ok(!isHeroWingSlotShown(-2, w, h) && !isHeroWingSlotShown(2, w, h));
   }
-  // Wider screens keep the full strip
-  assert.ok(isHeroWingSlotShown(5, PHONE_LAYOUT_MAX_WIDTH));
+});
+
+test('desktop and tablet hero strips keep every shown card inside the page margins', () => {
+  for (const [w, h] of [
+    [600, 900],
+    [720, 900],
+    [768, 1024],
+    [1024, 620],
+    [1024, 768],
+    [1280, 720],
+    [1366, 768],
+    [1440, 900],
+    [1536, 864],
+    [1713, 960],
+    [1920, 1080],
+    [2560, 1440],
+  ]) {
+    const metrics = computeHeroViewportMetrics(w, h);
+    const layout = computeHeroStageLayout(w, h, 0, 60);
+    const cardW = layout.fullW * layout.currentScale;
+    const half = (metrics.heroWingCount - 1) / 2;
+    const left = w / 2 - cardW * (half + 0.5);
+    const right = w / 2 + cardW * (half + 0.5);
+    assert.ok(left >= metrics.marginX - 0.5, `${w}x${h}: strip starts at ${left}`);
+    assert.ok(right <= w - metrics.marginX + 0.5, `${w}x${h}: strip ends at ${right}`);
+    // Shown slots are exactly the ones that fit; nothing beyond them
+    assert.ok(isHeroWingSlotShown(half, w, h) && isHeroWingSlotShown(-half, w, h));
+    assert.ok(!isHeroWingSlotShown(half + 1, w, h) && !isHeroWingSlotShown(-half - 1, w, h));
+    if (metrics.heroWingCount === 5) {
+      assert.ok(cardW >= HERO_MIN_FIT_CARD_W - 0.5, `${w}x${h}: cards only ${cardW}px`);
+    }
+  }
+  // Wide desktop shows all four side cards at once
+  assert.equal(computeHeroViewportMetrics(1440, 900).heroWingCount, 5);
+  assert.equal(computeHeroViewportMetrics(390, 844).heroWingCount, 3);
 });
 
 test('computeHeroViewportMetrics maintains proportional ratios, $150 half-headline hierarchy, and 60-70px desktop watermark cap height', () => {

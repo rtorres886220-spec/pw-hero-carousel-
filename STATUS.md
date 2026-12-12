@@ -1,6 +1,55 @@
-# Status — darkroom project names, new Material image (2026-12-11)
+# Status — hero text clear of the cards, strip fits the screen, full project pages (2026-12-12)
 
 Branch `claude/epic-dijkstra-cboyx6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 15: no text under the cards, side cards inside the screen, every card opens its full page
+
+### Hero text vs. cards (`StudioHero.tsx`)
+- Before: scrolling into the darkroom, cards slid over the headline and offer while the text was still visible (13 of 17 viewports; e.g. 1440x900 from heroT 0.26 with the headline at 38% opacity).
+- Now: each frame measures the gap between the text and every visible card (strip and stack). Text fades out over the last 64px before contact and is fully gone at 2px. At rest it stays at full opacity.
+
+### Side cards inside the screen (`carouselMath.ts`)
+- Before: desktop strip of 5 cards ran past both screen edges.
+- Now: the strip scales so the shown cards fit between the page margins. It shows 5 cards when each can stay at least 170px wide, otherwise 3 (phones always 3).
+
+### Full project pages in the case-study drawer (`CaseStudyDrawer.tsx`, `caseStudy/ShowcaseSheet.tsx`, `data/showcasePages.ts`)
+- Before: the drawer showed one 16:9 crop of the page's top, plus a re-written React version of each page further down.
+- Now: under the story and credits, the project's own page runs top to bottom as one continuous sheet (rounded and lit like the cards). Desktop capture (1440 px wide) at 640 px and wider, phone capture (390 px) below. Tiles load as they scroll in. The plate's button opens the live page in a new tab. "Previous / Next Plate" now sits after the page ends.
+- Osmolality's page is a pinned 3D scroll story, not a long page, so its sheet is its six act frames, stacked. They were rendered from its own repo (`smart-bottle-` @ `dd85079`), because the live site is blocked in this environment.
+- Removed: the six re-written React studies, BriefComposer, the study kit, CaseStudyDetails, 2 study data files, and 9 images only they used (git history keeps them); 3,792 lines deleted across src and e2e.
+- Added 53 WebP tiles (6.6 MB total, 0.27–0.94 MB per page per device). `scripts/showcase/` holds the capture and tiling scripts, with a README on re-running them.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Hero text never sits under a visible card | Scan `scratchpad/overlap.cjs` (heroT step 0.01, 17 viewports 320–2560 wide): "viewports with overlap: 0"; e2e test 16 (7 viewports) passes |
+| Text fully visible at rest | e2e test 16 asserts opacity 1 at heroT 0 |
+| Strip cards inside the screen | Scan `scratchpad/fit.cjs`: 1440x900 cards span 65–1375, 1713x960 69–1644, 1280x720 52–1228, 1024x768 46–978, 768x1024 102–666; e2e test 17 (8 viewports); unit test "desktop and tablet hero strips keep every shown card inside the page margins" (12 viewports) |
+| All six cards open their full page; every tile loads; tiles meet with no gap; no sideways scroll; no console errors | e2e test 18 (desktop and phone, all 6 projects); `scratchpad/drawer.mts` at 1440x900, 390x844, 768x1024: every tile loaded, gaps [0], errors none; screenshots `scratchpad/dr/` |
+| Manifest matches the files | Unit tests "every project opens its full page" and "every full-page tile exists at the size the manifest says..." (header-read width/height of all 53 files) |
+| Capture is reproducible | `python3 scripts/showcase/build-tiles.py` re-made all 53 tiles byte-identical (md5) and the same manifest body |
+| Typecheck, lint, tests | `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 32 pass, 0 fail; `npm run test:e2e -- --trace off` 18 pass, 0 fail |
+
+### UNPROVEN
+- Real iOS Safari / Android Chrome: decode and memory with 2400x3000 desktop / 780x4000 phone tiles, and lazy loading inside the drawer's scroll container.
+- That the live Osmolality site matches `smart-bottle-` @ `dd85079` (live host blocked here).
+
+### BLOCKED
+- https://osmolality.promptworkstudio.com/ (proxy 403). Fix: open it from a normal browser to compare against the frames.
+
+### FAKE
+- None.
+
+### Noted, not changed (the showcase pages' own layout, shown as built)
+- Sidekick's page is 413 px wide on a 390 px phone (scrolls sideways); the phone capture keeps the 390 px the screen shows.
+- Material's pricing table is cut off at the right on phones (the page scrolls it sideways).
+- The captures are pictures: forms, toggles and the 3D drag work only on the live page (the plate's button).
+
+### Locks touched
+- None.
+
+### Next action
+- Owner checks the drawer on a phone. Re-run `scripts/showcase/` whenever a showcase page changes.
 
 ## Round 14: front-card name under the darkroom stack; new Material image
 

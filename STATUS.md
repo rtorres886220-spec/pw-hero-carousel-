@@ -1,4 +1,44 @@
-# Status — clean Libra/Agentworks posters, discipline line under the project name, last amber fringe gone (2026-12-12)
+# Status — hero headline in satin black brushed steel, strip card size locked by a test (2026-12-12)
+
+Branch `claude/relaxed-wozniak-rjbjj9`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 19: steel headline, card size locked
+
+The owner approved the steel option from mockups (bronze and steel shown) and asked that the hero strip cards stay the size they are now.
+
+### Headline (`PerspectiveHeadline3D.tsx`, `.hero-3d-*` in `index.css`)
+- Before: 8 copies pushed back with `perspective: 6em`. Each letter shrank toward its own centre, so it read as a dark outline with stepped edges.
+- Now: 4 copies. The front is brushed steel: horizontal grain (SVG fractal noise, light and dark), shading top to bottom on every line, and one faint sweep of sunlight. Behind it, a thin warm highlight on the upper-right edges, then 18 slices for the letter sides going down and to the right (lit next to the front, dark at the wall), then a contact shadow and a sun shadow on the wall that move with `--sun-x/--sun-y` as before.
+- Weight 250 → 320 so the sides have room to show. Tracking -0.035em → -0.04em keeps each line the same width (measured at 100px: WEB 224.5 vs 224.5, DESIGN & 459.7 vs 458.5, DEVELOPMENT 734.9 vs 734.3). The watermark keeps its 250 weight.
+- The DOM drops from 9 headline copies to 4.
+
+### Card size lock (`e2e/regressions.test.ts`)
+- New test "hero strip cards keep their approved size at rest": exact card sizes at 6 viewports, 1px tolerance. A change that shrinks the cards now fails CI.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Strip cards unchanged | `scratchpad/3d/measure.cjs` before/after at 1440x900, 1920x1080, 1280x800, 1024x768, 844x390, 390x844, 768x1024, 2560x1440: every card rect identical (e.g. 1440x900 `64.6,654.6,262.4,147.6`) |
+| Headline width unchanged | Same run: right edge of the widest line moves at most 0.5px (1440x900 779.4 → 778.9; 768x1024 415.6 → 415.3, offer at 428.3) |
+| Renders as intended, no console errors | `scratchpad/3d/verify.cjs`: `b-desk-zoom.png`, `b-phone.png`, `b-tab.png`, `b-desk-scroll*.png`; errors: none |
+| Typecheck, lint, tests | `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 21 pass, 0 fail |
+
+### UNPROVEN
+- Real iOS Safari / Android Chrome. Safari's support for `background-clip: text` with several background layers is the main risk; if it fails, the fallback is solid `#161514` text.
+- Scroll frame cost of the 18 text shadows on slow phones (not profiled). The layers don't animate, but the hero fade repaints them.
+
+### BLOCKED
+- Real devices: not reachable from this environment.
+
+### FAKE
+- None.
+
+### Locks touched
+- None (no lock files). New lock-by-test: hero strip card sizes.
+
+### Next action
+- Stop design work and put the link in front of prospects.
+
 
 Branch `claude/gallant-fermat-svaohr`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 

@@ -523,9 +523,9 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
       return [parts[4] || 0, parts[5] || 0];
     };
 
-    const headlineLayer8 = Array.from(
-      document.querySelectorAll<HTMLElement>('.hero-3d-layer')
-    ).pop()!;
+    const headlineLayer8 = document.querySelector<HTMLElement>(
+      '.hero-3d-cast'
+    )!;
     const stripCard = document.querySelector<HTMLElement>(
       '[aria-label="Featured Web Design Works"] > *'
     )!;
@@ -602,9 +602,9 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
       return match ? [parseFloat(match[1]), parseFloat(match[2])] : [0, 0];
     };
 
-    const headlineLayer8 = Array.from(
-      document.querySelectorAll<HTMLElement>('.hero-3d-layer')
-    ).pop()!;
+    const headlineLayer8 = document.querySelector<HTMLElement>(
+      '.hero-3d-cast'
+    )!;
     const stripCard = document.querySelector<HTMLElement>(
       '[aria-label="Featured Web Design Works"] > *'
     )!;
@@ -994,16 +994,17 @@ test('every hero strip card shown at rest sits whole inside the screen', async (
 });
 
 test('hero strip cards keep their approved size at rest', async () => {
-  // Owner's call (2026-12-12): the hero strip cards stay this size. A layout
+  // Owner's call (2026-12-12): the hero strip cards stay this size (the
+  // larger strip from Round 19). A layout
   // change that shrinks them must fail here, not ship.
   const approved: [number, number, number, number][] = [
     // viewport w, h, card w, card h (display px)
-    [1440, 900, 262.4, 147.6],
-    [1920, 1080, 356.4, 200.5],
-    [1280, 720, 235.5, 132.5],
-    [1024, 768, 186.6, 105.0],
+    [1440, 900, 282.4, 158.8],
+    [1920, 1080, 378.4, 212.8],
+    [1280, 720, 250.4, 140.8],
+    [1024, 768, 199.2, 112.0],
     [768, 1024, 188.3, 105.9],
-    [390, 844, 116.1, 65.3],
+    [390, 844, 123.8, 69.7],
   ];
   for (const [width, height, cardW, cardH] of approved) {
     const page = await openPage({ width, height });

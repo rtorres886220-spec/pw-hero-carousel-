@@ -557,7 +557,11 @@ export default function StudioHero({
         const shadowMix = Math.round(dusk.blackOpacity * 8) / 8;
         const shadowRgb = `${Math.round(70 * (1 - shadowMix))} ${Math.round(45 * (1 - shadowMix))} ${Math.round(20 * (1 - shadowMix))}`;
         const landedT = Math.min(1, Math.max(0, (timeline.heroT - 0.86) / 0.14));
-        const floor = Math.round(landedT * landedT * (3 - 2 * landedT) * 20) / 20;
+        // At rest in the hero the centre card reflects like its neighbours;
+        // that fades out as the strip parts, then back in once it lands.
+        const restT = Math.min(1, Math.max(0, 1 - phases.eFly / 0.25));
+        const floorT = Math.max(landedT, restT);
+        const floor = Math.round(floorT * floorT * (3 - 2 * floorT) * 20) / 20;
         const floorKey = `${shadowRgb}|${floor}`;
         if (floorKey !== lastFloorKeyRef.current) {
           lastFloorKeyRef.current = floorKey;
@@ -1590,6 +1594,11 @@ export default function StudioHero({
                         />
                         <div aria-hidden="true" className="studio-card-rim" />
                       </div>
+                      <div aria-hidden="true" className="stack-reflection hero-reflection" style={{ background: plate.fallbackGradient }}>
+                        {!imageFailed && plate.image ? (
+                          <img src={plate.image} alt="" draggable={false} decoding="async" loading={Math.abs(offset) <= 2 ? 'eager' : 'lazy'} className="w-full h-full object-cover block select-none" />
+                        ) : null}
+                      </div>
                     </div>
                   );
                 }
@@ -1644,6 +1653,11 @@ export default function StudioHero({
                       />
                       <div aria-hidden="true" className="studio-card-rim" />
                     </div>
+                      <div aria-hidden="true" className="stack-reflection hero-reflection" style={{ background: project.fallbackGradient }}>
+                        {!imageFailed && project.image ? (
+                          <img src={project.image} alt="" draggable={false} decoding="async" loading={Math.abs(offset) <= 2 ? 'eager' : 'lazy'} className="w-full h-full object-cover block select-none" />
+                        ) : null}
+                      </div>
                   </button>
                 );
               })}

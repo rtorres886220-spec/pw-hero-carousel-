@@ -544,6 +544,12 @@ export function computeHeroViewportMetrics(
 const PHONE_HERO_VISIBLE_CARDS = 3;
 /** Resting scale of the phone hero strip (the stage grows to 1 as it opens). */
 const PHONE_HERO_CARD_SCALE0 = 0.86;
+/**
+ * The hero strip runs wider than the page margins (cards bigger, all still
+ * whole on screen): side gap in px on phones / desktop.
+ */
+export const PHONE_HERO_STRIP_MARGIN_PX = 8;
+export const DESKTOP_HERO_STRIP_MARGIN_PX = 14;
 
 /**
  * Only the cards that fit inside the page margins are shown at rest: the
@@ -575,17 +581,20 @@ export function computeHeroStageLayout(
     // Phones show exactly three cards (prev, centre, next) edge to edge,
     // filling the content width between the side margins.
     scale0 = PHONE_HERO_CARD_SCALE0;
-    const contentW = Math.max(1, viewportWidth - metrics.marginX * 2);
+    const contentW = Math.max(1, viewportWidth - PHONE_HERO_STRIP_MARGIN_PX * 2);
     fullW = Math.floor(contentW / PHONE_HERO_VISIBLE_CARDS / scale0);
     fullH = Math.round((fullW * 9) / 16);
   } else {
     fullW = Math.round(Math.min(440, Math.max(140, 410 * metrics.stageScale)));
     fullH = Math.round((fullW * 9) / 16);
     const compactH = Math.round(
-      Math.min(248, Math.max(84, 230 * metrics.stageScale))
+      Math.min(272, Math.max(92, 252 * metrics.stageScale))
     );
-    // Every card shown at rest sits whole inside the page margins
-    const contentW = Math.max(1, viewportWidth - metrics.marginX * 2);
+    // Every card shown at rest sits whole on screen, inside the strip margin
+    const contentW = Math.max(
+      1,
+      viewportWidth - Math.min(metrics.marginX, DESKTOP_HERO_STRIP_MARGIN_PX) * 2
+    );
     const fitW = contentW / metrics.heroWingCount;
     scale0 = Math.min(0.86, compactH / fullH, fitW / fullW);
   }

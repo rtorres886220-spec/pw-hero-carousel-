@@ -201,6 +201,13 @@ html {
   display: block;
 }
 
+/* Hero strip: the same floor reflection under every card, at rest. It is a
+   child of the card, so it fades and swings out with it. */
+.hero-reflection {
+  display: block;
+  opacity: 0.09;
+}
+
 .studio-card-rim {
   position: absolute;
   inset: 0;

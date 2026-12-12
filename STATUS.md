@@ -1,10 +1,12 @@
-# Status — hero headline in satin black brushed steel, strip card size locked by a test (2026-12-12)
+# Status — steel 3D headline back on top of the bigger hero cards, card size locked by a test (2026-12-12)
 
 Branch `claude/relaxed-wozniak-rjbjj9`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 
-## Round 19: steel headline, card size locked
+## Round 20: steel headline, card size locked (merged with Round 19)
 
 The owner approved the steel option from mockups (bronze and steel shown) and asked that the hero strip cards stay the size they are now.
+
+Merged with Round 19 (PR #16, which went to `main` first): its bigger strip cards and floor reflection stay. Its flat headline is replaced by the steel headline: this PR is the owner's later ask for 3D type. The e2e sun-shadow test now reads the cast layer (`.hero-3d-cast`).
 
 ### Headline (`PerspectiveHeadline3D.tsx`, `.hero-3d-*` in `index.css`)
 - Before: 8 copies pushed back with `perspective: 6em`. Each letter shrank toward its own centre, so it read as a dark outline with stepped edges.
@@ -13,12 +15,12 @@ The owner approved the steel option from mockups (bronze and steel shown) and as
 - The DOM drops from 9 headline copies to 4.
 
 ### Card size lock (`e2e/regressions.test.ts`)
-- New test "hero strip cards keep their approved size at rest": exact card sizes at 6 viewports, 1px tolerance. A change that shrinks the cards now fails CI.
+- New test "hero strip cards keep their approved size at rest": the Round 19 card sizes at 6 viewports (1440x900 282.4x158.8, 1920x1080 378.4x212.8, 1280x720 250.4x140.8, 1024x768 199.2x112, 768x1024 188.3x105.9, 390x844 123.8x69.7), 1px tolerance. A change that shrinks the cards now fails CI.
 
 ### PROVEN
 | Claim | Evidence |
 | --- | --- |
-| Strip cards unchanged | `scratchpad/3d/measure.cjs` before/after at 1440x900, 1920x1080, 1280x800, 1024x768, 844x390, 390x844, 768x1024, 2560x1440: every card rect identical (e.g. 1440x900 `64.6,654.6,262.4,147.6`) |
+| Steel headline does not move the strip cards (pre-merge) | `scratchpad/3d/measure.cjs` before/after at 1440x900, 1920x1080, 1280x800, 1024x768, 844x390, 390x844, 768x1024, 2560x1440: every card rect identical (e.g. 1440x900 `64.6,654.6,262.4,147.6`) |
 | Headline width unchanged | Same run: right edge of the widest line moves at most 0.5px (1440x900 779.4 → 778.9; 768x1024 415.6 → 415.3, offer at 428.3) |
 | Renders as intended, no console errors | `scratchpad/3d/verify.cjs`: `b-desk-zoom.png`, `b-phone.png`, `b-tab.png`, `b-desk-scroll*.png`; errors: none |
 | Typecheck, lint, tests | `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 21 pass, 0 fail |
@@ -40,7 +42,44 @@ The owner approved the steel option from mockups (bronze and steel shown) and as
 - Stop design work and put the link in front of prospects.
 
 
-Branch `claude/gallant-fermat-svaohr`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+## Round 19: hero floor reflection, bigger strip cards, no headline extrusion
+
+### Floor reflection under the hero cards (`StudioHero.tsx`, `.hero-reflection` in `index.css`)
+- Every hero strip card now carries the same flipped, blurred, faded copy the darkroom front card uses (`.stack-reflection`: 4px gap, 1.5px blur, gone within 30% of the card height, 9% opacity). It is a child of the card, so it swings out and fades with it.
+- The centre card (the stack's front card) reflects at rest too: `--floor` is now max(landed, at-rest), where at-rest fades out over the first quarter of the fly-out. Darkroom behaviour unchanged.
+
+### Bigger hero strip cards (`computeHeroStageLayout` in `carouselMath.ts`)
+- The strip may now run into the page margins: 14px from the screen edge on desktop/tablet (was the 64px page margin), 8px on phones (was 20px). All cards still shown, all whole. Short-screen height cap raised (230/248 → 252/272 x stageScale). The darkroom stack is not resized (it sizes from its own clamp).
+- Card widths, `scratchpad/shot.cjs` (bounding boxes of shown strip cards): 1440x900 262 → 282px; 1280x720 235 → 250px; 1920x1080 356 → 378px; 390x844 116 → 124px; 844x390 unchanged (capped by the 0.86 resting scale).
+- Trade-off: the strip no longer lines up with the headline/nav margin. Five cards across a 1440 screen can grow ~10% at most without dropping a card or overlapping.
+
+### Headline (`PerspectiveHeadline3D.tsx`, `index.css`)
+- The 8 stacked extrusion layers and the bevel highlight are gone. One flat `h1` with a single soft sun-cast shadow that still follows `--sun-x/--sun-y` (e2e sun-shadow test now reads it from `.hero-headline-face`).
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Reflection on every hero card + centre card at rest, off mid fly-out, darkroom as before | `scratchpad/check.cjs`, 1440x900 and 390x844: rest `stack ["0.09"]`, hero `0.09` x4 (desktop) / x2 (phone); mid-scroll 0 visible; darkroom `0.09` (second value is the hidden card, as in Round 17); no console errors |
+| No extrusion layers | same script: `.hero-3d-layer` count 0 |
+| Cards bigger and whole on screen | widths above; unit tests "...whole inside the strip margin" for 6 phone and 12 desktop/tablet sizes |
+| Renders as intended | `scratchpad/r19/hero-*.png` vs `scratchpad/r19/before/hero-*.png`, `darkroom-1440x900.png` |
+| Typecheck, lint, tests | `npx tsc --noEmit` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 20 pass, 0 fail |
+
+### UNPROVEN
+- Real iOS Safari / Android Chrome rendering; cost of 10 extra reflection layers in the hero on a real phone.
+- On the white centre card the 9% reflection is barely visible against the beige wall (same strength as darkroom, by request).
+
+### BLOCKED
+- Real devices: not reachable from this environment.
+
+### FAKE
+- None.
+
+### Locks touched
+- None (no lock files). Repo memory note favours "3D type" as part of the signature look; removed on the owner's explicit request.
+
+### Next action
+- Owner checks whether the 9% hero reflection reads strongly enough on the light wall; if not, raise `.hero-reflection` opacity only.
 
 ## Round 18: clean poster edges, discipline line, last of the amber halo
 

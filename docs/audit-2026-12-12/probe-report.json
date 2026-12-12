@@ -1,0 +1,2815 @@
+{
+ "load:desk": 82,
+ "geom:desk": {
+  "stops": [
+   6030,
+   5175,
+   4320,
+   3465,
+   2610,
+   1755
+  ],
+  "docH": 6930
+ },
+ "text:desk-hero": {
+  "tiny": [],
+  "tinyCount": 0,
+  "smallTaps": []
+ },
+ "axe:desk-hero": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 39,
+    "ex": [
+     {
+      "t": "button[aria-label=\"Contact\"] > .prism-btn-body.inline-flex.rounded-full > .text-white\\/92.group-hover\\:text-white.transition-colors",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(1) > .relative",
+      "html": "<span class=\"relative\">STUDIO</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(2) > .relative",
+      "html": "<span class=\"relative\">TALENTS</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     }
+    ]
+   }
+  ]
+ },
+ "text:desk-darkroom": {
+  "tiny": [],
+  "tinyCount": 0,
+  "smallTaps": []
+ },
+ "axe:desk-darkroom": {
+  "violations": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "help": "Page should contain a level-one heading",
+    "n": 1,
+    "ex": [
+     {
+      "t": "html",
+      "html": "<html lang=\"en\" style=\"--sun: 0.3125; background-color: rgb(0, 0, 0);\" class=\"\">",
+      "why": "Fix all of the following:\n  Page must have a level-one heading"
+     }
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 8,
+    "ex": [
+     {
+      "t": ".focus-visible\\:ring-white\\/50 > .prism-btn-body.inline-flex.rounded-full > .text-white\\/92.group-hover\\:text-white.transition-colors",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".px-1.-mx-1.text-white\\/80:nth-child(1) > .relative",
+      "html": "<span class=\"relative\">STUDIO</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".px-1.-mx-1.text-white\\/80:nth-child(2) > .relative",
+      "html": "<span class=\"relative\">TALENTS</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     }
+    ]
+   }
+  ]
+ },
+ "text:desk-drawer": {
+  "tiny": [
+   {
+    "fs": 11,
+    "txt": "Case Study \u2014",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Close [ESC]",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Product UI \u00b7 Web Design \u00b7 Design System",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Material",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "View Material Showcase",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Project Details",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Discipline",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Client",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Scope",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "The full page",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Desktop \u00b7 1440 px",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.6)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 11,
+  "smallTaps": []
+ },
+ "axe:desk-drawer": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 16,
+    "ex": [
+     {
+      "t": ".tracking-\\[0\\.06em\\].text-ink\\/75.tabular-nums",
+      "html": "<span class=\"font-mono text-[11px] font-light tracking-[0.06em] uppercase text-ink/75 tabular-nums whitespace-nowrap\">Case Study \u2014 01 / 06</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": ".-mr-2",
+      "html": "<button type=\"button\" class=\"min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink hover:opacit",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": "#case-study-title",
+      "html": "<h2 id=\"case-study-title\" class=\"font-display display-hero-axis text-[clamp(2.25rem,4.8vw,4.75rem)] leading-[0.92] tracking-[-0.04em] -ml-[0.03em] text-ink sele",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": ".leading-\\[1\\.45\\]",
+      "html": "<p class=\"max-w-[300px] font-mono text-[11px] leading-[1.45] font-light tracking-[0.02em] uppercase text-ink sm:text-right\">Product UI \u00b7 Web Design \u00b7 Design Sys",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     }
+    ]
+   }
+  ]
+ },
+ "axe:desk-modal": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 1,
+    "ex": [
+     {
+      "t": ".mt-7 > .disabled\\:opacity-60.disabled\\:cursor-default.prism-btn-rim > .prism-btn-body.inline-flex.rounded-full > .text-white\\/92.group-hover\\:text-white.transition-colors",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     }
+    ]
+   }
+  ]
+ },
+ "text:desk-contact": {
+  "tiny": [
+   {
+    "fs": 11,
+    "txt": "New Business & Commissions",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Close",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Launch Turnaround",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Starting At",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Direct Email",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Name",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Email",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Scope",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Target timeline",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Project brief",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "No spam. No mailing list.",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Send Inquiry",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 12,
+  "smallTaps": []
+ },
+ "axe:desk-contact": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 1,
+    "ex": [
+     {
+      "t": "button[type=\"submit\"] > .prism-btn-body.inline-flex.rounded-full > .text-white\\/92.group-hover\\:text-white.leading-none",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     }
+    ]
+   }
+  ]
+ },
+ "tabs:desk": [
+  "BUTTON[Contact] y=23 vis=true outline=none/true scrollY=0",
+  "BUTTON[PRICES] y=16 vis=true outline=none/true scrollY=0",
+  "BUTTON[STUDIO] y=16 vis=true outline=none/true scrollY=0",
+  "BUTTON[TALENTS] y=16 vis=true outline=none/true scrollY=0",
+  "BUTTON[SERVICES] y=16 vis=true outline=none/true scrollY=0",
+  "BUTTON[GALLERY] y=16 vis=true outline=none/true scrollY=0",
+  "A[PromptWorks Studio Home] y=16 vis=true outline=none/true scrollY=0",
+  "BUTTON[Book Launch Special] y=430 vis=true outline=none/true scrollY=0",
+  "BUTTON[See What\u2019s Included] y=426 vis=true outline=none/true scrollY=0",
+  "BUTTON[FLAGSHIP \u2014 PromptWorks Studio Flagship] y=655 vis=true outline=none/true scrollY=0",
+  "BUTTON[SPATIAL \u2014 Terra Studio] y=655 vis=true outline=none/true scrollY=0",
+  "BODY[ContactPRICESSTUDIOTALENTSSERVICESGALLER] y=0 vis=true outline=none/false scrollY=0",
+  "BUTTON[Contact] y=23 vis=true outline=none/true scrollY=0",
+  "BUTTON[PRICES] y=16 vis=true outline=none/true scrollY=0",
+  "BUTTON[STUDIO] y=16 vis=true outline=none/true scrollY=0",
+  "BUTTON[TALENTS] y=16 vis=true outline=none/true scrollY=0",
+  "BUTTON[SERVICES] y=16 vis=true outline=none/true scrollY=0",
+  "BUTTON[GALLERY] y=16 vis=true outline=none/true scrollY=0",
+  "A[PromptWorks Studio Home] y=16 vis=true outline=none/true scrollY=0",
+  "BUTTON[Book Launch Special] y=430 vis=true outline=none/true scrollY=0",
+  "BUTTON[See What\u2019s Included] y=426 vis=true outline=none/true scrollY=0",
+  "BUTTON[FLAGSHIP \u2014 PromptWorks Studio Flagship] y=655 vis=true outline=none/true scrollY=0"
+ ],
+ "text:desk-prices": {
+  "tiny": [
+   {
+    "fs": 10.5,
+    "txt": "TRANSPARENT INVESTMENT TIERS FOR INDEPENDENT BRAND",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "\u2190 Back to Showcase",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Launch Special",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "One-time",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Claim this offer",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Studio Website",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Starting at",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Start a project",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Custom Flagship",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Tailored quote",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Request a quote",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Custom Inquiry \u00b7 Bespoke builds, motion direction ",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Contact the studio",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 13,
+  "smallTaps": []
+ },
+ "axe:desk-prices": {
+  "violations": [
+   {
+    "id": "aria-allowed-role",
+    "impact": "minor",
+    "help": "ARIA role should be appropriate for the element",
+    "n": 3,
+    "ex": [
+     {
+      "t": ".md\\:pr-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:pr-5 lg:pr-10 hover:bg-ink/[0.018]\"",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     },
+     {
+      "t": ".md\\:px-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:px-5 lg:px-10 bg-ink/[0.025] -mx-5 ",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     },
+     {
+      "t": ".md\\:pl-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:pl-5 lg:pl-10 hover:bg-ink/[0.018]\"",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     }
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 39,
+    "ex": [
+     {
+      "t": "button[aria-label=\"Contact\"] > .prism-btn-body.overflow-hidden.inline-flex > .text-white\\/92.group-hover\\:text-white.leading-none",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES<span aria-hidden=\"true\" class=\"absolute left-0 right-0 -bottom-[4px] h-[1px] bg-ink\"></span></span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(1) > .relative",
+      "html": "<span class=\"relative\">STUDIO</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(2) > .relative",
+      "html": "<span class=\"relative\">TALENTS</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     }
+    ]
+   }
+  ]
+ },
+ "errors:desk": [],
+ "bad:desk": [],
+ "axe:show-material": {
+  "violations": [
+   {
+    "id": "html-has-lang",
+    "impact": "serious",
+    "help": "<html> element must have a lang attribute",
+    "n": 1,
+    "ex": [
+     {
+      "t": "html",
+      "html": "<html class=\"js\">",
+      "why": "Fix any of the following:\n  The <html> element does not have a lang attribute"
+     }
+    ]
+   }
+  ],
+  "incomplete": []
+ },
+ "show:material:desk": {
+  "h": 6349,
+  "sw": 1440,
+  "errs": [],
+  "title": "Material Product Overview"
+ },
+ "show:material:phone": {
+  "h": 8580,
+  "sw": 411,
+  "errs": [],
+  "title": "Material Product Overview"
+ },
+ "axe:show-agentworks": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 26,
+    "ex": [
+     {
+      "t": "#fWork > button[type=\"button\"]:nth-child(3) > .nm",
+      "html": "<span class=\"nm\">Invoices &amp; payables</span>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 2.59 (foreground color: #9aa1b1, background color: #ffffff, font size: 16.2pt (21.6px), font weight: normal). Expected contrast ratio of 4.5:1"
+     },
+     {
+      "t": "#fWork > button[type=\"button\"]:nth-child(4) > .nm",
+      "html": "<span class=\"nm\">Scheduling &amp; dispatch</span>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 2.59 (foreground color: #9aa1b1, background color: #ffffff, font size: 16.2pt (21.6px), font weight: normal). Expected contrast ratio of 4.5:1"
+     },
+     {
+      "t": "#fWork > button[type=\"button\"]:nth-child(6) > .nm",
+      "html": "<span class=\"nm\">Document intake</span>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 2.59 (foreground color: #9aa1b1, background color: #ffffff, font size: 16.2pt (21.6px), font weight: normal). Expected contrast ratio of 4.5:1"
+     },
+     {
+      "t": "#fWork > button[type=\"button\"]:nth-child(7) > .nm",
+      "html": "<span class=\"nm\">Orders &amp; inventory</span>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 2.59 (foreground color: #9aa1b1, background color: #ffffff, font size: 16.2pt (21.6px), font weight: normal). Expected contrast ratio of 4.5:1"
+     }
+    ]
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "help": "Heading levels should only increase by one",
+    "n": 1,
+    "ex": [
+     {
+      "t": ".bp-row:nth-child(1) > h4",
+      "html": "<h4>Orchestrator <span class=\"mono\">Routes \u00b7 plans \u00b7 hands off</span></h4>",
+      "why": "Fix any of the following:\n  Heading order invalid"
+     }
+    ]
+   },
+   {
+    "id": "html-has-lang",
+    "impact": "serious",
+    "help": "<html> element must have a lang attribute",
+    "n": 1,
+    "ex": [
+     {
+      "t": "html",
+      "html": "<html>",
+      "why": "Fix any of the following:\n  The <html> element does not have a lang attribute"
+     }
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "n": 3,
+    "ex": [
+     {
+      "t": ".ag[data-i=\"0\"][role=\"button\"]",
+      "html": "<g class=\"ag\" data-i=\"0\" tabindex=\"0\" role=\"button\" aria-label=\"Lead Qualifier: highlight its tools\">",
+      "why": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+     },
+     {
+      "t": ".ag[data-i=\"1\"][role=\"button\"]",
+      "html": "<g class=\"ag\" data-i=\"1\" tabindex=\"0\" role=\"button\" aria-label=\"Support Agent: highlight its tools\">",
+      "why": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+     },
+     {
+      "t": "g[aria-label=\"Analyst: highlight its tools\"]",
+      "html": "<g class=\"ag\" data-i=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"Analyst: highlight its tools\">",
+      "why": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+     }
+    ]
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "help": "Interactive controls must not be nested",
+    "n": 1,
+    "ex": [
+     {
+      "t": "#diagram",
+      "html": "<div class=\"diagram\" id=\"diagram\" role=\"img\" aria-label=\"Architecture diagram of the selected agent system\">",
+      "why": "Fix any of the following:\n  Element has focusable descendants. Move them outside of the element, or remove them."
+     }
+    ]
+   },
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "help": "Scrollable region must have keyboard access",
+    "n": 1,
+    "ex": [
+     {
+      "t": "#bpList",
+      "html": "<div class=\"bp\" id=\"bpList\">",
+      "why": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+     }
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 37,
+    "ex": [
+     {
+      "t": ".brand",
+      "html": "<a class=\"brand\" href=\"#top\" aria-label=\"Agentworks, back to top\">",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": ".c1",
+      "html": "<div class=\"c c1\">Agentic systems /<br>Built to order<span>A PromptWorks studio</span></div>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": ".c1 > span",
+      "html": "<span>A PromptWorks studio</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": ".c2",
+      "html": "<div class=\"c c2\">Orchestration / Tools /<br>Memory / Evals<span>Designed around your operation</span></div>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     }
+    ]
+   }
+  ]
+ },
+ "show:agentworks:desk": {
+  "h": 8867,
+  "sw": 1440,
+  "errs": [],
+  "title": "Agentworks"
+ },
+ "show:agentworks:phone": {
+  "h": 12487,
+  "sw": 390,
+  "errs": [],
+  "title": "Agentworks"
+ },
+ "axe:show-libra": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 56,
+    "ex": [
+     {
+      "t": ".brand-s",
+      "html": "<span class=\"brand-s\">Libra</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+     },
+     {
+      "t": ".l > span:nth-child(2)",
+      "html": "<span>Palette study \u00b7 six systems</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+     },
+     {
+      "t": ".ib-cap > .r",
+      "html": "<div class=\"r\">50 swatches \u00b7 11 plates<br>Rebuilt in live CSS + SVG</div>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+     },
+     {
+      "t": ".t-sky > .sw > .dk:nth-child(1) > span",
+      "html": "<span>1B2966</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+     }
+    ]
+   }
+  ]
+ },
+ "show:libra:desk": {
+  "h": 8505,
+  "sw": 1440,
+  "errs": [],
+  "title": "PromptWorks Libra"
+ },
+ "show:libra:phone": {
+  "h": 11350,
+  "sw": 390,
+  "errs": [],
+  "title": "PromptWorks Libra"
+ },
+ "axe:show-vidioai": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 29,
+    "ex": [
+     {
+      "t": ".c1 > span",
+      "html": "<span>A PromptWorks studio</span>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 4.46 (foreground color: #7a7a7a, background color: #0f0f0f, font size: 10.6pt (14.08px), font weight: normal). Expected contrast ratio of 4.5:1"
+     },
+     {
+      "t": ".c2 > span",
+      "html": "<span>One partner, every format</span>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 4.46 (foreground color: #7a7a7a, background color: #0f0f0f, font size: 10.6pt (14.08px), font weight: normal). Expected contrast ratio of 4.5:1"
+     },
+     {
+      "t": ".hero-text > p",
+      "html": "<p>End-to-end video for launches, ads, explainers, social, training, investor and sales content. Client-ready, delivered as quick as 24 hours.</p>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 4.46 (foreground color: #7a7a7a, background color: #0f0f0f, font size: 11.9pt (15.84px), font weight: normal). Expected contrast ratio of 4.5:1"
+     },
+     {
+      "t": "button[data-ar=\"1/1\"] > .nm",
+      "html": "<span class=\"nm\">Ads</span>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 2.58 (foreground color: #9a9a9a, background color: #f5f5f5, font size: 33.5pt (44.64px), font weight: normal). Expected contrast ratio of 3:1"
+     }
+    ]
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "help": "Heading levels should only increase by one",
+    "n": 1,
+    "ex": [
+     {
+      "t": ".pillar:nth-child(1) > h3",
+      "html": "<h3>Custom production workflow</h3>",
+      "why": "Fix any of the following:\n  Heading order invalid"
+     }
+    ]
+   },
+   {
+    "id": "html-has-lang",
+    "impact": "serious",
+    "help": "<html> element must have a lang attribute",
+    "n": 1,
+    "ex": [
+     {
+      "t": "html",
+      "html": "<html>",
+      "why": "Fix any of the following:\n  The <html> element does not have a lang attribute"
+     }
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 8,
+    "ex": [
+     {
+      "t": "h1",
+      "html": "<h1>The video studio for brands that can\u2019t afford <em>second best.</em></h1>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+     },
+     {
+      "t": ".light[href$=\"#talk\"] > .arr[aria-hidden=\"true\"]",
+      "html": "<span class=\"arr\" aria-hidden=\"true\">\u2192</span>",
+      "why": "Fix any of the following:\n  Element content contains only non-text characters"
+     },
+     {
+      "t": ".mono",
+      "html": "<div class=\"mono\">Vi</div>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+     },
+     {
+      "t": ".badge > .cap",
+      "html": "<div class=\"cap\">VidioAi<span>A PromptWorks studio</span></div>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     }
+    ]
+   }
+  ]
+ },
+ "show:vidioai:desk": {
+  "h": 4874,
+  "sw": 1440,
+  "errs": [],
+  "title": "VidioAi"
+ },
+ "show:vidioai:phone": {
+  "h": 5142,
+  "sw": 390,
+  "errs": [],
+  "title": "VidioAi"
+ },
+ "axe:show-sidekick": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 21,
+    "ex": [
+     {
+      "t": "#problem > .wrap > .sh > .num",
+      "html": "<div class=\"num\"><b>01</b>The problem</div>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #717784, background color: #07080b, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     },
+     {
+      "t": ".pair:nth-child(2) > .t",
+      "html": "<div class=\"t\">Typical agent</div>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #717784, background color: #07080b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+     },
+     {
+      "t": "#how > .wrap > .sh > .num",
+      "html": "<div class=\"num\"><b>02</b>How it works</div>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #717784, background color: #07080b, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     },
+     {
+      "t": "#features > .wrap > .sh > .num",
+      "html": "<div class=\"num\"><b>03</b>Capabilities</div>",
+      "why": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #717784, background color: #07080b, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     }
+    ]
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "help": "Heading levels should only increase by one",
+    "n": 2,
+    "ex": [
+     {
+      "t": "li:nth-child(1) > div > h4",
+      "html": "<h4>Wordmark</h4>",
+      "why": "Fix any of the following:\n  Heading order invalid"
+     },
+     {
+      "t": "li:nth-child(1) > h4",
+      "html": "<h4>Connection</h4>",
+      "why": "Fix any of the following:\n  Heading order invalid"
+     }
+    ]
+   },
+   {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "help": "Document should have one main landmark",
+    "n": 1,
+    "ex": [
+     {
+      "t": "html",
+      "html": "<html lang=\"en\">",
+      "why": "Fix all of the following:\n  Document does not have a main landmark"
+     }
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 10,
+    "ex": [
+     {
+      "t": "#top > .wrap",
+      "html": "<div class=\"wrap\">",
+      "why": "Fix any of the following:\n  Some page content is not contained by landmarks"
+     },
+     {
+      "t": ".stage",
+      "html": "<div class=\"stage\">",
+      "why": "Fix any of the following:\n  Some page content is not contained by landmarks"
+     },
+     {
+      "t": "#problem",
+      "html": "<section id=\"problem\">",
+      "why": "Fix any of the following:\n  Some page content is not contained by landmarks"
+     },
+     {
+      "t": "#how",
+      "html": "<section id=\"how\">",
+      "why": "Fix any of the following:\n  Some page content is not contained by landmarks"
+     }
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 32,
+    "ex": [
+     {
+      "t": "#wm > span:nth-child(1)",
+      "html": "<span>S</span>",
+      "why": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+     },
+     {
+      "t": ".f:nth-child(2)",
+      "html": "<span class=\"f\">ide</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": "#wI",
+      "html": "<span id=\"wI\">k</span>",
+      "why": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+     },
+     {
+      "t": ".f:nth-child(4)",
+      "html": "<span class=\"f\">ick</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     }
+    ]
+   }
+  ]
+ },
+ "show:sidekick:desk": {
+  "h": 7338,
+  "sw": 1440,
+  "errs": [],
+  "title": "Sidekick \u2014 Product Overview"
+ },
+ "show:sidekick:phone": {
+  "h": 8861,
+  "sw": 390,
+  "errs": [],
+  "title": "Sidekick \u2014 Product Overview"
+ },
+ "load:lap": 58,
+ "geom:lap": {
+  "stops": [
+   4824,
+   4140,
+   3456,
+   2772,
+   2088,
+   1404
+  ],
+  "docH": 5544
+ },
+ "text:lap-hero": {
+  "tiny": [
+   {
+    "fs": 10.51,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "PRICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "STUDIO",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "TALENTS",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "SERVICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "GALLERY",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 6,
+  "smallTaps": [
+   {
+    "label": "Contact",
+    "w": 81,
+    "h": 24
+   }
+  ]
+ },
+ "axe:lap-hero": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 39,
+    "ex": [
+     {
+      "t": "button[aria-label=\"Contact\"] > .prism-btn-body.inline-flex.rounded-full > .text-white\\/92.group-hover\\:text-white.transition-colors",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(1) > .relative",
+      "html": "<span class=\"relative\">STUDIO</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(2) > .relative",
+      "html": "<span class=\"relative\">TALENTS</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     }
+    ]
+   }
+  ]
+ },
+ "text:lap-darkroom": {
+  "tiny": [
+   {
+    "fs": 10.51,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "PRICES",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "STUDIO",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "TALENTS",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "SERVICES",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "GALLERY",
+    "color": "rgb(255, 255, 255)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "\u2191",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.85)",
+    "w": "300"
+   },
+   {
+    "fs": 9.72,
+    "txt": "\u2122",
+    "color": "rgb(255, 255, 255)",
+    "w": "200"
+   }
+  ],
+  "tinyCount": 8,
+  "smallTaps": [
+   {
+    "label": "Contact",
+    "w": 81,
+    "h": 24
+   }
+  ]
+ },
+ "axe:lap-darkroom": {
+  "violations": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "help": "Page should contain a level-one heading",
+    "n": 1,
+    "ex": [
+     {
+      "t": "html",
+      "html": "<html lang=\"en\" style=\"--sun: 0.3125; background-color: rgb(0, 0, 0);\" class=\"\">",
+      "why": "Fix all of the following:\n  Page must have a level-one heading"
+     }
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 8,
+    "ex": [
+     {
+      "t": ".focus-visible\\:ring-white\\/50 > .prism-btn-body.inline-flex.rounded-full > .text-white\\/92.group-hover\\:text-white.transition-colors",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".px-1.-mx-1.text-white\\/80:nth-child(1) > .relative",
+      "html": "<span class=\"relative\">STUDIO</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".px-1.-mx-1.text-white\\/80:nth-child(2) > .relative",
+      "html": "<span class=\"relative\">TALENTS</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     }
+    ]
+   }
+  ]
+ },
+ "text:lap-drawer": {
+  "tiny": [
+   {
+    "fs": 10.51,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "PRICES",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "STUDIO",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "TALENTS",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "SERVICES",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "GALLERY",
+    "color": "rgb(255, 255, 255)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "\u2191",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.85)",
+    "w": "300"
+   },
+   {
+    "fs": 9.72,
+    "txt": "\u2122",
+    "color": "rgb(255, 255, 255)",
+    "w": "200"
+   },
+   {
+    "fs": 11,
+    "txt": "Case Study \u2014",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Close [ESC]",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Product UI \u00b7 Web Design \u00b7 Design System",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Material",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "View Material Showcase",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Project Details",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Discipline",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Client",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Scope",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "The full page",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Desktop \u00b7 1440 px",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.6)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 19,
+  "smallTaps": [
+   {
+    "label": "Contact",
+    "w": 81,
+    "h": 24
+   }
+  ]
+ },
+ "axe:lap-drawer": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 16,
+    "ex": [
+     {
+      "t": ".tracking-\\[0\\.06em\\].text-ink\\/75.tabular-nums",
+      "html": "<span class=\"font-mono text-[11px] font-light tracking-[0.06em] uppercase text-ink/75 tabular-nums whitespace-nowrap\">Case Study \u2014 01 / 06</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": ".-mr-2",
+      "html": "<button type=\"button\" class=\"min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink hover:opacit",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": "#case-study-title",
+      "html": "<h2 id=\"case-study-title\" class=\"font-display display-hero-axis text-[clamp(2.25rem,4.8vw,4.75rem)] leading-[0.92] tracking-[-0.04em] -ml-[0.03em] text-ink sele",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": ".leading-\\[1\\.45\\]",
+      "html": "<p class=\"max-w-[300px] font-mono text-[11px] leading-[1.45] font-light tracking-[0.02em] uppercase text-ink sm:text-right\">Product UI \u00b7 Web Design \u00b7 Design Sys",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     }
+    ]
+   }
+  ]
+ },
+ "text:lap-contact": {
+  "tiny": [
+   {
+    "fs": 10.51,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "PRICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "STUDIO",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "TALENTS",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "SERVICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "GALLERY",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "New Business & Commissions",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Close",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Launch Turnaround",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Starting At",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Direct Email",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Name",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Email",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Scope",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Target timeline",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Project brief",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 16,
+  "smallTaps": [
+   {
+    "label": "Contact",
+    "w": 81,
+    "h": 24
+   }
+  ]
+ },
+ "axe:lap-contact": {
+  "violations": [],
+  "incomplete": []
+ },
+ "tabs:lap": [
+  "BUTTON[Contact] y=20 vis=true outline=none/true scrollY=0",
+  "BUTTON[PRICES] y=14 vis=true outline=none/true scrollY=0",
+  "BUTTON[STUDIO] y=14 vis=true outline=none/true scrollY=0",
+  "BUTTON[TALENTS] y=14 vis=true outline=none/true scrollY=0",
+  "BUTTON[SERVICES] y=14 vis=true outline=none/true scrollY=0",
+  "BUTTON[GALLERY] y=14 vis=true outline=none/true scrollY=0",
+  "A[PromptWorks Studio Home] y=14 vis=true outline=none/true scrollY=0",
+  "BUTTON[Book Launch Special] y=340 vis=true outline=none/true scrollY=0",
+  "BUTTON[See What\u2019s Included] y=337 vis=true outline=none/true scrollY=0",
+  "BUTTON[FLAGSHIP \u2014 PromptWorks Studio Flagship] y=507 vis=true outline=none/true scrollY=0",
+  "BUTTON[SPATIAL \u2014 Terra Studio] y=507 vis=true outline=none/true scrollY=0",
+  "BODY[ContactPRICESSTUDIOTALENTSSERVICESGALLER] y=0 vis=true outline=none/false scrollY=0",
+  "BUTTON[Contact] y=20 vis=true outline=none/true scrollY=0",
+  "BUTTON[PRICES] y=14 vis=true outline=none/true scrollY=0",
+  "BUTTON[STUDIO] y=14 vis=true outline=none/true scrollY=0",
+  "BUTTON[TALENTS] y=14 vis=true outline=none/true scrollY=0",
+  "BUTTON[SERVICES] y=14 vis=true outline=none/true scrollY=0",
+  "BUTTON[GALLERY] y=14 vis=true outline=none/true scrollY=0",
+  "A[PromptWorks Studio Home] y=14 vis=true outline=none/true scrollY=0",
+  "BUTTON[Book Launch Special] y=340 vis=true outline=none/true scrollY=0",
+  "BUTTON[See What\u2019s Included] y=337 vis=true outline=none/true scrollY=0",
+  "BUTTON[FLAGSHIP \u2014 PromptWorks Studio Flagship] y=507 vis=true outline=none/true scrollY=0"
+ ],
+ "text:lap-prices": {
+  "tiny": [
+   {
+    "fs": 10.51,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "PRICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "STUDIO",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "TALENTS",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "SERVICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11.39,
+    "txt": "GALLERY",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "TRANSPARENT INVESTMENT TIERS FOR INDEPENDENT BRAND",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "\u2190 Back to Showcase",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Launch Special",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "One-time",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Studio Website",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Starting at",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Custom Flagship",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Tailored quote",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 14,
+  "smallTaps": [
+   {
+    "label": "Contact",
+    "w": 81,
+    "h": 24
+   }
+  ]
+ },
+ "axe:lap-prices": {
+  "violations": [
+   {
+    "id": "aria-allowed-role",
+    "impact": "minor",
+    "help": "ARIA role should be appropriate for the element",
+    "n": 3,
+    "ex": [
+     {
+      "t": ".md\\:pr-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:pr-5 lg:pr-10 hover:bg-ink/[0.018]\"",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     },
+     {
+      "t": ".md\\:px-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:px-5 lg:px-10 bg-ink/[0.025] -mx-5 ",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     },
+     {
+      "t": ".md\\:pl-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:pl-5 lg:pl-10 hover:bg-ink/[0.018]\"",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     }
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 39,
+    "ex": [
+     {
+      "t": "button[aria-label=\"Contact\"] > .prism-btn-body.overflow-hidden.inline-flex > .text-white\\/92.group-hover\\:text-white.leading-none",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES<span aria-hidden=\"true\" class=\"absolute left-0 right-0 -bottom-[4px] h-[1px] bg-ink\"></span></span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(1) > .relative",
+      "html": "<span class=\"relative\">STUDIO</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(2) > .relative",
+      "html": "<span class=\"relative\">TALENTS</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     }
+    ]
+   }
+  ]
+ },
+ "errors:lap": [],
+ "bad:lap": [],
+ "load:phone": 77,
+ "geom:phone": {
+  "stops": [
+   5656,
+   4854,
+   4052,
+   3250,
+   2448,
+   1646
+  ],
+  "docH": 6500
+ },
+ "text:phone-hero": {
+  "tiny": [
+   {
+    "fs": 11,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "PRICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 2,
+  "smallTaps": []
+ },
+ "axe:phone-hero": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 35,
+    "ex": [
+     {
+      "t": "button[aria-label=\"Contact\"] > .prism-btn-body.inline-flex.rounded-full > .text-white\\/92.group-hover\\:text-white.transition-colors",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": "h1 > .whitespace-nowrap.block:nth-child(1)",
+      "html": "<span class=\"block whitespace-nowrap\">WEB</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+     },
+     {
+      "t": "h1 > .pl-\\[0\\.5em\\].whitespace-nowrap.block > .inline-block[data-headline-word=\"design\"]",
+      "html": "<span class=\"inline-block\" data-headline-word=\"design\">DESIGN</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+     }
+    ]
+   }
+  ]
+ },
+ "text:phone-darkroom": {
+  "tiny": [
+   {
+    "fs": 11,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "PRICES",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "\u2191",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.85)",
+    "w": "300"
+   },
+   {
+    "fs": 8.64,
+    "txt": "\u2122",
+    "color": "rgb(255, 255, 255)",
+    "w": "200"
+   }
+  ],
+  "tinyCount": 4,
+  "smallTaps": []
+ },
+ "axe:phone-darkroom": {
+  "violations": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "help": "Page should contain a level-one heading",
+    "n": 1,
+    "ex": [
+     {
+      "t": "html",
+      "html": "<html lang=\"en\" style=\"--sun: 0.3125; background-color: rgb(0, 0, 0);\" class=\"\">",
+      "why": "Fix all of the following:\n  Page must have a level-one heading"
+     }
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 4,
+    "ex": [
+     {
+      "t": ".focus-visible\\:ring-white\\/50 > .prism-btn-body.inline-flex.rounded-full > .text-white\\/92.group-hover\\:text-white.transition-colors",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".font-mono.font-light[aria-hidden=\"true\"]",
+      "html": "<span aria-hidden=\"true\" class=\"font-mono font-light\" style=\"font-size: 11px;\">\u2191</span>",
+      "why": "Fix any of the following:\n  Element content contains only non-text characters"
+     },
+     {
+      "t": ".left-0 > span:nth-child(1)",
+      "html": "<span>Material</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     }
+    ]
+   }
+  ]
+ },
+ "text:phone-drawer": {
+  "tiny": [
+   {
+    "fs": 11,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "PRICES",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "\u2191",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.85)",
+    "w": "300"
+   },
+   {
+    "fs": 8.64,
+    "txt": "\u2122",
+    "color": "rgb(255, 255, 255)",
+    "w": "200"
+   },
+   {
+    "fs": 11,
+    "txt": "Case Study \u2014",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Close [ESC]",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Product UI \u00b7 Web Design \u00b7 Design System",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Material",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "View Material Showcase",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Project Details",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Discipline",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Client",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Scope",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "The full page",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Phone \u00b7 390 px",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.6)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 15,
+  "smallTaps": []
+ },
+ "axe:phone-drawer": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 16,
+    "ex": [
+     {
+      "t": ".tracking-\\[0\\.06em\\].text-ink\\/75.tabular-nums",
+      "html": "<span class=\"font-mono text-[11px] font-light tracking-[0.06em] uppercase text-ink/75 tabular-nums whitespace-nowrap\">Case Study \u2014 01 / 06</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": ".-mr-2",
+      "html": "<button type=\"button\" class=\"min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink hover:opacit",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": "#case-study-title",
+      "html": "<h2 id=\"case-study-title\" class=\"font-display display-hero-axis text-[clamp(2.25rem,4.8vw,4.75rem)] leading-[0.92] tracking-[-0.04em] -ml-[0.03em] text-ink sele",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": ".leading-\\[1\\.45\\]",
+      "html": "<p class=\"max-w-[300px] font-mono text-[11px] leading-[1.45] font-light tracking-[0.02em] uppercase text-ink sm:text-right\">Product UI \u00b7 Web Design \u00b7 Design Sys",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     }
+    ]
+   }
+  ]
+ },
+ "text:phone-contact": {
+  "tiny": [
+   {
+    "fs": 11,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "PRICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "New Business & Commissions",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Close",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Launch Turnaround",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Starting At",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Direct Email",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Name",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Email",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Scope",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Target timeline",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 11,
+  "smallTaps": []
+ },
+ "axe:phone-contact": {
+  "violations": [],
+  "incomplete": []
+ },
+ "tabs:phone": [
+  "BUTTON[Contact] y=18 vis=true outline=none/true scrollY=0",
+  "BUTTON[PRICES] y=9 vis=true outline=none/true scrollY=0",
+  "A[PromptWorks Studio Home] y=9 vis=true outline=none/true scrollY=0",
+  "BUTTON[Book Launch Special] y=505 vis=true outline=none/true scrollY=0",
+  "BUTTON[See What\u2019s Included] y=554 vis=true outline=none/true scrollY=0",
+  "BUTTON[SPATIAL \u2014 Terra Studio] y=738 vis=true outline=none/true scrollY=0",
+  "BODY[ContactPRICESMaterial\u2122WEBDESIGN &DEVELOP] y=0 vis=true outline=none/false scrollY=0",
+  "BUTTON[Contact] y=18 vis=true outline=none/true scrollY=0",
+  "BUTTON[PRICES] y=9 vis=true outline=none/true scrollY=0",
+  "A[PromptWorks Studio Home] y=9 vis=true outline=none/true scrollY=0",
+  "BUTTON[Book Launch Special] y=505 vis=true outline=none/true scrollY=0",
+  "BUTTON[See What\u2019s Included] y=554 vis=true outline=none/true scrollY=0",
+  "BUTTON[SPATIAL \u2014 Terra Studio] y=738 vis=true outline=none/true scrollY=0",
+  "BODY[ContactPRICESMaterial\u2122WEBDESIGN &DEVELOP] y=0 vis=true outline=none/false scrollY=0",
+  "BUTTON[Contact] y=18 vis=true outline=none/true scrollY=0",
+  "BUTTON[PRICES] y=9 vis=true outline=none/true scrollY=0",
+  "A[PromptWorks Studio Home] y=9 vis=true outline=none/true scrollY=0",
+  "BUTTON[Book Launch Special] y=505 vis=true outline=none/true scrollY=0",
+  "BUTTON[See What\u2019s Included] y=554 vis=true outline=none/true scrollY=0",
+  "BUTTON[SPATIAL \u2014 Terra Studio] y=738 vis=true outline=none/true scrollY=0",
+  "BODY[ContactPRICESMaterial\u2122WEBDESIGN &DEVELOP] y=0 vis=true outline=none/false scrollY=0",
+  "BUTTON[Contact] y=18 vis=true outline=none/true scrollY=0"
+ ],
+ "text:phone-prices": {
+  "tiny": [
+   {
+    "fs": 11,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "PRICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "TRANSPARENT INVESTMENT TIERS FOR INDEPENDENT BRAND",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "\u2190 Back to Showcase",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Launch Special",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "One-time",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Claim this offer",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 7,
+  "smallTaps": []
+ },
+ "axe:phone-prices": {
+  "violations": [
+   {
+    "id": "aria-allowed-role",
+    "impact": "minor",
+    "help": "ARIA role should be appropriate for the element",
+    "n": 3,
+    "ex": [
+     {
+      "t": ".md\\:pr-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:pr-5 lg:pr-10 hover:bg-ink/[0.018]\"",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     },
+     {
+      "t": ".md\\:px-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:px-5 lg:px-10 bg-ink/[0.025] -mx-5 ",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     },
+     {
+      "t": ".md\\:pl-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:pl-5 lg:pl-10 hover:bg-ink/[0.018]\"",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     }
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 35,
+    "ex": [
+     {
+      "t": "button[aria-label=\"Contact\"] > .prism-btn-body.overflow-hidden.inline-flex > .text-white\\/92.group-hover\\:text-white.leading-none",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES<span aria-hidden=\"true\" class=\"absolute left-0 right-0 -bottom-[4px] h-[1px] bg-ink\"></span></span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": "h1 > .block:nth-child(1)",
+      "html": "<span class=\"block\">STUDIO</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".block:nth-child(2)",
+      "html": "<span class=\"block\"><span class=\"invisible select-none\" aria-hidden=\"true\">S</span>PRICES</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     }
+    ]
+   }
+  ]
+ },
+ "errors:phone": [],
+ "bad:phone": [],
+ "load:tab": 150,
+ "geom:tab": {
+  "stops": [
+   6862,
+   5889,
+   4916,
+   3943,
+   2970,
+   1997
+  ],
+  "docH": 7886
+ },
+ "text:tab-hero": {
+  "tiny": [
+   {
+    "fs": 10,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "PRICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "STUDIO",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "TALENTS",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "SERVICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "GALLERY",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 9.73,
+    "txt": "LAUNCH SPECIAL",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.85)",
+    "w": "300"
+   },
+   {
+    "fs": 9.73,
+    "txt": "Book Launch Special",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 9.73,
+    "txt": "See What\u2019s Included",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 9,
+  "smallTaps": [
+   {
+    "label": "Contact",
+    "w": 73,
+    "h": 20
+   }
+  ]
+ },
+ "axe:tab-hero": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 39,
+    "ex": [
+     {
+      "t": "button[aria-label=\"Contact\"] > .prism-btn-body.inline-flex.rounded-full > .text-white\\/92.group-hover\\:text-white.transition-colors",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(1) > .relative",
+      "html": "<span class=\"relative\">STUDIO</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(2) > .relative",
+      "html": "<span class=\"relative\">TALENTS</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     }
+    ]
+   }
+  ]
+ },
+ "text:tab-darkroom": {
+  "tiny": [
+   {
+    "fs": 10,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "PRICES",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "STUDIO",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "TALENTS",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "SERVICES",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "GALLERY",
+    "color": "rgb(255, 255, 255)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "\u2191",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.85)",
+    "w": "300"
+   },
+   {
+    "fs": 8.64,
+    "txt": "\u2122",
+    "color": "rgb(255, 255, 255)",
+    "w": "200"
+   }
+  ],
+  "tinyCount": 8,
+  "smallTaps": [
+   {
+    "label": "Contact",
+    "w": 73,
+    "h": 20
+   }
+  ]
+ },
+ "axe:tab-darkroom": {
+  "violations": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "help": "Page should contain a level-one heading",
+    "n": 1,
+    "ex": [
+     {
+      "t": "html",
+      "html": "<html lang=\"en\" style=\"--sun: 0.3125; background-color: rgb(0, 0, 0);\" class=\"\">",
+      "why": "Fix all of the following:\n  Page must have a level-one heading"
+     }
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 8,
+    "ex": [
+     {
+      "t": ".focus-visible\\:ring-white\\/50 > .prism-btn-body.inline-flex.rounded-full > .text-white\\/92.group-hover\\:text-white.transition-colors",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".px-1.-mx-1.text-white\\/80:nth-child(1) > .relative",
+      "html": "<span class=\"relative\">STUDIO</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".px-1.-mx-1.text-white\\/80:nth-child(2) > .relative",
+      "html": "<span class=\"relative\">TALENTS</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     }
+    ]
+   }
+  ]
+ },
+ "text:tab-drawer": {
+  "tiny": [
+   {
+    "fs": 10,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "PRICES",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "STUDIO",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "TALENTS",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "SERVICES",
+    "color": "oklab(0.999994 0.0000455677 0.0000200868 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "GALLERY",
+    "color": "rgb(255, 255, 255)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "\u2191",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.85)",
+    "w": "300"
+   },
+   {
+    "fs": 8.64,
+    "txt": "\u2122",
+    "color": "rgb(255, 255, 255)",
+    "w": "200"
+   },
+   {
+    "fs": 11,
+    "txt": "Case Study \u2014",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Close [ESC]",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Product UI \u00b7 Web Design \u00b7 Design System",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Material",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "View Material Showcase",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Project Details",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Discipline",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Client",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Scope",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "The full page",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Desktop \u00b7 1440 px",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.6)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 19,
+  "smallTaps": [
+   {
+    "label": "Contact",
+    "w": 73,
+    "h": 20
+   }
+  ]
+ },
+ "axe:tab-drawer": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 16,
+    "ex": [
+     {
+      "t": ".tracking-\\[0\\.06em\\].text-ink\\/75.tabular-nums",
+      "html": "<span class=\"font-mono text-[11px] font-light tracking-[0.06em] uppercase text-ink/75 tabular-nums whitespace-nowrap\">Case Study \u2014 01 / 06</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": ".-mr-2",
+      "html": "<button type=\"button\" class=\"min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink hover:opacit",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": "#case-study-title",
+      "html": "<h2 id=\"case-study-title\" class=\"font-display display-hero-axis text-[clamp(2.25rem,4.8vw,4.75rem)] leading-[0.92] tracking-[-0.04em] -ml-[0.03em] text-ink sele",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     },
+     {
+      "t": ".leading-\\[1\\.45\\]",
+      "html": "<p class=\"max-w-[300px] font-mono text-[11px] leading-[1.45] font-light tracking-[0.02em] uppercase text-ink sm:text-right\">Product UI \u00b7 Web Design \u00b7 Design Sys",
+      "why": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+     }
+    ]
+   }
+  ]
+ },
+ "text:tab-contact": {
+  "tiny": [
+   {
+    "fs": 10,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "PRICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "STUDIO",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "TALENTS",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "SERVICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "GALLERY",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 9.73,
+    "txt": "LAUNCH SPECIAL",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.85)",
+    "w": "300"
+   },
+   {
+    "fs": 9.73,
+    "txt": "Book Launch Special",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 9.73,
+    "txt": "See What\u2019s Included",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "New Business & Commissions",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Close",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Launch Turnaround",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Starting At",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Direct Email",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Name",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Email",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Scope",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Target timeline",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "Project brief",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "No spam. No mailing list.",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.7)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Send Inquiry",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 21,
+  "smallTaps": [
+   {
+    "label": "Contact",
+    "w": 73,
+    "h": 20
+   }
+  ]
+ },
+ "axe:tab-contact": {
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 1,
+    "ex": [
+     {
+      "t": "button[type=\"submit\"] > .prism-btn-body.inline-flex.rounded-full > .text-white\\/92.group-hover\\:text-white.leading-none",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     }
+    ]
+   }
+  ]
+ },
+ "tabs:tab": [
+  "BUTTON[Contact] y=15 vis=true outline=none/true scrollY=0",
+  "BUTTON[PRICES] y=11 vis=true outline=none/true scrollY=0",
+  "BUTTON[STUDIO] y=11 vis=true outline=none/true scrollY=0",
+  "BUTTON[TALENTS] y=11 vis=true outline=none/true scrollY=0",
+  "BUTTON[SERVICES] y=11 vis=true outline=none/true scrollY=0",
+  "BUTTON[GALLERY] y=11 vis=true outline=none/true scrollY=0",
+  "A[PromptWorks Studio Home] y=11 vis=true outline=none/true scrollY=0",
+  "BUTTON[Book Launch Special] y=494 vis=true outline=none/true scrollY=0",
+  "BUTTON[See What\u2019s Included] y=492 vis=true outline=none/true scrollY=0",
+  "BUTTON[SPATIAL \u2014 Terra Studio] y=860 vis=true outline=none/true scrollY=0",
+  "BODY[ContactPRICESSTUDIOTALENTSSERVICESGALLER] y=0 vis=true outline=none/false scrollY=0",
+  "BUTTON[Contact] y=15 vis=true outline=none/true scrollY=0",
+  "BUTTON[PRICES] y=11 vis=true outline=none/true scrollY=0",
+  "BUTTON[STUDIO] y=11 vis=true outline=none/true scrollY=0",
+  "BUTTON[TALENTS] y=11 vis=true outline=none/true scrollY=0",
+  "BUTTON[SERVICES] y=11 vis=true outline=none/true scrollY=0",
+  "BUTTON[GALLERY] y=11 vis=true outline=none/true scrollY=0",
+  "A[PromptWorks Studio Home] y=11 vis=true outline=none/true scrollY=0",
+  "BUTTON[Book Launch Special] y=494 vis=true outline=none/true scrollY=0",
+  "BUTTON[See What\u2019s Included] y=492 vis=true outline=none/true scrollY=0",
+  "BUTTON[SPATIAL \u2014 Terra Studio] y=860 vis=true outline=none/true scrollY=0",
+  "BODY[ContactPRICESSTUDIOTALENTSSERVICESGALLER] y=0 vis=true outline=none/false scrollY=0"
+ ],
+ "text:tab-prices": {
+  "tiny": [
+   {
+    "fs": 10,
+    "txt": "Contact",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "PRICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "STUDIO",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "TALENTS",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "SERVICES",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10,
+    "txt": "GALLERY",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 10.5,
+    "txt": "TRANSPARENT INVESTMENT TIERS FOR INDEPENDENT BRAND",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "\u2190 Back to Showcase",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Launch Special",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "One-time",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Claim this offer",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Studio Website",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Starting at",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Start a project",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Custom Flagship",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Tailored quote",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.75)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Request a quote",
+    "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.92)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Custom Inquiry \u00b7 Bespoke builds, motion direction ",
+    "color": "oklab(0.177637 0.00000810623 0.00000356138 / 0.8)",
+    "w": "300"
+   },
+   {
+    "fs": 11,
+    "txt": "Contact the studio",
+    "color": "rgb(17, 17, 17)",
+    "w": "300"
+   }
+  ],
+  "tinyCount": 19,
+  "smallTaps": [
+   {
+    "label": "Contact",
+    "w": 73,
+    "h": 20
+   }
+  ]
+ },
+ "axe:tab-prices": {
+  "violations": [
+   {
+    "id": "aria-allowed-role",
+    "impact": "minor",
+    "help": "ARIA role should be appropriate for the element",
+    "n": 3,
+    "ex": [
+     {
+      "t": ".md\\:pr-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:pr-5 lg:pr-10 hover:bg-ink/[0.018]\"",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     },
+     {
+      "t": ".md\\:px-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:px-5 lg:px-10 bg-ink/[0.025] -mx-5 ",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     },
+     {
+      "t": ".md\\:pl-5",
+      "html": "<article role=\"listitem\" class=\"flex flex-col justify-between py-8 md:py-10 transition-colors duration-200 cursor-default md:pl-5 lg:pl-10 hover:bg-ink/[0.018]\"",
+      "why": "Fix any of the following:\n  ARIA role listitem is not allowed for given element"
+     }
+    ]
+   }
+  ],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 39,
+    "ex": [
+     {
+      "t": "button[aria-label=\"Contact\"] > .prism-btn-body.overflow-hidden.inline-flex > .text-white\\/92.group-hover\\:text-white.leading-none",
+      "html": "<span class=\"relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap\" style=\"font-",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+     },
+     {
+      "t": ".-mx-1\\.5 > .relative",
+      "html": "<span class=\"relative\">PRICES<span aria-hidden=\"true\" class=\"absolute left-0 right-0 -bottom-[4px] h-[1px] bg-ink\"></span></span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(1) > .relative",
+      "html": "<span class=\"relative\">STUDIO</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     },
+     {
+      "t": ".px-1.-mx-1.hover\\:opacity-50:nth-child(2) > .relative",
+      "html": "<span class=\"relative\">TALENTS</span>",
+      "why": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+     }
+    ]
+   }
+  ]
+ },
+ "errors:tab": [],
+ "bad:tab": []
+}

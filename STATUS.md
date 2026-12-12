@@ -1,4 +1,38 @@
-# Status — scroll audit: no stuck darkroom, no per-frame repaints, dead code out (2026-12-12)
+# Status — full-site audit: screenshots of every page, section and window (2026-12-12)
+
+Branch `claude/gifted-allen-fuhcra`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md. No code changed this round.
+
+## Round 17: full-site audit
+
+Findings, ranked, with evidence: `docs/audit-2026-12-12/AUDIT.md`. Contact sheets and crops in the same folder.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Every view captured at 8 viewport setups (1440x900, 1280x720, 768x1024, 390x844, 320x568, 844x390, 2560x1440, reduced motion) | `docs/audit-2026-12-12/capture.ts` against `vite preview` of `66b227e`; ~220 screenshots, 15 kept as contact sheets |
+| Keyboard Tab from the top never reaches the 6 darkroom projects; darkroom Tab order is back card first | `probe-report.json` → `tabs:*`; `verify.ts` output |
+| "Book Launch Special" opens Prices, not a booking; tier CTAs don't carry the tier into the form | `verify.ts` output |
+| Focus rings 2.2-2.8:1 (fail 3:1) | contrast computed from `#111` at 40-45% over `#e9d8bf` and `#b8a488` |
+| Contact email domain differs from the site domain | `src/data/studioData.ts:3` vs `index.html` canonical |
+| No console errors or failed requests on any viewport | `probe-report.json` → `errors:*`, `bad:*` |
+
+### UNPROVEN
+- Whether the hero-strip and darkroom clients are real, paying clients; whether `hello@promptworks.studio` receives mail.
+- Real-device feel (iOS Safari, Android Chrome, trackpad).
+
+### BLOCKED
+- Real phones and the live Osmolality site: not reachable from this environment.
+
+### FAKE
+- None in the audit. The audit flags hero-strip mockups and invented credits as likely to read as fake to buyers (unverified).
+
+### Locks touched
+- None. Two places already break the repo's design rule (plain box windows; 3-column price table): AUDIT 3.7.
+
+### Next action
+- Owner decides who the site sells to (the $150 buyer or the bespoke buyer) and supplies one piece of real proof (a client quote or result). Fixes follow from that.
+
+## (previous) Status — scroll audit: no stuck darkroom, no per-frame repaints, dead code out (2026-12-12)
 
 Branch `claude/funny-goodall-vw9fmd`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 

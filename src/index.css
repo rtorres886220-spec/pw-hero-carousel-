@@ -62,11 +62,6 @@ html {
   font-variation-settings: 'wght' 250, 'wdth' 110;
 }
 
-.display-prices-axis {
-  font-weight: 200;
-  font-variation-settings: 'wght' 200;
-}
-
 @keyframes prism-orbit {
   0% {
     transform: rotate(0deg);
@@ -438,13 +433,4 @@ html {
   color: #121110;
   transform: translateZ(0);
   text-shadow: 0.006em -0.006em 0 rgba(255, 240, 220, 0.30);
-}
-
-/* Libra case study type specimen only: the exhibit shows Libra's own face. */
-@font-face {
-  font-family: 'Libra Specimen';
-  src: url('/assets/fonts/libra-specimen-plus-jakarta-sans.woff2') format('woff2');
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
 }

@@ -2,6 +2,11 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 interface SunlitStudioBackdropProps {
   containerRef?: RefObject<HTMLDivElement | null>;
+  /**
+   * The room is scaled every frame (hero camera push): keep it on its own
+   * compositor layer so that scale never repaints the room.
+   */
+  layered?: boolean;
 }
 
 const LOGICAL_W = 1440;
@@ -176,6 +181,7 @@ function getNearWindowBitmap(): HTMLCanvasElement | null {
 
 export default function SunlitStudioBackdrop({
   containerRef,
+  layered = false,
 }: SunlitStudioBackdropProps) {
   const farCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const nearCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -202,7 +208,9 @@ export default function SunlitStudioBackdrop({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="absolute inset-0 pointer-events-none z-0 overflow-hidden isolate"
+      className={`absolute inset-0 pointer-events-none z-0 overflow-hidden isolate${
+        layered ? ' will-change-transform' : ''
+      }`}
     >
       {/* Background Layers: Warm Sunlit Key Light, Daylight Shaft & Linen Grain */}
       <div className="backdrop-paper-keylight absolute inset-0" />

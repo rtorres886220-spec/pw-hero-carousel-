@@ -21,14 +21,15 @@ bun run dev        # http://localhost:3000
 | `build` / `preview` | Production build into `dist/`, and a local server for it |
 | `typecheck` | `tsc --noEmit` |
 | `lint` | oxlint, including React hooks rules; warnings fail the run |
-| `test` | Unit tests for the scroll and carousel math (`src/utils/carouselMath.test.ts`) |
+| `test` | Unit tests in `src/utils/*.test.ts`: scroll, carousel and settle math, the scroll easing, the inquiry form and endpoint, the showcase manifest |
 | `test:e2e` | Builds, then runs browser regression tests in `e2e/` with Playwright (Chromium) against `vite preview` |
 
 CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests and `test:e2e` (which includes the build) on every push and pull request.
 
 ## Layout
 
-- `src/components/StudioHero.tsx`: sticky 3D stage. One rAF loop maps native scroll to the hero → darkroom → carousel timeline.
+- `src/components/StudioHero.tsx`: sticky 3D stage. One rAF loop maps scroll to the hero → darkroom → carousel timeline. When scrolling goes quiet in the darkroom, the stack settles on a card: the next one in the direction of travel (one wheel notch, key press or swipe moves one card), or back to the same card after a nudge under 64px.
+- `src/utils/smoothScroll.ts`: page scrolling. Wheel input is eased frame by frame; snaps, keys and back-to-top run a timed ease that starts at the page's current speed. Touch, scrollbar and other native scrolling are left alone.
 - `src/components/FieldNotesCarousel.tsx` + `src/hooks/useDepthStackCarousel.ts`: depth-stack cards, drag, wheel and keyboard.
 - `src/utils/carouselMath.ts`: pure layout and timeline math (unit-tested).
 - `src/hooks/useDialogA11y.ts`: shared dialog focus trap, Escape and scroll lock.
@@ -52,6 +53,5 @@ Until `RESEND_API_KEY` and `INQUIRY_TO_EMAIL` are set, the form shows "didn't go
 
 ## Before launch
 
-- The two hero plate photos (`public/assets/work/aura-studio.jpg`, `oc-detailing.jpg`) are 4.6 MB together and load on first paint.
 - The showcase pages in `public/assets/showcase/` were copied in as-is and have not been reviewed.
 - `index.html`, `public/robots.txt` and `public/sitemap.xml` assume the site lives at `https://promptworkstudio.com/`. Change that if the domain is different.

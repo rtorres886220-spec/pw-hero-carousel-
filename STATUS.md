@@ -1,6 +1,62 @@
-# Status — hero text clear of the cards, strip fits the screen, full project pages (2026-12-12)
+# Status — scroll audit: no stuck darkroom, no per-frame repaints, dead code out (2026-12-12)
 
-Branch `claude/epic-dijkstra-cboyx6`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+Branch `claude/funny-goodall-vw9fmd`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 16: whole-site scroll audit and clean-up
+
+### The stuck area (`StudioHero.tsx`, `resolveDarkroomSnapStep` in `carouselMath.ts`)
+- Before: once scrolling paused in the darkroom, the stack snapped to the *nearest* card. One wheel notch (100px), one trackpad stroke or one phone swipe is far less than half a card (~430px), so it was pulled straight back. Scrolling notch by notch, the page never got past the first card.
+- Now: the stack settles on the next card in the direction you scrolled once you move 64px (or a tenth of a card) from where it last rested; less than that returns to the same card. Coming in from the hero lands on the nearest card. Above the front card nothing snaps (same as before), so Arrow Up / a short scroll up off the front card heads back into the hero.
+- The settle now starts 160ms after the last input (was 220ms after the page stopped moving) and picks up the glide already under way, so notch → next card is one continuous motion.
+
+### Smoother programmatic scrolls (`smoothScroll.ts`)
+- Snaps, Page Up/Down, Space, Home/End and back-to-top used the wheel's exponential chase: from rest it jumped ~23% of the distance on the first frame (a ~185px lurch for one card). They now run a timed ease (220–950ms by distance) that starts at the page's current speed and ends at rest. Wheel input still takes over instantly.
+- A finger touching the screen stops any running glide, so a glide can no longer fight a drag.
+
+### No frozen stretch around each card (`applyCardDwellCurve`)
+- Before: 18% of the scroll on each side of every card moved the stack by only 4% of the linear rate (~300px per card where scrolling did almost nothing).
+- Now: still eased into each card, but the stack always moves at least 35% of the linear rate.
+
+### Fewer repaints during the hero → darkroom transition (`StudioHero.tsx`, `SunlitStudioBackdrop.tsx`)
+- The dusk dim rebuilt a full-screen radial gradient every frame. It is now painted once per screen size and only moved, stretched and faded on the compositor (black at alpha a over the room is the same pixels as the old multiply by grey 1−a).
+- The sunlit room (scaled every frame), the black fade, the darkroom keylight/grain and the vignette are their own compositor layers, so fading or scaling them no longer repaints them.
+- The front card's name and the screen-reader announcement are written directly by the frame loop instead of re-rendering the hero on every card change. The carousel and drawer are memoised. The hero's initial card styles are frozen at mount, so a later re-render can never rewrite what the frame loop set (latent; not reproduced).
+
+### Clean-up
+- Hero plate photos `aura-studio.jpg` (2752px, 1.6 MB) and `oc-detailing.jpg` (2688px, 3.0 MB) → 1376px WebP (105 KB, 141 KB). They never show wider than 880 device px.
+- Removed: the unused "Libra Specimen" @font-face and its font file (only the removed React case studies used it), unused `.display-prices-axis`, `export` on 8 constants nothing imports, a stale "bottom project index" reserve name/comment (the index was removed in Round 10; the reserve stays, it holds the name caption).
+- Case-study drawer: `overscroll-contain`, so its scroll never chains to the page.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Darkroom no longer stuck: wheel | `scratchpad/probe.cjs` at 1440x900, one 100px notch every 700ms. Before: net per notch `…100,-35,-10,-31,31,-31,…`, stuck at y=1872 of 6030, 12 notches undone. After: 23 notches to the bottom, 0 undone, each darkroom notch +855 (exactly one card) |
+| Darkroom no longer stuck: trackpad, phone | Same probe. Trackpad strokes: before stuck at y=2610; after reach 6030. Phone 390x844, 260px touch swipes: before 23 of 30 swipes undone, stuck at y=1647; after each darkroom swipe +802 (one card) and reaches 5656 (the zeros after that are the page end) |
+| Locked in by tests | New e2e tests 19 (wheel notch down through every card and back, 30px nudge returns, Page Down/Up, Arrow Up off the front card) and 20 (phone swipes). Both fail on the previous build (`notch 1 down`, `swipe 1 up the page`) and pass now |
+| Less raster work in the hero transition | Chrome trace (`scratchpad/ab.cjs`, 16 notches through the hero): RasterTask 2450ms → 344ms, Paint events 169 → 74, BeginMainFrame 313ms → 279ms |
+| Nothing looks different | Screenshots old vs new at 10 scroll stops x 2 viewports (`scratchpad/shots.cjs`): every pixel that differs by more than 8/255 is inside the 19x19px rotating prism orb (which differs between any two runs); the dusk dim matches exactly. Hero plates after re-encoding: 0.1% of pixels differ, max 31/255, inside the plates; checked side by side (`scratchpad/plates-compare.png`) |
+| Typecheck, lint, tests | `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail (new: settle direction, no frozen stretch, scroll ease never reverses or overshoots and keeps the current speed); `npm run test:e2e -- --trace off` 20 pass, 0 fail |
+
+### UNPROVEN
+- Frame rate on real devices. Headless Chromium composites in software (viz SoftwareRenderer ~3.5s per gesture), which dominates its frame times before and after, so frame counts from here say nothing about a GPU. The main-thread and raster cuts above are measured; the felt result on a phone is not.
+- The extra compositor layers cost GPU memory (about 4 screen-sized textures during the hero transition); not measured on a phone.
+- Feel of the new settle (64px commit, 160ms quiet time, card-to-card ease) on a real mouse, trackpad and phone.
+
+### BLOCKED
+- Real iOS Safari / Android Chrome / macOS trackpad: not reachable from this environment. A phone or laptop browser can check them.
+
+### FAKE
+- None.
+
+### Feel changes to check
+- One wheel notch / swipe / Page Down in the darkroom now moves a whole card (it used to snap back). To make it need more scroll before moving on, raise `DARKROOM_COMMIT_PX` (`carouselMath.ts`).
+- The stack no longer holds still for ~150px either side of each card. To bring some of that back, lower `CARD_EASE_LINEAR_SHARE` (0 = strongest ease, still no frozen stretch).
+
+### Locks touched
+- None.
+
+### Next action
+- Owner scrolls the darkroom on a phone, a mouse and a trackpad and says whether one notch / swipe per card feels right.
 
 ## Round 15: no text under the cards, side cards inside the screen, every card opens its full page
 

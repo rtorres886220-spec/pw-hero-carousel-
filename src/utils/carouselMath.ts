@@ -1,8 +1,19 @@
 export const HERO_TRANSITION_VIEWPORTS = 1.95;
 export const CARD_SCROLL_VIEWPORTS = 0.95;
 
-const DWELL_SHOULDER = 0.18;
-const DWELL_CREEP = 0.04;
+/**
+ * Share of each card-to-card move that tracks scroll linearly; the rest is
+ * eased so a card slows into place. Above zero, so every pixel of scroll
+ * moves the stack (no frozen stretch around a card).
+ */
+const CARD_EASE_LINEAR_SHARE = 0.35;
+
+/**
+ * Scroll at least this far (px, or a tenth of a card if that is less) from
+ * the card the stack last rested on and it settles on the next card in that
+ * direction instead of pulling back.
+ */
+const DARKROOM_COMMIT_PX = 64;
 
 interface CardTransformState {
   visible: boolean;
@@ -150,17 +161,15 @@ export function computeUnifiedScrollMetrics(
 }
 
 /**
- * Shapes linear per-card scroll progress [0, 1] with soft dwell plateaus at
- * both card endpoints so each card lingers gently before transitioning.
+ * Shapes linear per-card scroll progress [0, 1] so each card eases out of
+ * and into place. Its slope never drops below CARD_EASE_LINEAR_SHARE, so
+ * scrolling always visibly moves the stack.
  */
 export function applyCardDwellCurve(fraction: number): number {
   const u = clamp01(fraction);
   if (u === 0 || u === 1) return u;
-
-  const span = 1 - 2 * DWELL_SHOULDER;
-  const s = clamp01((u - DWELL_SHOULDER) / span);
-  const eased = s * s * (3 - 2 * s);
-  return DWELL_CREEP * u + (1 - DWELL_CREEP) * eased;
+  const eased = u * u * (3 - 2 * u);
+  return CARD_EASE_LINEAR_SHARE * u + (1 - CARD_EASE_LINEAR_SHARE) * eased;
 }
 
 /**
@@ -251,6 +260,60 @@ export function mapCardIndexToScrollY(
   );
 }
 
+/**
+ * Card the darkroom stack settles on once scrolling stops, as a step count
+ * from the front card (0 = front card, cardCount - 1 = last card).
+ *
+ * `endPx` is where the scroll comes to rest and `restPx` where the stack
+ * last rested, both in px scrolled into the section. Moving
+ * DARKROOM_COMMIT_PX or more away from the last resting card carries on to
+ * the next card in that direction; a smaller nudge returns to the card.
+ * Coming in from the hero lands on the nearest card. Returns null while the
+ * scroll rests anywhere above the front card (the hero transition never
+ * snaps, so a short scroll or arrow key up off the front card is never
+ * pulled back into the darkroom).
+ */
+export function resolveDarkroomSnapStep(
+  endPx: number,
+  restPx: number,
+  metrics: UnifiedScrollMetrics,
+  cardCount: number
+): number | null {
+  const steps = Math.max(0, cardCount - 1);
+  const span = metrics.cardSpanPx;
+  const darkStart = metrics.heroTransitionPx;
+  if (span <= 0) return endPx >= darkStart ? 0 : null;
+
+  const commitPx = Math.min(DARKROOM_COMMIT_PX, span * 0.1);
+  const commit = commitPx / span;
+  const s = (endPx - darkStart) / span;
+  const restedInDarkroom = restPx >= darkStart - 1;
+  const moved = endPx - restPx;
+
+  if (s < 0) return null;
+
+  let step: number;
+  if (!restedInDarkroom || Math.abs(moved) < commitPx) {
+    step = Math.round(s);
+  } else if (moved > 0) {
+    const behind = Math.floor(s);
+    step = s - behind >= commit ? behind + 1 : behind;
+  } else {
+    const behind = Math.ceil(s);
+    step = behind - s >= commit ? behind - 1 : behind;
+  }
+  return Math.max(0, Math.min(steps, step));
+}
+
+/** Page scroll position of a darkroom step (see resolveDarkroomSnapStep). */
+export function mapDarkroomStepToScrollY(
+  step: number,
+  sectionTop: number,
+  metrics: UnifiedScrollMetrics
+): number {
+  return Math.round(sectionTop + metrics.heroTransitionPx + step * metrics.cardSpanPx);
+}
+
 export function computeUnifiedStagePhases(
   unifiedProgress: number
 ): UnifiedStagePhases {
@@ -280,9 +343,16 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export interface DuskTransitionState {
+/** Share of the room's light the dusk dim takes away at its fullest: at the stack, */
+export const DUSK_DIM_CENTER = 0.7;
+/** ...and at the screen edges (a touch darker, so the stack is never the dark spot). */
+export const DUSK_DIM_EDGE = 0.88;
+
+interface DuskTransitionState {
   /** Slight camera push into the sunlit room (scale around the stack). */
   roomScale: number;
+  /** 0..1 strength of the dusk dim (DUSK_DIM_CENTER / DUSK_DIM_EDGE at 1). */
+  dim: number;
   /** 0..1 setting-sun amount: the window light drifts up and lengthens. */
   dusk: number;
   /** Room brightness kept at the stack (1 = untouched, 0 = black). */
@@ -312,6 +382,7 @@ export function computeDuskTransition(
   if (reducedMotion) {
     return {
       roomScale: 1,
+      dim: 0,
       dusk: 0,
       centerLevel: 1,
       edgeLevel: 1,
@@ -323,9 +394,10 @@ export function computeDuskTransition(
   const dim = smoothstep(0, 0.9, e);
   return {
     roomScale: 1 + 0.06 * smoothstep(0, 1, e),
+    dim,
     dusk: smoothstep(0, 0.8, e),
-    centerLevel: 1 - 0.7 * dim,
-    edgeLevel: 1 - 0.88 * dim,
+    centerLevel: 1 - DUSK_DIM_CENTER * dim,
+    edgeLevel: 1 - DUSK_DIM_EDGE * dim,
     blackOpacity: smoothstep(0.6, 0.98, e),
     atmosphereOpacity: smoothstep(0.55, 1, e),
   };
@@ -335,11 +407,11 @@ export function computeDuskTransition(
 // Unified proportional hero stage scaling (1440 × 900 reference canvas)
 // ---------------------------------------------------------------------------
 
-export const HERO_REFERENCE_WIDTH = 1440;
-export const HERO_REFERENCE_HEIGHT = 900;
-export const HERO_HEADLINE_DESKTOP_PX = 86;
-export const HERO_PRICE_DESKTOP_PX = 70.2;
-export const HERO_WATERMARK_DESKTOP_PX = 76;
+const HERO_REFERENCE_WIDTH = 1440;
+const HERO_REFERENCE_HEIGHT = 900;
+const HERO_HEADLINE_DESKTOP_PX = 86;
+const HERO_PRICE_DESKTOP_PX = 70.2;
+const HERO_WATERMARK_DESKTOP_PX = 76;
 export const HERO_CAP_HEIGHT_RATIO = 0.71;
 
 export interface HeroViewportMetrics {
@@ -469,7 +541,7 @@ export function computeHeroViewportMetrics(
 // ---------------------------------------------------------------------------
 
 /** Hero cards shown at rest on phones: the centre card and one each side. */
-export const PHONE_HERO_VISIBLE_CARDS = 3;
+const PHONE_HERO_VISIBLE_CARDS = 3;
 /** Resting scale of the phone hero strip (the stage grows to 1 as it opens). */
 const PHONE_HERO_CARD_SCALE0 = 0.86;
 
@@ -636,8 +708,9 @@ const DEPTH_STACK_REAR_RISE_PX = 120;
 
 /**
  * Settled darkroom framing: full size 70px below center, unless that would
- * push the stack under the header or the bottom project index (short
- * screens such as a phone held sideways). Then it shrinks to fit between them.
+ * push the stack under the header or into the space kept under it for the
+ * card's name (short screens such as a phone held sideways). Then it shrinks
+ * to fit between them.
  */
 export function computeDepthStackSettledFrame(
   viewportHeight: number,

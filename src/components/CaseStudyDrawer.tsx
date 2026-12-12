@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { SHOWCASE_PAGES } from '../data/showcasePages';
@@ -24,7 +24,7 @@ interface CaseStudyDrawerProps {
   onClose: () => void;
 }
 
-export default function CaseStudyDrawer({
+function CaseStudyDrawer({
   projects,
   selectedProject,
   failedImages,
@@ -162,7 +162,7 @@ export default function CaseStudyDrawer({
             duration: prefersReducedMotion ? 0.14 : 0.28,
             ease: EDITORIAL_EASE,
           }}
-          className="fixed inset-0 z-50 bg-daylight text-ink font-sans overflow-y-auto focus:outline-none"
+          className="fixed inset-0 z-50 bg-daylight text-ink font-sans overflow-y-auto overscroll-contain focus:outline-none"
         >
           {/* Fixed Sunlit Cotton-Paper Backdrop */}
           <div
@@ -334,3 +334,6 @@ export default function CaseStudyDrawer({
     document.body
   );
 }
+
+// Props are stable, so the hero's own re-renders (header tone) skip this.
+export default memo(CaseStudyDrawer);

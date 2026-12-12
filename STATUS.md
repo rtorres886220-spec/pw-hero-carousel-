@@ -765,3 +765,21 @@ Follow-up: copy rewritten in plain language using only facts already on the page
 - Owner supplied every string; applied verbatim in `src/data/studioData.ts` (PRICING_TIERS) and `src/components/PricesPage.tsx`. Buttons unchanged except labels (Get started, Start a project, Discuss your project, Contact the studio →). Subheading and footer sentence now render in sentence case, as written by the owner.
 - PROVEN: `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 21 pass, 0 fail; Playwright screenshots 1440x900 and 390x844, no text overflow in `#prices-page p`.
 - Note: at 1440x900 the page is now about 1010px tall, so the footer needs a short scroll (it was about 930px before).
+
+### Prices page: rendered gallery backdrop (2026-12-12)
+
+Owner rejected the window-light backdrop (8fab8bc) as a recolour of the home page, and a WebGL noise field as generic. Owner then supplied a reference (dark gallery: rim-lit concrete monolith, glass partitions, glossy floor) and asked for it with sensible improvements, no text changes, prices page only.
+
+Built: `src/components/GalleryBackdrop.tsx` shows a rendered plate (`src/assets/prices/gallery-desktop.webp` 2880x1800, 23 KB; `gallery-phone.webp` 1080x2340, 11 KB), pinned to the viewport, lights fade up on load (off for reduced motion). Scene source and render steps: `scripts/prices-gallery/`. Improvements over the reference: monolith's near edge sits on the tier 2/3 divider; light kept in the title/subheading gap (barn door under the hidden spot); no light strips behind text; separate phone framing; text halo; secondary text opacity raised (75-85% to 90-92%); title rule toward the monolith. Page wording unchanged.
+
+PROVEN
+- Contrast, text vs plate within 6 CSS px of glyphs (`scratchpad measure2.py` on Playwright shots): desktop 1440x900 top and scrolled-to-bottom, phone 390x844 at 0/30/65/100% scroll. All text >= 4.5:1; "$397" (large display) 4.1:1, above the 3:1 large-text bar.
+- `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass 0 fail; `npm run test:e2e -- --trace off` 21 pass 0 fail (after stopping a manual `vite preview`, which blocks the suite's own server with a command lock).
+- Fixed regression from 8fab8bc: its duplicate `.darkroom-grain` overrode the home page darkroom grain; duplicate removed.
+
+UNPROVEN
+- Real devices (Safari/iOS fixed positioning, wide 21:9 or tall tablet crops of the plate).
+- Owner approval of the look.
+
+Locks: DECISIONS.md / DESIGN_SPEC.md not in repo (locks not loaded).
+Next action: owner reviews screenshots; then commit and push to PR #18.

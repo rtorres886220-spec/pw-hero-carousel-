@@ -443,12 +443,82 @@ html {
     inset 0 -1px 1.25px rgba(0, 0, 0, 0.92);
 }
 
-.hero-headline {
+/* Hero headline: satin black brushed steel letters on the sunlit wall.
+   See PerspectiveHeadline3D.tsx for the layer order. */
+.hero-3d {
   position: relative;
 }
 
-.hero-headline-face {
+.hero-3d-stage {
   position: relative;
-  color: #121110;
-  text-shadow: calc(-0.04em + var(--sun-x, 0px)) calc(0.06em + var(--sun-y, 0px)) 0.14em rgba(70, 45, 20, 0.22);
+}
+
+.hero-3d-type {
+  font-weight: 320;
+  font-variation-settings: 'wght' 320, 'wdth' 110;
+}
+
+.hero-3d-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-3d-cast {
+  z-index: 0;
+  color: transparent;
+  text-shadow:
+    calc(-0.06em + var(--sun-x, 0px)) calc(0.1em + var(--sun-y, 0px)) 0.05em rgb(92 62 34 / 0.26),
+    calc(-0.01em + var(--sun-x, 0px) * 0.3) calc(0.02em + var(--sun-y, 0px) * 0.3) 0.01em rgb(40 26 14 / 0.42),
+    calc(-0.1em + var(--sun-x, 0px) * 1.6) calc(0.17em + var(--sun-y, 0px) * 1.6) 0.14em rgb(92 62 34 / 0.12);
+}
+
+.hero-3d-extrude {
+  z-index: 1;
+  color: rgb(14 13 12);
+  text-shadow:
+    0.0018em 0.0020em 0 rgb(60 55 50),
+    0.0036em 0.0040em 0 rgb(55 50 46),
+    0.0054em 0.0060em 0 rgb(51 47 42),
+    0.0072em 0.0080em 0 rgb(47 43 39),
+    0.0090em 0.0100em 0 rgb(44 40 37),
+    0.0108em 0.0120em 0 rgb(41 38 34),
+    0.0126em 0.0140em 0 rgb(38 35 32),
+    0.0144em 0.0160em 0 rgb(36 33 30),
+    0.0162em 0.0180em 0 rgb(33 30 28),
+    0.0180em 0.0200em 0 rgb(31 28 26),
+    0.0198em 0.0220em 0 rgb(28 26 24),
+    0.0216em 0.0240em 0 rgb(26 24 22),
+    0.0234em 0.0260em 0 rgb(24 22 20),
+    0.0252em 0.0280em 0 rgb(22 20 18),
+    0.0270em 0.0300em 0 rgb(20 18 17),
+    0.0288em 0.0320em 0 rgb(18 16 15),
+    0.0306em 0.0340em 0 rgb(16 15 14),
+    0.0324em 0.0360em 0 rgb(14 13 12);
+}
+
+.hero-3d-rim {
+  z-index: 2;
+  color: rgb(255 246 232 / 0.5);
+  transform: translate(0.008em, -0.009em);
+  filter: blur(0.15px);
+}
+
+.hero-3d-face {
+  position: relative;
+  z-index: 3;
+  color: #161514;
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.0015 1.6' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.36 -0.168'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.0015 1.6' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.36 -0.168'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    linear-gradient(200deg, rgb(255 250 240 / 0.34) 0%, rgb(255 250 240 / 0) 24%, rgb(255 245 230 / 0) 52%, rgb(255 245 230 / 0.16) 60%, rgb(255 245 230 / 0) 70%),
+    linear-gradient(180deg, #4b4844 0%, #2c2a28 40%, #1a1918 75%, #121110 100%);
+  /* last layer repeats once per line (line-height 0.82em) so every line gets its own sheen */
+  background-size: 600px 300px, 600px 300px, 100% 100%, 100% 0.82em;
+  background-position: 0 0, 13px 7px, 0 0, 0 0;
+  background-repeat: repeat, repeat, no-repeat, repeat-y;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }

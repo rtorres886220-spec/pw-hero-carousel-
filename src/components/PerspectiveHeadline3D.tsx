@@ -1,5 +1,18 @@
+/**
+ * Hero headline as dimensional satin-black steel letters standing off the
+ * sunlit wall. Four stacked copies of the same text:
+ *   face    - brushed steel (grain + per-line sheen), the real <h1>
+ *   rim     - thin highlight peeking out on the sun side (upper right)
+ *   extrude - the letter returns, 18 sub-pixel slices toward the viewer's
+ *             vanishing point (down/right), lit near the face, occluded at
+ *             the wall
+ *   cast    - contact + sun shadow on the wall, shifted by --sun-x/--sun-y
+ * Weight 320 with -0.04em tracking keeps every line the same width as the
+ * old 250 / -0.035em headline, so the hero layout does not move.
+ */
+
 const HEADLINE_TYPE_CLASS =
-  'display-hero-mona leading-[0.82] tracking-[-0.035em] uppercase';
+  'display-hero-mona hero-3d-type leading-[0.82] tracking-[-0.04em] uppercase';
 
 function HeroHeadlineMarkup() {
   return (
@@ -29,16 +42,35 @@ interface PerspectiveHeadline3DProps {
 export default function PerspectiveHeadline3D({
   fontSizePx,
 }: PerspectiveHeadline3DProps) {
-  // Flat type on the wall, lit by the same window: one soft sun-cast shadow
-  // (it follows --sun-x / --sun-y like the cards'), no extrusion.
   return (
     <div
-      className="hero-headline shrink-0 -ml-[0.03em]"
+      className="hero-3d shrink-0 -ml-[0.03em]"
       style={{ fontSize: `${fontSizePx}px` }}
     >
-      <h1 className={`hero-headline-face ${HEADLINE_TYPE_CLASS}`}>
-        <HeroHeadlineMarkup />
-      </h1>
+      <div className="hero-3d-stage">
+        <div
+          aria-hidden="true"
+          className={`hero-3d-layer hero-3d-extrude ${HEADLINE_TYPE_CLASS}`}
+        >
+          <HeroHeadlineMarkup />
+        </div>
+        <div
+          aria-hidden="true"
+          className={`hero-3d-layer hero-3d-rim ${HEADLINE_TYPE_CLASS}`}
+        >
+          <HeroHeadlineMarkup />
+        </div>
+        <h1 className={`hero-3d-face ${HEADLINE_TYPE_CLASS}`}>
+          <HeroHeadlineMarkup />
+        </h1>
+        {/* Last layer: the sun-driven cast shadow (e2e reads its first shadow) */}
+        <div
+          aria-hidden="true"
+          className={`hero-3d-layer hero-3d-cast ${HEADLINE_TYPE_CLASS}`}
+        >
+          <HeroHeadlineMarkup />
+        </div>
+      </div>
     </div>
   );
 }

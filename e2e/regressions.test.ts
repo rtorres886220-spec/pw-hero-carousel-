@@ -524,7 +524,7 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
     };
 
     const headlineLayer8 = document.querySelector<HTMLElement>(
-      '.hero-headline-face'
+      '.hero-3d-cast'
     )!;
     const stripCard = document.querySelector<HTMLElement>(
       '[aria-label="Featured Web Design Works"] > *'
@@ -603,7 +603,7 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
     };
 
     const headlineLayer8 = document.querySelector<HTMLElement>(
-      '.hero-headline-face'
+      '.hero-3d-cast'
     )!;
     const stripCard = document.querySelector<HTMLElement>(
       '[aria-label="Featured Web Design Works"] > *'
@@ -987,6 +987,46 @@ test('every hero strip card shown at rest sits whole inside the screen', async (
       assert.ok(
         r.left >= -0.5 && r.right <= viewport.width + 0.5,
         `card cut off at ${viewport.width}x${viewport.height}: ${r.left.toFixed(1)}-${r.right.toFixed(1)}`
+      );
+    }
+    await page.context().close();
+  }
+});
+
+test('hero strip cards keep their approved size at rest', async () => {
+  // Owner's call (2026-12-12): the hero strip cards stay this size (the
+  // larger strip from Round 19). A layout
+  // change that shrinks them must fail here, not ship.
+  const approved: [number, number, number, number][] = [
+    // viewport w, h, card w, card h (display px)
+    [1440, 900, 282.4, 158.8],
+    [1920, 1080, 378.4, 212.8],
+    [1280, 720, 250.4, 140.8],
+    [1024, 768, 199.2, 112.0],
+    [768, 1024, 188.3, 105.9],
+    [390, 844, 123.8, 69.7],
+  ];
+  for (const [width, height, cardW, cardH] of approved) {
+    const page = await openPage({ width, height });
+    await waitForScrollSettled(page);
+    const sizes = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>('[aria-label="Featured Web Design Works"] > *')
+      )
+        .filter((el) => {
+          const cs = getComputedStyle(el);
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.02;
+        })
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { w: r.width, h: r.height };
+        })
+    );
+    assert.ok(sizes.length >= 2, `only ${sizes.length} strip cards visible at ${width}x${height}`);
+    for (const s of sizes) {
+      assert.ok(
+        Math.abs(s.w - cardW) <= 1 && Math.abs(s.h - cardH) <= 1,
+        `strip card at ${width}x${height} is ${s.w.toFixed(1)}x${s.h.toFixed(1)}, approved ${cardW}x${cardH}`
       );
     }
     await page.context().close();

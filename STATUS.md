@@ -759,3 +759,9 @@ Follow-up: copy rewritten in plain language using only facts already on the page
 - BLOCKED: rewrite needs facts only the owner has: turnaround in days, revision rounds, whether $150 includes hosting and domain, what raises $397, a floor price for the third tier, whether ongoing care plans exist.
 - Locks: DECISIONS.md and DESIGN_SPEC.md do not exist in the repo; none touched.
 - Next: owner answers the six facts above, then apply the replacement copy.
+
+### Prices page: owner's copy applied word for word (2026-12-12)
+
+- Owner supplied every string; applied verbatim in `src/data/studioData.ts` (PRICING_TIERS) and `src/components/PricesPage.tsx`. Buttons unchanged except labels (Get started, Start a project, Discuss your project, Contact the studio →). Subheading and footer sentence now render in sentence case, as written by the owner.
+- PROVEN: `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 21 pass, 0 fail; Playwright screenshots 1440x900 and 390x844, no text overflow in `#prices-page p`.
+- Note: at 1440x900 the page is now about 1010px tall, so the footer needs a short scroll (it was about 930px before).

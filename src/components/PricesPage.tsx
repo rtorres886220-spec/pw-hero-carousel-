@@ -55,9 +55,9 @@ export default function PricesPage({
           </h1>
 
           <div className="flex flex-col justify-between sm:items-end gap-3">
-            <p className="max-w-[300px] font-mono text-[10.5px] leading-[1.5] font-light tracking-[0.02em] uppercase text-ink sm:text-right">
-              THREE WAYS TO WORK WITH US, FROM A SINGLE PAGE TO A FULLY
-              CUSTOM SITE.
+            <p className="max-w-[300px] font-mono text-[10.5px] leading-[1.5] font-light tracking-[0.02em] text-ink sm:text-right">
+              Three ways to work with us, from a focused one-page website to a
+              fully custom digital experience.
             </p>
 
             <button
@@ -157,15 +157,19 @@ export default function PricesPage({
           }}
           className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-[11px] font-light tracking-[0.03em] uppercase text-ink/80"
         >
-          <span>
-            Not sure which one fits? Tell us about your project.
-          </span>
+          <div className="flex flex-col gap-1">
+            <span>Not sure which approach is right for you?</span>
+            <span className="normal-case">
+              Tell us a little about your project. We&apos;ll help you find the
+              right starting point.
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => onNavSelect('CONTACT')}
             className="min-h-[36px] inline-flex items-center text-ink tracking-[0.02em] whitespace-nowrap underline underline-offset-4 decoration-ink/30 hover:decoration-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
           >
-            Contact us
+            Contact the studio →
           </button>
         </m.footer>
       </div>

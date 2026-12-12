@@ -1,6 +1,45 @@
-# Status — clean Libra/Agentworks posters, discipline line under the project name, last amber fringe gone (2026-12-12)
+# Status — hero strip floor reflection, bigger hero cards, flat headline (2026-12-12)
 
-Branch `claude/gallant-fermat-svaohr`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+Branch `claude/funny-rubin-o8ty96`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 19: hero floor reflection, bigger strip cards, no headline extrusion
+
+### Floor reflection under the hero cards (`StudioHero.tsx`, `.hero-reflection` in `index.css`)
+- Every hero strip card now carries the same flipped, blurred, faded copy the darkroom front card uses (`.stack-reflection`: 4px gap, 1.5px blur, gone within 30% of the card height, 9% opacity). It is a child of the card, so it swings out and fades with it.
+- The centre card (the stack's front card) reflects at rest too: `--floor` is now max(landed, at-rest), where at-rest fades out over the first quarter of the fly-out. Darkroom behaviour unchanged.
+
+### Bigger hero strip cards (`computeHeroStageLayout` in `carouselMath.ts`)
+- The strip may now run into the page margins: 14px from the screen edge on desktop/tablet (was the 64px page margin), 8px on phones (was 20px). All cards still shown, all whole. Short-screen height cap raised (230/248 → 252/272 x stageScale). The darkroom stack is not resized (it sizes from its own clamp).
+- Card widths, `scratchpad/shot.cjs` (bounding boxes of shown strip cards): 1440x900 262 → 282px; 1280x720 235 → 250px; 1920x1080 356 → 378px; 390x844 116 → 124px; 844x390 unchanged (capped by the 0.86 resting scale).
+- Trade-off: the strip no longer lines up with the headline/nav margin. Five cards across a 1440 screen can grow ~10% at most without dropping a card or overlapping.
+
+### Headline (`PerspectiveHeadline3D.tsx`, `index.css`)
+- The 8 stacked extrusion layers and the bevel highlight are gone. One flat `h1` with a single soft sun-cast shadow that still follows `--sun-x/--sun-y` (e2e sun-shadow test now reads it from `.hero-headline-face`).
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Reflection on every hero card + centre card at rest, off mid fly-out, darkroom as before | `scratchpad/check.cjs`, 1440x900 and 390x844: rest `stack ["0.09"]`, hero `0.09` x4 (desktop) / x2 (phone); mid-scroll 0 visible; darkroom `0.09` (second value is the hidden card, as in Round 17); no console errors |
+| No extrusion layers | same script: `.hero-3d-layer` count 0 |
+| Cards bigger and whole on screen | widths above; unit tests "...whole inside the strip margin" for 6 phone and 12 desktop/tablet sizes |
+| Renders as intended | `scratchpad/r19/hero-*.png` vs `scratchpad/r19/before/hero-*.png`, `darkroom-1440x900.png` |
+| Typecheck, lint, tests | `npx tsc --noEmit` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 20 pass, 0 fail |
+
+### UNPROVEN
+- Real iOS Safari / Android Chrome rendering; cost of 10 extra reflection layers in the hero on a real phone.
+- On the white centre card the 9% reflection is barely visible against the beige wall (same strength as darkroom, by request).
+
+### BLOCKED
+- Real devices: not reachable from this environment.
+
+### FAKE
+- None.
+
+### Locks touched
+- None (no lock files). Repo memory note favours "3D type" as part of the signature look; removed on the owner's explicit request.
+
+### Next action
+- Owner checks whether the 9% hero reflection reads strongly enough on the light wall; if not, raise `.hero-reflection` opacity only.
 
 ## Round 18: clean poster edges, discipline line, last of the amber halo
 

@@ -523,9 +523,9 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
       return [parts[4] || 0, parts[5] || 0];
     };
 
-    const headlineLayer8 = Array.from(
-      document.querySelectorAll<HTMLElement>('.hero-3d-layer')
-    ).pop()!;
+    const headlineLayer8 = document.querySelector<HTMLElement>(
+      '.hero-headline-face'
+    )!;
     const stripCard = document.querySelector<HTMLElement>(
       '[aria-label="Featured Web Design Works"] > *'
     )!;
@@ -602,9 +602,9 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
       return match ? [parseFloat(match[1]), parseFloat(match[2])] : [0, 0];
     };
 
-    const headlineLayer8 = Array.from(
-      document.querySelectorAll<HTMLElement>('.hero-3d-layer')
-    ).pop()!;
+    const headlineLayer8 = document.querySelector<HTMLElement>(
+      '.hero-headline-face'
+    )!;
     const stripCard = document.querySelector<HTMLElement>(
       '[aria-label="Featured Web Design Works"] > *'
     )!;

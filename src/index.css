@@ -201,6 +201,13 @@ html {
   display: block;
 }
 
+/* Hero strip: the same floor reflection under every card, at rest. It is a
+   child of the card, so it fades and swings out with it. */
+.hero-reflection {
+  display: block;
+  opacity: 0.09;
+}
+
 .studio-card-rim {
   position: absolute;
   inset: 0;
@@ -436,29 +443,12 @@ html {
     inset 0 -1px 1.25px rgba(0, 0, 0, 0.92);
 }
 
-.hero-3d {
+.hero-headline {
   position: relative;
 }
 
-.hero-3d-stage {
-  position: relative;
-  transform-style: preserve-3d;
-  perspective: 6em;
-  perspective-origin: 50% 50%;
-}
-
-.hero-3d-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  user-select: none;
-  transform: translateZ(calc(var(--i) * -0.008em));
-  color: var(--c);
-}
-
-.hero-3d-face {
+.hero-headline-face {
   position: relative;
   color: #121110;
-  transform: translateZ(0);
-  text-shadow: 0.006em -0.006em 0 rgba(255, 240, 220, 0.30);
+  text-shadow: calc(-0.04em + var(--sun-x, 0px)) calc(0.06em + var(--sun-y, 0px)) 0.14em rgba(70, 45, 20, 0.22);
 }

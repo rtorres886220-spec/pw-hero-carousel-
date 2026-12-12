@@ -523,47 +523,61 @@ html {
   -webkit-text-fill-color: transparent;
 }
 
-/* Prices page darkroom: daylight through the window onto a black room */
-.darkroom-ambient {
+/* Prices page: a soft dark halo keeps text legible where it crosses the
+   scene's light; on black it is invisible */
+.gallery-text-halo {
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 0.7),
+    0 0 10px rgba(0, 0, 0, 0.4);
+}
+
+/* Small mono labels are thin and short: a firmer halo, too short to smudge */
+.gallery-text-halo .font-mono {
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 0.9),
+    0 0 8px rgba(0, 0, 0, 0.75),
+    0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+/* Prices page gallery plate (rendered scene, see GalleryBackdrop) */
+.gallery-backdrop {
   background:
-    radial-gradient(ellipse 55% 60% at 82% 8%, rgba(233, 216, 191, 0.16) 0%, rgba(233, 216, 191, 0) 70%),
-    radial-gradient(ellipse 90% 70% at 30% 110%, rgba(120, 82, 44, 0.18) 0%, rgba(0, 0, 0, 0) 70%),
-    linear-gradient(180deg, #0a0806 0%, #000 55%, #050403 100%);
+    radial-gradient(ellipse 40% 60% at 52% 40%, rgba(233, 216, 191, 0.12) 0%, rgba(0, 0, 0, 0) 70%),
+    #000;
 }
 
-.darkroom-window-light {
-  mix-blend-mode: screen;
-  opacity: 0.16;
+.gallery-plate {
+  /* Keep the monolith's near edge on the tier divider as the frame crops */
+  object-position: 64% 50%;
+  animation: gallery-lights-up 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Air catching the light between the window and the wall */
-.darkroom-beam {
-  background: linear-gradient(
-    208deg,
-    rgba(255, 236, 205, 0.10) 0%,
-    rgba(233, 216, 191, 0.05) 26%,
-    rgba(233, 216, 191, 0) 52%
-  );
-  mix-blend-mode: screen;
+@keyframes gallery-lights-up {
+  from {
+    opacity: 0;
+    filter: brightness(0.35);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1);
+  }
 }
 
-.darkroom-floor-bounce {
-  background: linear-gradient(0deg, rgba(196, 150, 96, 0.07) 0%, rgba(0, 0, 0, 0) 22%);
+@media (prefers-reduced-motion: reduce) {
+  .gallery-plate {
+    animation: none;
+  }
 }
 
-.darkroom-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.91 0 0 0 0 0.85 0 0 0 0 0.75 0 0 0 0.9 -0.35'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
+@media (max-aspect-ratio: 4/5) {
+  .gallery-plate {
+    object-position: 50% 50%;
+  }
+}
+
+.gallery-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.91 0 0 0 0 0.85 0 0 0 0 0.75 0 0 0 0.9 -0.35'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size: 256px 256px;
   mix-blend-mode: screen;
-  opacity: 0.09;
-}
-
-.darkroom-edge-vignette {
-  background: radial-gradient(ellipse 85% 80% at 55% 45%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
-}
-
-@media (max-width: 640px) {
-  .darkroom-window-light {
-    opacity: 0.11;
-  }
+  opacity: 0.05;
 }

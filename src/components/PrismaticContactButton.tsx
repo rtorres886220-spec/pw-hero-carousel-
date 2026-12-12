@@ -216,6 +216,7 @@ interface PrismaticActionButtonProps {
   ariaLabel?: string;
   uiScale?: number;
   labelFontPx?: number;
+  tone?: 'daylight' | 'darkroom';
 }
 
 export function PrismaticActionButton({
@@ -228,6 +229,7 @@ export function PrismaticActionButton({
   ariaLabel,
   uiScale = 1,
   labelFontPx,
+  tone = 'daylight',
 }: PrismaticActionButtonProps) {
   const uid = useId().replace(/:/g, '');
   return (
@@ -236,7 +238,7 @@ export function PrismaticActionButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={`${PRISMATIC_INTERACTIVE_CLASS} disabled:opacity-60 disabled:cursor-default`}
+      className={`${tone === 'darkroom' ? PRISMATIC_DARKROOM_CLASS : PRISMATIC_INTERACTIVE_CLASS} disabled:opacity-60 disabled:cursor-default`}
     >
       <PrismaticPillInner
         label={label}

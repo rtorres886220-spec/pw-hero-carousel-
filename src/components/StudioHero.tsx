@@ -235,10 +235,12 @@ export default function StudioHero({
   // Front card name and its screen-reader announcement, written by the frame
   // loop so a card change never re-renders the hero mid-scroll.
   const stackCaptionTitleRef = useRef<HTMLSpanElement | null>(null);
+  const stackCaptionTagRef = useRef<HTMLSpanElement | null>(null);
   const liveRegionRef = useRef<HTMLParagraphElement | null>(null);
   const lastLiveTextRef = useRef<string>('');
   const lastDuskKeyRef = useRef<string>('');
   const lastDuskGeometryKeyRef = useRef<string>('');
+  const lastFloorKeyRef = useRef<string>('');
   // Clearance between the hero text and the nearest card at rest (heroT 0)
   const textRestGapRef = useRef<number | null>(null);
   const vignetteRef = useRef<HTMLDivElement | null>(null);
@@ -547,6 +549,24 @@ export default function StudioHero({
         }
       }
 
+      // Darkroom floor. The stack's sun shadow turns from warm brown to black
+      // as the room goes dark (8 steps, so the cards repaint only 8 times),
+      // and the front card's floor reflection fades in as the stack lands.
+      const stackLayerEl = depthStackLayerRef.current;
+      if (stackLayerEl) {
+        const shadowMix = Math.round(dusk.blackOpacity * 8) / 8;
+        const shadowRgb = `${Math.round(70 * (1 - shadowMix))} ${Math.round(45 * (1 - shadowMix))} ${Math.round(20 * (1 - shadowMix))}`;
+        const landedT = Math.min(1, Math.max(0, (timeline.heroT - 0.86) / 0.14));
+        const floor = Math.round(landedT * landedT * (3 - 2 * landedT) * 20) / 20;
+        const floorKey = `${shadowRgb}|${floor}`;
+        if (floorKey !== lastFloorKeyRef.current) {
+          lastFloorKeyRef.current = floorKey;
+          stackLayerEl.style.setProperty('--stack-shadow-rgb', shadowRgb);
+          stackLayerEl.style.setProperty('--floor', floor.toFixed(2));
+          stackLayerEl.classList.toggle('stack-floor-on', floor > 0);
+        }
+      }
+
       if (vignetteRef.current) {
         vignetteRef.current.style.opacity = phases.vignetteAlpha.toFixed(4);
       }
@@ -630,6 +650,10 @@ export default function StudioHero({
         if (stackCaptionTitleRef.current) {
           stackCaptionTitleRef.current.textContent =
             FIELD_NOTE_CARDS[nextActiveCard]?.title ?? '';
+        }
+        if (stackCaptionTagRef.current) {
+          stackCaptionTagRef.current.textContent =
+            FIELD_NOTE_CARDS[nextActiveCard]?.tag ?? '';
         }
       }
       // Announce the front card once the stack is in view
@@ -1347,6 +1371,18 @@ export default function StudioHero({
             {FIELD_NOTE_CARDS[FRONT_CARD_INDEX]?.title ?? ''}
           </span>
           <span className="trademark-mark">™</span>
+          {/* The project's discipline, set small in the menu's mono face */}
+          <span
+            ref={stackCaptionTagRef}
+            data-caption-tag
+            className="block font-mono font-normal [font-variation-settings:normal] tracking-[0.22em] text-white/45"
+            style={{
+              fontSize: `${viewportMetrics.isPhoneLayout ? 10 : 11}px`,
+              marginTop: `${viewportMetrics.isPhoneLayout ? 12 : 16}px`,
+            }}
+          >
+            {FIELD_NOTE_CARDS[FRONT_CARD_INDEX]?.tag ?? ''}
+          </span>
         </p>
 
         {/* Hero Typography Overlay */}

@@ -153,13 +153,59 @@ function buildPreBlurredWindowBitmap(
   return out;
 }
 
+/**
+ * Real window shadows are crisp next to the window and soften with distance
+ * from it. The window sits upper right, so the near layer blends a sharp
+ * bitmap there into a soft one toward the lower left.
+ */
+function buildContactHardenedWindowBitmap(
+  width: number,
+  height: number,
+  sharpBlurLogicalPx: number,
+  softBlurLogicalPx: number,
+  fillStyle: string
+): HTMLCanvasElement | null {
+  const sharp = buildPreBlurredWindowBitmap(width, height, sharpBlurLogicalPx, fillStyle, 1);
+  const soft = buildPreBlurredWindowBitmap(width, height, softBlurLogicalPx, fillStyle, 1);
+  if (!sharp || !soft) return sharp ?? soft;
+
+  const maskWith = (src: HTMLCanvasElement, sharpSide: boolean) => {
+    const c = createOffscreenCanvas(width, height);
+    const ctx = c.getContext('2d');
+    if (!ctx) return null;
+    ctx.drawImage(src, 0, 0);
+    ctx.globalCompositeOperation = 'destination-in';
+    const g = ctx.createLinearGradient(width * 0.95, 0, width * 0.15, height);
+    g.addColorStop(0, `rgba(0,0,0,${sharpSide ? 1 : 0})`);
+    g.addColorStop(1, `rgba(0,0,0,${sharpSide ? 0 : 1})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, width, height);
+    return c;
+  };
+  const sharpPart = maskWith(sharp, true);
+  const softPart = maskWith(soft, false);
+  const out = createOffscreenCanvas(width, height);
+  const ctx = out.getContext('2d');
+  if (!ctx || !sharpPart || !softPart) return soft;
+  ctx.drawImage(softPart, 0, 0);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.drawImage(sharpPart, 0, 0);
+  return out;
+}
+
+// Shadow tints: the wall's shade is lit by the sky, so it reads a little
+// cooler and greyer than the sunlit wall around it (half-way from the old
+// warm browns toward neutral cool greys).
+const FAR_SHADOW_FILL = '#625b52';
+const NEAR_SHADOW_FILL = '#575049';
+
 function getFarWindowBitmap(): HTMLCanvasElement | null {
   if (!cachedFarBitmap) {
     cachedFarBitmap = buildPreBlurredWindowBitmap(
       FAR_W,
       FAR_H,
       26,
-      '#6b5943',
+      FAR_SHADOW_FILL,
       FAR_SCALE
     );
   }
@@ -168,12 +214,12 @@ function getFarWindowBitmap(): HTMLCanvasElement | null {
 
 function getNearWindowBitmap(): HTMLCanvasElement | null {
   if (!cachedNearBitmap) {
-    cachedNearBitmap = buildPreBlurredWindowBitmap(
+    cachedNearBitmap = buildContactHardenedWindowBitmap(
       NEAR_W,
       NEAR_H,
-      8.5,
-      '#5f4e3a',
-      1
+      3.5,
+      13,
+      NEAR_SHADOW_FILL
     );
   }
   return cachedNearBitmap;

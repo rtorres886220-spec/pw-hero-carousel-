@@ -832,7 +832,7 @@ test('on a phone the outer hero cards take turns with the inner ones on a timer,
   await page.context().close();
 });
 
-test('the darkroom shows the front card name with a ™ under the stack, hidden on the hero', async () => {
+test('the darkroom shows the front card name with a ™ and its discipline under the stack, hidden on the hero', async () => {
   for (const viewport of [DESKTOP, { width: 390, height: 750 }]) {
     const page = await openPage(viewport);
     const readCaption = () =>
@@ -848,8 +848,11 @@ test('the darkroom shows the front card name with a ™ under the stack, hidden 
             (b) => b.style.display === 'block' && parseFloat(b.style.opacity) > 0.99
           )
           .sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0];
+        const tagEl = el.querySelector<HTMLElement>('[data-caption-tag]')!;
         return {
-          text: el.textContent,
+          text: (el.textContent ?? '').replace(tagEl.textContent ?? '', ''),
+          tag: tagEl.textContent,
+          bottom: el.getBoundingClientRect().bottom,
           opacity: parseFloat(getComputedStyle(el).opacity),
           top: el.getBoundingClientRect().top,
           frontBottom: front ? front.getBoundingClientRect().bottom : null,
@@ -864,6 +867,8 @@ test('the darkroom shows the front card name with a ™ under the stack, hidden 
       await page.waitForTimeout(150);
       const cap = await readCaption();
       assert.equal(cap.text, `${FIELD_NOTE_CARDS[index].title}™`);
+      assert.equal(cap.tag, FIELD_NOTE_CARDS[index].tag);
+      assert.ok(cap.bottom <= viewport.height, 'discipline line below the screen');
       assert.ok(cap.opacity > 0.95, `caption faint at card ${index}: ${cap.opacity}`);
       assert.ok(cap.frontBottom !== null && cap.top > cap.frontBottom, 'caption is not under the front card');
       assert.ok(cap.top < viewport.height, 'caption below the screen');

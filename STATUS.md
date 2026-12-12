@@ -1,6 +1,45 @@
-# Status — background: sharper window bars, cooler shade, darkroom floor, no amber halo (2026-12-12)
+# Status — clean Libra/Agentworks posters, discipline line under the project name, last amber fringe gone (2026-12-12)
 
 Branch `claude/gallant-fermat-svaohr`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 18: clean poster edges, discipline line, last of the amber halo
+
+The owner approved this from mockups, without the "03 / 06" numbers.
+
+### Libra and Agentworks posters (`public/assets/work/libra-poster.webp`, `agentworks-poster.webp`)
+- Before: white rows along the bottom (Libra 26px, Agentworks 76px of 768). That was the next section of each showcase page coming into view. The Round 17 floor reflection showed the band a second time.
+- Now: re-rendered from each page's own showcase file (`public/assets/showcase/libra.html`, `agentworks.html`) at 1376x768, 2x, downsampled with Lanczos, WebP q86. Everything outside the hero lower than 600px is hidden for the capture: the next section, plus Libra's floating system switcher, which was not in the old poster. On Libra, "Skip intro" is clicked first. Same framing and content as the old posters. Script: `scratchpad/poster/render3.cjs`.
+
+### Discipline line under the project name (`StudioHero.tsx`)
+- Under the front card's name: its tag (e.g. "DESIGN SYSTEMS") in the menu's mono face, 11px (10px on phones), 0.22em tracking, white at 45%. No index numbers (owner's call). The frame loop updates it with the name.
+
+### Amber fringe on light cards (`.portfolio-card-shadow` in `index.css`)
+- Round 17 fixed the inline stack shadow, but a card that never moves past depth 3.5 never gets the inline shadow, so it kept the stylesheet's brown shadow. That left a faint warm fringe beside light cards (RGB 21,16,9 at Libra's left edge). The class now uses `--stack-shadow-rgb` too. Hero strip cards sit outside the stack and keep the warm default.
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| No white band | Bottom row (y=760) of the new posters: Libra `245,243,242,243,245,245,241,233`, Agentworks `246` across (before: `255` from y=744 / y=696) |
+| Warm fringe gone | `scratchpad/r18.cjs` pixels just left of the front card, 1440x900: Libra before `(13,11,9) (16,12,7) (21,16,9)`, after `(10,9,9) (9,8,7) (7,8,7)`; Agentworks before `(20,15,10)`, after `(8,8,8)` |
+| Discipline line shows the right tag and stays on screen | `scratchpad/r18.cjs`: AGENTIC SYSTEMS / DESIGN SYSTEMS / BROWSER AGENT UX at 1440x900 (bottom 765 of 900), 390x844 (662 of 844), 844x390 (381 of 390); no console errors. e2e test 15 now asserts the tag for 3 cards on desktop and phone and that it is inside the screen |
+| Renders as intended | `scratchpad/r18/board-desk.png`, `board-phone.png`, `zoom-libra.png` |
+| Typecheck, lint, tests | `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 20 pass, 0 fail |
+
+### UNPROVEN
+- Real iOS Safari / Android Chrome rendering.
+- Phone landscape (844x390): the line ends 9px from the bottom edge. It fits, but tightly; on shorter landscape screens it may be cut off.
+
+### BLOCKED
+- Real devices: not reachable from this environment.
+
+### FAKE
+- None.
+
+### Locks touched
+- None.
+
+### Next action
+- Stop design work and put the link in front of prospects.
 
 ## Round 17: background light that behaves like real light
 

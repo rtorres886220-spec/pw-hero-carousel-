@@ -235,6 +235,7 @@ export default function StudioHero({
   // Front card name and its screen-reader announcement, written by the frame
   // loop so a card change never re-renders the hero mid-scroll.
   const stackCaptionTitleRef = useRef<HTMLSpanElement | null>(null);
+  const stackCaptionTagRef = useRef<HTMLSpanElement | null>(null);
   const liveRegionRef = useRef<HTMLParagraphElement | null>(null);
   const lastLiveTextRef = useRef<string>('');
   const lastDuskKeyRef = useRef<string>('');
@@ -649,6 +650,10 @@ export default function StudioHero({
         if (stackCaptionTitleRef.current) {
           stackCaptionTitleRef.current.textContent =
             FIELD_NOTE_CARDS[nextActiveCard]?.title ?? '';
+        }
+        if (stackCaptionTagRef.current) {
+          stackCaptionTagRef.current.textContent =
+            FIELD_NOTE_CARDS[nextActiveCard]?.tag ?? '';
         }
       }
       // Announce the front card once the stack is in view
@@ -1366,6 +1371,18 @@ export default function StudioHero({
             {FIELD_NOTE_CARDS[FRONT_CARD_INDEX]?.title ?? ''}
           </span>
           <span className="trademark-mark">™</span>
+          {/* The project's discipline, set small in the menu's mono face */}
+          <span
+            ref={stackCaptionTagRef}
+            data-caption-tag
+            className="block font-mono font-normal [font-variation-settings:normal] tracking-[0.22em] text-white/45"
+            style={{
+              fontSize: `${viewportMetrics.isPhoneLayout ? 10 : 11}px`,
+              marginTop: `${viewportMetrics.isPhoneLayout ? 12 : 16}px`,
+            }}
+          >
+            {FIELD_NOTE_CARDS[FRONT_CARD_INDEX]?.tag ?? ''}
+          </span>
         </p>
 
         {/* Hero Typography Overlay */}

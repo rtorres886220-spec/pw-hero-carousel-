@@ -113,10 +113,12 @@ html {
 /* Unified portfolio card shadow shifted down-left with --sun-x / --sun-y.
    Warm tint matches the 3D headline's shadow so the cards read as prints
    lit by the same window, not grey boxes pasted on the wall. */
+/* --stack-shadow-rgb is set on the darkroom stack only (brown -> black as the
+   room goes dark); hero strip cards keep the warm default. */
 .portfolio-card-shadow {
   box-shadow:
-    var(--sun-x, 0px) calc(-1px + var(--sun-y, 0px)) 10px rgba(70, 45, 20, 0.16),
-    calc(var(--sun-x, 0px) * 2.5) calc(10px + var(--sun-y, 0px) * 2.5) 28px -6px rgba(70, 45, 20, 0.3);
+    var(--sun-x, 0px) calc(-1px + var(--sun-y, 0px)) 10px rgb(var(--stack-shadow-rgb, 70 45 20) / 0.16),
+    calc(var(--sun-x, 0px) * 2.5) calc(10px + var(--sun-y, 0px) * 2.5) 28px -6px rgb(var(--stack-shadow-rgb, 70 45 20) / 0.3);
 }
 
 /* Softened card corners. Percentages scale with the card, so the corner stays

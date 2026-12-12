@@ -746,3 +746,13 @@ Decide on the hero images (findings 15–18): resize the 2 JPGs and 2 WebPs for 
 ## Next action
 
 Decide on the mobile header layout (findings 1–3). That one fix turns the e2e suite and CI green.
+
+## Prices page copy audit (2026-12-12)
+
+Audit only; no page copy changed.
+
+- PROVEN: findings come from the visible strings in `src/data/studioData.ts:286-336` (PRICING_TIERS) and `src/components/PricesPage.tsx`. Counts by hand from those strings: "custom" 4, "studio" 4, "editorial" 3, "flagship" 3, "launch" 3, "bespoke" 2, "tailored" 2; five different "ask us" phrases (Contact Us, Tailored quote, Request a quote, Custom Inquiry, Contact the studio).
+- FALSE / UNPROVEN on the page: "Transparent" (tier 2 is "Starting at", tier 3 has no price); "Special" (no end date or limit); "Fast turnaround" (no number); "warm palette" promised to every client.
+- BLOCKED: rewrite needs facts only the owner has: turnaround in days, revision rounds, whether $150 includes hosting and domain, what raises $397, a floor price for the third tier, whether ongoing care plans exist.
+- Locks: DECISIONS.md and DESIGN_SPEC.md do not exist in the repo; none touched.
+- Next: owner answers the six facts above, then apply the replacement copy.

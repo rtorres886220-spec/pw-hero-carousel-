@@ -749,7 +749,10 @@ Decide on the mobile header layout (findings 1–3). That one fix turns the e2e 
 
 ## Prices page copy audit (2026-12-12)
 
-Audit only; no page copy changed.
+Follow-up: copy rewritten in plain language using only facts already on the page (no new numbers or promises). Tier names Launch Special kept (home hero and e2e tests use it); Studio Website -> Full Website, Custom Flagship -> Fully Custom, Contact Us price -> By Quote. "Transparent" and the repeated custom/bespoke/editorial/flagship wording removed. Contact window line updated to the new tier name.
+
+- PROVEN (rewrite): `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 21 pass, 0 fail; Playwright screenshots at 1440x900 and 390x844, no text overflow in any `#prices-page p`.
+- Still open: "Special" (no end date), "Quick turnaround" (no number), contact window "Starting At: $150", home "Built to convert from day one".
 
 - PROVEN: findings come from the visible strings in `src/data/studioData.ts:286-336` (PRICING_TIERS) and `src/components/PricesPage.tsx`. Counts by hand from those strings: "custom" 4, "studio" 4, "editorial" 3, "flagship" 3, "launch" 3, "bespoke" 2, "tailored" 2; five different "ask us" phrases (Contact Us, Tailored quote, Request a quote, Custom Inquiry, Contact the studio).
 - FALSE / UNPROVEN on the page: "Transparent" (tier 2 is "Starting at", tier 3 has no price); "Special" (no end date or limit); "Fast turnaround" (no number); "warm palette" promised to every client.

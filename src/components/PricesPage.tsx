@@ -56,8 +56,8 @@ export default function PricesPage({
 
           <div className="flex flex-col justify-between sm:items-end gap-3">
             <p className="max-w-[300px] font-mono text-[10.5px] leading-[1.5] font-light tracking-[0.02em] uppercase text-ink sm:text-right">
-              TRANSPARENT INVESTMENT TIERS FOR INDEPENDENT BRANDS, EDITORIAL
-              LAUNCHES, AND CUSTOM DIGITAL FLAGSHIPS.
+              THREE WAYS TO WORK WITH US, FROM A SINGLE PAGE TO A FULLY
+              CUSTOM SITE.
             </p>
 
             <button
@@ -65,7 +65,7 @@ export default function PricesPage({
               onClick={onBackHome}
               className="self-start sm:self-end min-h-[40px] px-2 -mx-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink/80 hover:text-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
             >
-              ← Back to Showcase
+              ← Back to home
             </button>
           </div>
         </m.div>
@@ -146,7 +146,7 @@ export default function PricesPage({
           ))}
         </div>
 
-        {/* Quiet Custom Inquiry Footer Band */}
+        {/* Quiet inquiry footer band */}
         <m.footer
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -158,15 +158,14 @@ export default function PricesPage({
           className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-[11px] font-light tracking-[0.03em] uppercase text-ink/80"
         >
           <span>
-            Custom Inquiry · Bespoke builds, motion direction &amp; ongoing
-            partnerships
+            Not sure which one fits? Tell us about your project.
           </span>
           <button
             type="button"
             onClick={() => onNavSelect('CONTACT')}
             className="min-h-[36px] inline-flex items-center text-ink tracking-[0.02em] whitespace-nowrap underline underline-offset-4 decoration-ink/30 hover:decoration-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
           >
-            Contact the studio
+            Contact us
           </button>
         </m.footer>
       </div>

@@ -806,3 +806,28 @@ Next action: check on a real phone after deploy; then stop polishing this page a
 - UNPROVEN: phone layout not screenshotted.
 - Locks touched: none. The earlier note asking for a glossy lacquer reflection backdrop is overridden by the owner's request to remove all grey.
 - Next: check on a phone.
+
+## 2026-12-13: Prices backdrop, 4D Clifford torus
+- Built: `src/components/CliffordTorus.tsx` (WebGL2) replaces the lamps in `GalleryBackdrop.tsx`. 400 loops x 127 segments = 50,800 line segments on (cos u, sin u, cos v, sin v)/sqrt2; 4D simplex noise (ripple 0.17 of radius) in the vertex shader; XW and YZ rotation about 12 and 10 deg/s; 4D eye distance 2.6, then 3D perspective; additive blend, stroke #3A55AD at alpha 0.125. Centred, sized to about 0.36 of viewport height as the radius.
+- PROVEN: `tsc --noEmit` exit 0; `npm run lint` exit 0; `npm test` 36 pass 0 fail; `npm run test:e2e -- --trace off` 21 pass 0 fail. Playwright (swiftshader) screenshots of the torus alone at t = 0, 4, 8, 12, 16, 20 s and of the real page at 1440x900 and 390x844. Worst text contrast over 10 time points (backdrop with text hidden, 97th percentile background luminance in each text box, desktop top/bottom, phone 0/50/100% scroll): desktop 7.24:1, phone 4.62:1 ("Back to home"); gradient-filled title text not measured.
+- UNPROVEN: match to the reference video's measured sizes (hourglass height 60%, flare 38% of width, waist ratio 1.5x); only the overall scale was set from them. GPU cost on real phones (headless uses software GL). Safari/iOS.
+- FAKE/estimated: DIST4 2.6, CAM3 4.2, ripple 0.17, noise frequency, rotation rates (spec marked these as estimates).
+- Locks: DECISIONS.md / DESIGN_SPEC.md not in repo. `WaveLights.tsx`, `lamps-*.json` are now unused; kept for easy revert.
+- Next: owner reviews the screenshots and says whether this is the Prices backdrop they meant; then push.
+
+## 2026-12-13: Torus backdrop, bristles then sparser and darker
+- Built: each of the 400 rings is 127 separate slanted bristles (50,800 segments, no longer chained into loops); 5 bands (BAND_PULL 0.97), bristle half-length 0.045, per-bristle brightness `pow(h,5)`, arcs fade out where slow noise dips, alpha 0.05, 36 grey dust dots.
+- PROVEN: `tsc --noEmit` 0; `npm run lint` 0; `npm test` 36 pass 0 fail; `npm run test:e2e -- --trace off` 21 pass 0 fail. Fixed-timestep Playwright (swiftshader) frames at t = 4, 8, 12, 16 s, a 14 s clip, and page stills at 1440x900 and 390x844.
+- UNPROVEN: match to the owner's recording (judged by eye only); text contrast after this change (not re-measured; the backdrop is darker than the version measured on 2026-12-13, worst case then desktop 7.24:1, phone 4.62:1); GPU cost on real phones (3 noise lookups x ~101,600 vertices per frame).
+- Known weak point: on the Prices page the frosted panels hide most of the torus; it only shows faintly above and between the cards.
+- Next: owner reviews the clip; if the backdrop should be seen, enlarge or offset it, or move it to a page without panels.
+
+## 2026-12-13: Torus rebuilt from a frame study of the owner's recording; dead code removed
+- Study (owner's 15 s recording, 30 frames at 2 fps, full-resolution crops): the strands run along the tube (torus meridians, u fixed), not round it; the bright rings are light travelling along the strands, not gaps; the pinched, flared tube is the inside of the torus hole under near-stereographic 4D projection, with the outer half fading to wisps.
+- Built (`src/components/CliffordTorus.tsx`): 400 meridian loops x 127 segments = 50,800 line segments; per-strand sideways wander (hair fan); 4D simplex swell 0.07; XW 0.16 rad/s, YZ -0.12 rad/s (screen plane), upright hourglass at 6 s; 4D eye at 1.3, 3D camera 6 with 0.3 rad fixed pitch, one homogeneous divide so the GPU clips behind the eye; 7 travelling light bands with soft glow and crisp core; violet-indigo dim strands, cobalt/steel-blue bands; 4 grey dust dots.
+- Dead code removed: `WaveLights.tsx`, `src/assets/prices/lamps-desktop.json`, `lamps-phone.json`, `scripts/prices-gallery/` (6 files: wave-plate and lamp render scripts), five `data-lamp-clear` attributes, the "monolith" comment, the `.gallery-backdrop` beige glow rule (hidden behind the opaque canvas). `GalleryBackdrop.tsx` renamed `PricesBackdrop.tsx`. Unused-file, unused-CSS-class and unused-dependency scans found nothing else.
+- PROVEN: `tsc --noEmit` 0; `npm run lint` 0; `npm test` 36 pass 0 fail; `npm run test:e2e -- --trace off` 21 pass 0 fail; `npm run build` succeeds. Brightness vs the recording (6 matched frames, 1811x988, crop 60..1780 x 20..940): mean luminance 0.53 ref / 0.55 mine; pixels > 20: 0.449% / 0.510%; pixels > 60: 0.039% / 0.052%. Frames at 20-60 s: no blow-outs, mean 0.57-0.75. Text contrast over the backdrop (97th-percentile background per text box, t = 2-30 s, desktop top/bottom, phone 0/50/100%): worst desktop 7.24:1, phone 7.17:1; gradient-filled title not measured.
+- UNPROVEN: motion path matches the recording only roughly (judged by eye); GPU cost on real phones (3 noise lookups x ~101,600 vertices per frame; headless used software GL); Safari/iOS.
+- Known weak point: on the Prices page the frosted panels hide most of the tube; it shows above and between the cards.
+- Locks: DECISIONS.md / DESIGN_SPEC.md not in repo.
+- Next: owner reviews side-by-side video; check on a real phone.

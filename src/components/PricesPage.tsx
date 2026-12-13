@@ -6,7 +6,7 @@ import {
 } from '../data/studioData';
 import { PrismaticActionButton } from './PrismaticContactButton';
 import StudioHeader from './StudioHeader';
-import GalleryBackdrop from './GalleryBackdrop';
+import PricesBackdrop from './PricesBackdrop';
 
 interface PricesPageProps {
   onBackHome: () => void;
@@ -27,7 +27,7 @@ export default function PricesPage({
       aria-label="PromptWorks Studio Pricing"
       className="relative w-full min-h-dvh bg-darkroom text-daylight font-sans flex flex-col justify-between overflow-hidden"
     >
-      <GalleryBackdrop />
+      <PricesBackdrop />
 
       <StudioHeader
         activeView="prices"
@@ -45,10 +45,10 @@ export default function PricesPage({
           transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
           className="w-full flex flex-col sm:flex-row sm:items-stretch justify-between gap-6"
         >
-          <h1 data-lamp-clear className="font-display display-hero-axis text-[clamp(2.35rem,5.2vw,5.5rem)] leading-[0.9] tracking-[-0.04em] -ml-[0.03em] uppercase text-daylight select-none">
+          <h1 className="font-display display-hero-axis text-[clamp(2.35rem,5.2vw,5.5rem)] leading-[0.9] tracking-[-0.04em] -ml-[0.03em] uppercase text-daylight select-none">
             <span className="flex items-center">
               <span className="gloss-type">STUDIO</span>
-              {/* Rule from the title toward the monolith in the backdrop */}
+              {/* Hairline running on from the title */}
               <span
                 aria-hidden="true"
                 className="hidden sm:block ml-6 h-px w-[clamp(96px,21vw,420px)] bg-gradient-to-r from-daylight/55 via-daylight/25 to-daylight/0"
@@ -63,7 +63,7 @@ export default function PricesPage({
           </h1>
 
           <div className="flex flex-col justify-between sm:items-end gap-3">
-            <p data-lamp-clear className="glass-plaque max-w-[300px] font-mono text-[10.5px] leading-[1.5] font-light tracking-[0.02em] text-daylight sm:text-right">
+            <p className="glass-plaque max-w-[300px] font-mono text-[10.5px] leading-[1.5] font-light tracking-[0.02em] text-daylight sm:text-right">
               Three ways to work with us, from a focused one-page website to a
               fully custom digital experience.
             </p>
@@ -71,7 +71,6 @@ export default function PricesPage({
             <button
               type="button"
               onClick={onBackHome}
-              data-lamp-clear
               className="self-start sm:self-end min-h-[40px] px-2 -mx-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-daylight/90 hover:text-daylight transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-daylight/40"
             >
               ← Back to home
@@ -159,7 +158,7 @@ export default function PricesPage({
           }}
           className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-[11px] font-light tracking-[0.03em] uppercase text-daylight/90"
         >
-          <div data-lamp-clear className="glass-plaque flex flex-col gap-1">
+          <div className="glass-plaque flex flex-col gap-1">
             <span>Not sure which approach is right for you?</span>
             <span className="normal-case">
               Tell us a little about your project. We&apos;ll help you find the
@@ -169,7 +168,6 @@ export default function PricesPage({
           <button
             type="button"
             onClick={() => onNavSelect('CONTACT')}
-            data-lamp-clear
             className="min-h-[36px] inline-flex items-center text-daylight tracking-[0.02em] whitespace-nowrap underline underline-offset-4 decoration-daylight/30 hover:decoration-daylight transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-daylight/40"
           >
             Contact the studio →

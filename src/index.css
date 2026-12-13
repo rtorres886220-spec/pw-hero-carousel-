@@ -523,13 +523,6 @@ html {
   -webkit-text-fill-color: transparent;
 }
 
-/* Prices page wave plate (rendered scene, see GalleryBackdrop and WaveLights) */
-.gallery-backdrop {
-  background:
-    radial-gradient(ellipse 40% 60% at 52% 40%, rgba(233, 216, 191, 0.12) 0%, rgba(0, 0, 0, 0) 70%),
-    #000;
-}
-
 /* Prices tiers: frosted glass. The frost blurs only what is behind the panel;
    the edge, the highlights and the text stay sharp. No noise texture. */
 .glass-panel {

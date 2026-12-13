@@ -1,21 +1,27 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * The shadow of a 4D Clifford torus, drawn as bands of glowing bristles.
+ * The shadow of a 4D Clifford torus, drawn as glowing hair-like strands.
  *
- * 400 rings of 127 short bristles each (50,800 line segments, no polygons) lie on
- * the Clifford torus (cos u, sin u, cos v, sin v) / sqrt 2, which sits on the
- * unit 4D sphere. Every frame the vertex shader
- *   1. crowds the rings into bands with black gaps between them,
- *   2. pushes each point with 4D simplex noise, so the bands swell and ripple,
- *   3. stretches every bristle across its band's width, slightly slanted, so a
- *      ring reads as a comb of hairs instead of a line,
- *   4. turns the shape through two 4D planes, XW (the one that rolls the tube
- *      inside-out) and YZ (the ordinary tumble),
- *   5. projects 4D to 3D by perspective from the W axis, then 3D to the screen.
- * Every bristle gets its own random brightness and the lines blend additively at
- * low alpha: most stay near black, overlaps glow toward pale ice blue and never
- * clip to white. A few dim grey dots float in the dark.
+ * 400 closed loops of 127 segments each (50,800 line segments, no polygons). The
+ * Clifford torus is (cos u, sin u, cos v, sin v) / sqrt 2 on the unit 4D sphere;
+ * each loop is one meridian (u fixed, v all the way round). Every frame the
+ * vertex shader
+ *   1. rocks each strand a little sideways with its own noise, so neighbouring
+ *      strands fan out and cross like hair,
+ *   2. swells the whole surface with 4D simplex noise,
+ *   3. turns it through two 4D planes: XW mixes the depth axis with W, which
+ *      rolls the tube inside-out and swings its mouth toward the viewer; YZ is
+ *      the screen plane, so the tube leans over,
+ *   4. projects 4D to 3D from a point just outside the 4D sphere (nearly true
+ *      stereographic), then 3D to the screen (Y across, Z up, X into the screen),
+ *      in one homogeneous divide so the GPU clips anything behind the eye.
+ * The projection is what makes the shape: the far side of the torus shrinks into
+ * a pinched, flared tube (the hourglass) while the near side balloons off-screen
+ * into faint wisps. Brightness travels along the strands as a slow wave, so bands
+ * of light ring the tube; strands break into hairs and differ in strength. Lines
+ * blend additively at low alpha: a lone strand is dim violet-indigo, stacked
+ * strands glow steel blue and never clip to white.
  *
  * Draws nothing if WebGL2 is missing, shows one still frame when the visitor has
  * asked for reduced motion, and stops while the tab is hidden.
@@ -23,21 +29,22 @@ import { useEffect, useRef } from 'react';
 
 const LOOPS = 400;
 const SEGMENTS = 127; // 127 points per loop, closed back to the start
-const DUST = 36;
+const DUST = 4;
 const FRAME_MS = 1000 / 45;
-const STILL_TIME = 12; // the moment shown when motion is reduced
-const INTRO_START = 0.25;
-const INTRO_SECONDS = 2.4;
+const STILL_TIME = 6; // the moment shown when motion is reduced: the upright hourglass
+const INTRO_START = 0.2;
+const INTRO_SECONDS = 2.2;
 
 const VERT = `#version 300 es
 precision highp float;
-in vec4 aP; // u of the bristle's centre, which ring (0..1), end of the bristle (+1/-1), bristle id
-uniform vec2 uRes;       // device px
-uniform float uUnit;     // device px for a projected radius of 1
+in vec3 aP; // u of the strand, v along it (radians), strand seed (0..1)
+uniform vec2 uRes;    // device px
+uniform float uUnit;  // device px for a projected length of 1
 uniform float uTime;
-uniform vec2 uRot;       // XW angle, YZ angle
-uniform vec2 uCenter;    // device px
+uniform vec2 uRot;    // XW angle, YZ angle
+uniform vec2 uCenter; // device px
 out float vShade;
+out float vBand;
 
 vec4 mod289(vec4 x){return x - floor(x*(1.0/289.0))*289.0;}
 float mod289(float x){return x - floor(x*(1.0/289.0))*289.0;}
@@ -97,76 +104,77 @@ float snoise(vec4 v){
                + dot(m1*m1, vec2(dot(p3, x3), dot(p4, x4))));
 }
 
-float hash(float n){ return fract(sin(fract(n * 0.6180339) * 91.7) * 43758.5453); }
-
-const float TAU = 6.2831853;
 const float INV_SQRT2 = 0.70710678;
-const float DIST4 = 2.6;      // 4D eye distance from the origin along W
-const float CAM3 = 4.2;       // 3D camera distance along the depth axis
-const float RIPPLE = 0.17;    // swell, as a share of the torus radius
-const float NOISE_FREQ = 0.8;
-const float BANDS = 5.0;      // rings crowd into this many bands
-const float BAND_PULL = 0.97; // 0 = even spacing, near 1 = tight bands, black gaps
-const float BRISTLE = 0.045;  // bristle half-length on the unit 4D sphere
-const float SLANT = 0.035;    // radians of u a bristle leans over its length
+const float DIST4 = 1.3;   // 4D eye just outside the unit sphere: nearly stereographic
+const float CAM3 = 6.0;    // 3D camera distance: mild perspective
+const float RIPPLE = 0.07; // swell, as a share of the radius
+const float FAN = 0.06;    // radians a strand drifts sideways
+const float BANDS = 7.0;   // light bands round the full meridian
+const float PITCH = 0.3;   // fixed camera tilt (radians): we look a little down into the tube
 
 void main() {
-  float side = aP.z;
-  float u = aP.x + side * SLANT;
+  float v = aP.y;
+  float seed = aP.z;
+  float cv = cos(v), sv = sin(v);
 
-  // loops crowd together where the warp is flat, leaving gaps in between; the
-  // bands creep slowly around the torus. Closed: the warp starts and ends at 0.
-  float drift = uTime * 0.12;
-  float t = aP.y + BAND_PULL / (TAU * BANDS) * (sin(TAU * BANDS * aP.y + drift) - sin(drift));
-  float v = TAU * t;
+  // each strand wanders sideways on its own slow noise: strands fan and cross
+  float wander = snoise(vec4(cv * 1.4, sv * 1.4, seed * 23.0, uTime * 0.08));
+  float u = aP.x + FAN * wander;
+  float cu = cos(u), su = sin(u);
+  vec4 p = vec4(cu, su, cv, sv) * INV_SQRT2;
 
-  float cu = cos(u), su = sin(u), cv = cos(v), sv = sin(v);
-  vec4 p = vec4(cu, su, cv, sv) * INV_SQRT2; // x, y, z, w on the unit 4D sphere
-  vec4 flow = uTime * vec4(0.11, -0.07, 0.09, 0.13);
-  float n1 = snoise(p * NOISE_FREQ * 2.0 + flow);
-  float n2 = snoise(p * NOISE_FREQ * 2.0 + vec4(7.3, 1.7, 4.1, 2.9) - flow.wzyx);
-  float n3 = snoise(p * 7.0 + vec4(3.1, 5.7, 1.3, 8.9) + flow.zwxy * 3.0); // fast: feathers the edges
-  // swell along the radius, slide along the loop's own direction
-  p *= 1.0 + RIPPLE * n1 + 0.02 * n3;
-  p += RIPPLE * 0.8 * n2 * vec4(-su, cu, 0.0, 0.0) * INV_SQRT2;
-
-  // each bristle runs across the band; its length breathes with the fast noise
-  // and differs from bristle to bristle
-  float hs = hash(aP.w);
-  float len = BRISTLE * (0.75 + 0.5 * n3) * (0.6 + 0.8 * hash(aP.w + 17.0));
-  p += side * len * vec4(0.0, 0.0, -sv, cv);
+  // the whole surface swells and ripples
+  vec4 flow = uTime * vec4(0.07, -0.05, 0.06, 0.09);
+  float swell = snoise(p * 1.7 + flow);
+  p *= 1.0 + RIPPLE * swell;
 
   // XW rotation rolls the tube through the fourth dimension
   float cx = cos(uRot.x), sx = sin(uRot.x);
   p = vec4(p.x * cx - p.w * sx, p.y, p.z, p.x * sx + p.w * cx);
-  // YZ rotation tumbles it in ordinary 3D
+  // YZ rotation leans it over in the screen plane
   float cy = cos(uRot.y), sy = sin(uRot.y);
   p = vec4(p.x, p.y * cy - p.z * sy, p.y * sy + p.z * cy, p.w);
 
-  // 4D -> 3D: perspective from the W axis; 3D -> screen: perspective along z
-  float k4 = DIST4 / (DIST4 - p.w);
-  vec3 q = p.xyz * k4;
-  float k3 = CAM3 / (CAM3 - q.z);
-  vec2 s = q.xy * k3;
-  vec2 dev = uCenter + vec2(s.x, -s.y) * uUnit;
-  gl_Position = vec4(dev / uRes * 2.0 - 1.0, 0.0, 1.0);
-  gl_Position.y = -gl_Position.y;
-  // near bristles burn brighter; most are dim, a few catch the light
-  float depth = clamp(0.55 + 0.45 * (k4 * k3 - 0.9) * 1.6, 0.25, 1.35);
-  // arcs of each ring fade out where the slow noise dips, so bands break up into
-  // fragments; within an arc only a few bristles catch the light
-  float cover = 0.08 + 0.92 * smoothstep(-0.2, 0.35, n2);
-  vShade = depth * cover * (0.05 + 3.6 * pow(hs, 5.0));
+  // the camera looks slightly down, so the tube's mouths read as open ellipses
+  float cp = cos(PITCH), sp = sin(PITCH);
+  p = vec4(p.x * cp - p.z * sp, p.y, p.x * sp + p.z * cp, p.w);
+
+  // 4D -> 3D (from the W eye) and 3D -> screen (X is depth) in one divide:
+  // screen = (y, z) * CAM3 * DIST4 / (CAM3 * (DIST4 - w) - x * DIST4)
+  float wc = (CAM3 * (DIST4 - p.w) - p.x * DIST4) / (CAM3 * DIST4);
+  vec2 ndcCenter = vec2(uCenter.x / uRes.x * 2.0 - 1.0, 1.0 - uCenter.y / uRes.y * 2.0);
+  vec2 perUnit = vec2(2.0 * uUnit / uRes.x, 2.0 * uUnit / uRes.y);
+  gl_Position = vec4(ndcCenter * wc + p.yz * perUnit, 0.0, wc);
+
+  // light travels along the strands in bands; each strand is a little out of
+  // step, which leaves a ragged fringe of hairs above and below every band
+  float h = fract(sin(seed * 91.7) * 43758.5453);
+  float phase = v * BANDS - uTime * 0.35 + (h - 0.5) * 1.1;
+  float c = 0.5 + 0.5 * cos(phase);
+  float band = pow(c, 7.0) + 0.7 * pow(c, 60.0); // soft glow with a crisp bright core
+  // some bands burn brighter than others, and that drifts
+  band *= 0.45 + 0.55 * smoothstep(-0.4, 0.6, snoise(vec4(cv, sv, 5.3, uTime * 0.07)));
+  // strands break into hairs
+  float hair = smoothstep(-0.25, 0.45, snoise(vec4(cv * 3.2, sv * 3.2, seed * 41.0, uTime * 0.12)));
+  float gain = 0.35 + 1.4 * h * h * h;
+  // the half nearest the 4D eye is blown up by the projection: it fades to faint
+  // wisps, leaving the pinched tube and its rims
+  float near = 0.04 + 0.96 * smoothstep(0.42, -0.12, p.w);
+  near *= smoothstep(0.15, 0.5, wc);
+  vBand = band;
+  vShade = (0.09 + band) * hair * gain * near;
 }`;
 
 const FRAG = `#version 300 es
 precision mediump float;
 in float vShade;
+in float vBand;
 uniform float uAlpha;
 out vec4 outColor;
 void main() {
-  // base stroke #3A55AD; additive overlap lifts it toward #8EABD9
-  outColor = vec4(vec3(0.227, 0.333, 0.678), uAlpha * vShade);
+  // dim strands lean violet-indigo (#2B2763); lit bands are cobalt to steel blue
+  vec3 col = mix(vec3(0.20, 0.15, 0.50), vec3(0.27, 0.42, 0.86), smoothstep(0.05, 0.6, vBand));
+  outColor = vec4(col, uAlpha * vShade);
 }`;
 
 const DUST_VERT = `#version 300 es
@@ -178,11 +186,11 @@ out float vT;
 float h(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
 void main() {
   float i = float(gl_VertexID);
-  vec2 pos = vec2(h(i * 1.7 + 0.3), h(i * 3.1 + 7.7));
+  vec2 pos = vec2(0.1 + 0.8 * h(i * 1.7 + 0.3), 0.1 + 0.8 * h(i * 3.1 + 7.7));
   pos += 0.004 * vec2(sin(uTime * 0.1 + i), cos(uTime * 0.13 + i * 2.0));
   gl_Position = vec4(pos * 2.0 - 1.0, 0.0, 1.0);
-  gl_PointSize = (2.0 + 4.0 * h(i * 5.3)) * uDpr;
-  vA = 0.35 + 0.65 * h(i * 9.1);
+  gl_PointSize = (2.5 + 3.0 * h(i * 5.3)) * uDpr;
+  vA = 0.5 + 0.5 * h(i * 9.1);
   vT = h(i * 2.3);
 }`;
 
@@ -194,9 +202,9 @@ uniform float uIntro;
 out vec4 outColor;
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  float disc = 1.0 - smoothstep(0.55, 1.0, d);
+  float disc = 1.0 - smoothstep(0.5, 1.0, d);
   vec3 col = mix(vec3(0.227, 0.239, 0.271), vec3(0.361, 0.384, 0.439), vT); // #3A3D45 to #5C6270
-  outColor = vec4(col, disc * vA * 0.5 * uIntro);
+  outColor = vec4(col, disc * vA * 0.6 * uIntro);
 }`;
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
@@ -224,7 +232,7 @@ function link(gl: WebGL2RenderingContext, vsSrc: string, fsSrc: string) {
   return { prog, vs, fs };
 }
 
-/** Small fixed-seed generator, so the bristles sit the same way on every visit. */
+/** Small fixed-seed generator, so the strands sit the same way on every visit. */
 function seeded(seed: number) {
   let a = seed;
   return () => {
@@ -236,23 +244,23 @@ function seeded(seed: number) {
 }
 
 /**
- * Four numbers for both ends of every bristle: LOOPS * SEGMENTS * 2 vertices.
- * (u of the centre, ring 0..1, end -1/+1, bristle id). Each ring's bristles are
- * spread evenly round it with a random nudge, so neighbouring rings never line up.
+ * Both ends of every segment: LOOPS * SEGMENTS * 2 vertices of (u, v, seed).
+ * Strands are spread evenly round the torus with a small random nudge; each
+ * loop's last segment closes back onto its first point.
  */
 function buildLoops() {
-  const rand = seeded(4);
-  const out = new Float32Array(LOOPS * SEGMENTS * 2 * 4);
+  const rand = seeded(7);
+  const out = new Float32Array(LOOPS * SEGMENTS * 2 * 3);
+  const tau = Math.PI * 2;
   let o = 0;
   for (let i = 0; i < LOOPS; i++) {
+    const u = ((i + (rand() - 0.5) * 0.8) / LOOPS) * tau;
+    const seed = rand();
     for (let k = 0; k < SEGMENTS; k++) {
-      const id = i * SEGMENTS + k;
-      const u = ((k + rand()) / SEGMENTS) * Math.PI * 2;
-      for (const end of [-1, 1]) {
+      for (const m of [k, k + 1]) {
         out[o++] = u;
-        out[o++] = i / LOOPS;
-        out[o++] = end;
-        out[o++] = id;
+        out[o++] = ((m % SEGMENTS) / SEGMENTS) * tau;
+        out[o++] = seed;
       }
     }
   }
@@ -294,7 +302,7 @@ export default function CliffordTorus() {
     gl.bufferData(gl.ARRAY_BUFFER, buildLoops(), gl.STATIC_DRAW);
     const aP = gl.getAttribLocation(lines.prog, 'aP');
     gl.enableVertexAttribArray(aP);
-    gl.vertexAttribPointer(aP, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
     const emptyVao = gl.createVertexArray(); // the dust points need no attributes
     const vertexCount = LOOPS * SEGMENTS * 2;
 
@@ -316,8 +324,9 @@ export default function CliffordTorus() {
       canvas.width = Math.max(1, Math.round(vw * dpr));
       canvas.height = Math.max(1, Math.round(vh * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);
-      // the body is about 60% of the height on a wide screen; on a tall phone it fits the width
-      const unit = Math.min(vh * 0.36, vw * 0.46) * dpr;
+      // the upright hourglass is about 60% of the height on a wide screen (rims and
+      // fringe reach further); on a tall phone it is held to the width
+      const unit = Math.min(vh * 0.43, vw * 0.62) * dpr;
       gl.useProgram(lines.prog);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uUnit, unit);
@@ -340,9 +349,9 @@ export default function CliffordTorus() {
       gl.useProgram(lines.prog);
       gl.bindVertexArray(vao);
       gl.uniform1f(uTime, t);
-      // about 12 and 10 degrees per second: a full turn in roughly 30 s
-      gl.uniform2f(uRot, 0.21 * t + 0.35, 0.175 * t + 0.9);
-      gl.uniform1f(uAlpha, 0.05 * (0.85 + 0.15 * dpr) * ease);
+      // about 9 and 7 degrees per second; upright hourglass around 6 s
+      gl.uniform2f(uRot, 0.16 * (t - STILL_TIME), -0.12 * (t - STILL_TIME));
+      gl.uniform1f(uAlpha, 0.65 * (0.85 + 0.15 * dpr) * ease);
       gl.drawArrays(gl.LINES, 0, vertexCount);
     };
 

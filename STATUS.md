@@ -806,3 +806,11 @@ Next action: check on a real phone after deploy; then stop polishing this page a
 - UNPROVEN: phone layout not screenshotted.
 - Locks touched: none. The earlier note asking for a glossy lacquer reflection backdrop is overridden by the owner's request to remove all grey.
 - Next: check on a phone.
+
+## 2026-12-13: Completeness audit (read-only, no code changed)
+- PROVEN: CI on `main` passes (GitHub check runs: "Cloudflare Pages" success, "check" success). Every page in the README exists: hero, darkroom stack, case-study drawer, prices, contact form, 5 showcase pages, robots.txt, sitemap.xml, og-image, favicon.
+- Still open: contact window copy (`studioData.ts:401-407`: "Starting At: $150 Launch Special", "Fast-Track", "bespoke digital product showcase") was left out of the owner's word-for-word prices copy pass. No privacy note next to the contact form, which collects name and email. Showcase pages never reviewed (Sidekick scrolls sideways on phones, Material's price table is cut off). Client and portfolio claims (finding 57) not verified. Older audit findings still listed open: 13-21, 24, 29, 31, 33, 40, 52-61.
+- UNPROVEN: that the contact form sends mail in production (needs `RESEND_API_KEY` and `INQUIRY_TO_EMAIL` on Pages). Every round's real-phone check (iOS Safari, Android Chrome).
+- BLOCKED: promptworkstudio.com (proxy 403 here). A normal browser can open it.
+- FAKE: none. Locks: DECISIONS.md / DESIGN_SPEC.md not in repo.
+- Next: send one real inquiry through the live form from a phone.

@@ -34,13 +34,7 @@ interface FieldNoteCardItem {
   fallbackGradient: string;
 }
 
-export const NAV_LINKS = [
-  'STUDIO',
-  'PRICES',
-  'TALENTS',
-  'SERVICES',
-  'GALLERY',
-] as const;
+export const NAV_LINKS = ['STUDIO', 'PRICES', 'SERVICES', 'GALLERY'] as const;
 
 type NavLinkKey = (typeof NAV_LINKS)[number];
 export type NavActionKey = NavLinkKey | 'CONTACT';
@@ -341,59 +335,42 @@ export const NAV_MODAL_DATA: Record<NavModalKey, NavModalInfo> = {
   STUDIO: {
     id: 'STUDIO',
     label: '01 / Studio',
-    headline:
-      'A focused web design and engineering house built for architectural clarity.',
+    headline: 'A web design and development studio.',
     description:
-      'PromptWorks Studio unites bespoke interface design, measured typographic systems, and zero-lag interactive engineering under one roof.',
+      'PromptWorks Studio designs and builds websites, from a one-page site to custom web apps and interactive 3D. The same studio runs Agentworks (agentic systems), Libra (design systems) and VidioAi (video production).',
     highlights: [
-      { label: 'Focus', value: 'Flagships & Design Systems' },
-      { label: 'Disciplines', value: 'Web Design · Motion · Code' },
-      { label: 'Delivery', value: 'Fast Turnaround & Custom Scope' },
+      { label: 'Websites', value: 'One-page sites & full websites' },
+      { label: 'Custom builds', value: 'Web apps, SaaS & 3D' },
+      { label: 'Studio practices', value: 'Agentworks · Libra · VidioAi' },
+      { label: 'Selected work', value: `${WORK_PROJECTS.length} projects in the gallery` },
     ],
-    actionLabel: 'Explore Showcase',
-  },
-  TALENTS: {
-    id: 'TALENTS',
-    label: '03 / Studio Craft',
-    headline: 'Design directors, creative engineers, and motion specialists.',
-    description:
-      'Senior specialists work directly with founders and independent brands—pairing custom editorial typography with durable production systems.',
-    highlights: [
-      { label: 'Interface', value: 'Typography & Design Systems' },
-      { label: 'Interactive', value: '3D WebGL & Scroll Motion' },
-      { label: 'Engineering', value: 'TypeScript & Speed Optimization' },
-    ],
-    actionLabel: 'Explore Showcase',
+    actionLabel: 'See the work',
   },
   SERVICES: {
     id: 'SERVICES',
-    label: '04 / Capabilities',
-    headline:
-      'End-to-end digital conception through launch-ready flagship delivery.',
+    label: '02 / Services',
+    headline: 'Three ways to work with us.',
     description:
-      'Every commission spans visual identity, bespoke web design, interactive motion choreography, responsive engineering, and launch tuning.',
-    highlights: [
-      { label: 'Flagships', value: 'Launch & Marketing Websites' },
-      { label: 'Systems', value: 'Token & Component Libraries' },
-      { label: 'Motion', value: 'Interactive Stages & Polish' },
-    ],
-    actionLabel: 'View Pricing Packages',
+      'A one-page website, a complete multi-section website, or a fully custom build: web apps, SaaS products, dashboards, portals and interactive 3D. Every site is designed for your business and works on phones, tablets and desktops.',
+    highlights: PRICING_TIERS.map((tier) => ({
+      label: tier.title,
+      value: tier.priceIsNumeric
+        ? `${tier.priceDisplay} · ${tier.priceNote}`
+        : tier.priceNote,
+    })),
+    actionLabel: 'View prices',
   },
   GALLERY: {
     id: 'GALLERY',
-    label: '05 / Gallery Archive',
-    headline: 'Selected digital flagships, studies, and product interfaces.',
+    label: '03 / Gallery',
+    headline: `${WORK_PROJECTS.length} projects, each shown in full.`,
     description:
-      'Browse the horizontal hero ribbon or descend into the darkroom depth-stack archive to inspect full interactive case studies.',
-    highlights: [
-      {
-        label: 'Curated Studies',
-        value: `${WORK_PROJECTS.length} Depth-Stack Plates`,
-      },
-      { label: 'Below Fold', value: 'Darkroom 3D Archive' },
-      { label: 'Format', value: 'Web Flagships & Design Systems' },
-    ],
-    actionLabel: 'Scroll to Field Notes',
+      'Scroll past the hero into the dark gallery and open any card to see the project and its full page, top to bottom.',
+    highlights: WORK_PROJECTS.map((project) => ({
+      label: project.title,
+      value: project.tag,
+    })),
+    actionLabel: 'Go to the gallery',
   },
   CONTACT: {
     id: 'CONTACT',

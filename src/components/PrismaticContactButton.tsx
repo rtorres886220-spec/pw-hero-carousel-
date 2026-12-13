@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 
 type PrismaticIconKind = 'mail' | 'arrow-right' | 'arrow-up-right';
 type PrismaticSize = 'compact' | 'standard';
@@ -10,35 +10,46 @@ interface PrismaticOrbProps {
   uiScale: number;
 }
 
+function RingLight() {
+  return (
+    <>
+      <span className="closing-ring-a" />
+      <span className="closing-ring-b" />
+    </>
+  );
+}
+
+/**
+ * The orb: a black disc ringed by the same moving light as the darkroom's
+ * closing Contact button (ClosingContactButton), at this size. --pill-u is the
+ * unit the shared ring styles measure the line's width in.
+ */
 function PrismaticOrb({ icon, size, gradId, uiScale }: PrismaticOrbProps) {
   const baseOuter = size === 'compact' ? 19 : 22;
-  const baseCap = size === 'compact' ? 16.5 : 19;
   const outerPx = Math.max(8, Math.round(baseOuter * uiScale * 100) / 100);
-  const capPx = Math.max(7, Math.round(baseCap * uiScale * 100) / 100);
   const iconPx = Math.max(5, Math.round(9 * uiScale * 100) / 100);
+  const ringUnitPx = Math.round(outerPx * 0.02 * 1000) / 1000;
 
   return (
     <span
-      className="relative inline-flex items-center justify-center rounded-full shrink-0 overflow-hidden bg-[#060314] isolate"
-      style={{ width: `${outerPx}px`, height: `${outerPx}px` }}
+      className="prism-orb relative inline-flex items-center justify-center rounded-full shrink-0 overflow-hidden bg-black isolate"
+      style={
+        {
+          width: `${outerPx}px`,
+          height: `${outerPx}px`,
+          '--pill-u': `${ringUnitPx}px`,
+        } as CSSProperties
+      }
     >
-      <span
-        aria-hidden="true"
-        className="prism-orb-ring animate-prism-orbit pointer-events-none absolute inset-0 rounded-full"
-      />
-      <span
-        aria-hidden="true"
-        className="prism-orb-interference animate-prism-orbit-slow pointer-events-none absolute inset-0 rounded-full opacity-65 mix-blend-screen"
-      />
-      <span
-        aria-hidden="true"
-        className="prism-orb-attenuation pointer-events-none absolute inset-0 rounded-full"
-      />
+      <span aria-hidden="true" className="closing-orb-disc" />
+      <span aria-hidden="true" className="closing-ring-spill">
+        <RingLight />
+      </span>
+      <span aria-hidden="true" className="closing-ring-line">
+        <RingLight />
+      </span>
 
-      <span
-        className="prism-orb-cap relative z-10 inline-flex items-center justify-center rounded-full"
-        style={{ width: `${capPx}px`, height: `${capPx}px` }}
-      >
+      <span className="relative z-10 inline-flex items-center justify-center">
         {icon === 'mail' ? (
           <svg
             width={iconPx}
@@ -50,9 +61,11 @@ function PrismaticOrb({ icon, size, gradId, uiScale }: PrismaticOrbProps) {
           >
             <defs>
               <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="58%" stopColor="#e4e4e7" />
-                <stop offset="100%" stopColor="#9ca3af" />
+                <stop offset="0%" stopColor="#f4f3f7" />
+                <stop offset="28%" stopColor="#dad9de" />
+                <stop offset="56%" stopColor="#919097" />
+                <stop offset="78%" stopColor="#c4c3ca" />
+                <stop offset="100%" stopColor="#9a9a9c" />
               </linearGradient>
             </defs>
             <path

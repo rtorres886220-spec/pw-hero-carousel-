@@ -1,27 +1,31 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * The shadow of a 4D Clifford torus, drawn as glowing hair-like strands.
+ * The shadow of a 4D Clifford torus, drawn as 400 glowing ribbons.
  *
- * 400 closed loops of 127 segments each (50,800 line segments, no polygons). The
- * Clifford torus is (cos u, sin u, cos v, sin v) / sqrt 2 on the unit 4D sphere;
- * each loop is one meridian (u fixed, v all the way round). Every frame the
- * vertex shader
- *   1. rocks each strand a little sideways with its own noise, so neighbouring
- *      strands fan out and cross like hair,
- *   2. swells the whole surface with 4D simplex noise,
- *   3. turns it through two 4D planes: XW mixes the depth axis with W, which
- *      rolls the tube inside-out and swings its mouth toward the viewer; YZ is
- *      the screen plane, so the tube leans over,
- *   4. projects 4D to 3D from a point just outside the 4D sphere (nearly true
- *      stereographic), then 3D to the screen (Y across, Z up, X into the screen),
- *      in one homogeneous divide so the GPU clips anything behind the eye.
- * The projection is what makes the shape: the far side of the torus shrinks into
- * a pinched, flared tube (the hourglass) while the near side balloons off-screen
- * into faint wisps. Brightness travels along the strands as a slow wave, so bands
- * of light ring the tube; strands break into hairs and differ in strength. Lines
- * blend additively at low alpha: a lone strand is dim violet-indigo, stacked
- * strands glow steel blue and never clip to white.
+ * 400 closed loops of 127 segments each (50,800 line segments, no polygons, no
+ * fill). Every loop sits on the Clifford torus (cos u, sin u, cos v, sin v) / sqrt 2
+ * with u fixed and v running round. Each frame every vertex goes through three
+ * stacked transforms in the vertex shader:
+ *   1. Local motion: 4D simplex noise, read at the vertex's own 4D position,
+ *      pushes it along the torus normal (and a little outward). Neighbouring
+ *      loops sample nearly the same noise, so they ripple together; points
+ *      along one loop sample different noise, so each loop pleats and zig-zags.
+ *      The noise slides along v and drifts with time, so wave crests travel
+ *      along every ribbon and the loops swell and relax on their own.
+ *   2. Global motion: two 4D plane rotations. XW mixes the horizontal axis with
+ *      W, which carries every ribbon through the fourth dimension (outer loops
+ *      roll in to the waist, inner ones roll out to the rim). YZ tumbles the
+ *      whole bundle in 3D (Z is depth), without touching W.
+ *   3. Projection: 4D to 3D with a W perspective divide, d / (d - w), then 3D
+ *      to the screen, in one homogeneous divide. Ribbons near +w flare into
+ *      wide bells; ribbons near -w pinch into the waist and throat, and noise on
+ *      a flared ribbon is magnified with it.
+ * Brightness is only line overdraw: every segment adds the same small amount of
+ * light into a float buffer, and a final pass maps the stacked total from black
+ * through deep navy (#0C102B, one lone line) to steel blue (#7797CC to #8EABD9
+ * where loops pile up), so it never clips to white. Without float render
+ * targets the lines are drawn straight to the screen in one mid tone.
  *
  * Draws nothing if WebGL2 is missing, shows one still frame when the visitor has
  * asked for reduced motion, and stops while the tab is hidden.
@@ -37,14 +41,13 @@ const INTRO_SECONDS = 2.2;
 
 const VERT = `#version 300 es
 precision highp float;
-in vec3 aP; // u of the strand, v along it (radians), strand seed (0..1)
+in vec3 aP; // u of the loop, v along it (radians), loop seed (0..1)
 uniform vec2 uRes;    // device px
 uniform float uUnit;  // device px for a projected length of 1
 uniform float uTime;
 uniform vec2 uRot;    // XW angle, YZ angle
 uniform vec2 uCenter; // device px
 out float vShade;
-out float vBand;
 
 vec4 mod289(vec4 x){return x - floor(x*(1.0/289.0))*289.0;}
 float mod289(float x){return x - floor(x*(1.0/289.0))*289.0;}
@@ -105,76 +108,91 @@ float snoise(vec4 v){
 }
 
 const float INV_SQRT2 = 0.70710678;
-const float DIST4 = 1.3;   // 4D eye just outside the unit sphere: nearly stereographic
-const float CAM3 = 6.0;    // 3D camera distance: mild perspective
-const float RIPPLE = 0.07; // swell, as a share of the radius
-const float FAN = 0.06;    // radians a strand drifts sideways
-const float BANDS = 7.0;   // light bands round the full meridian
-const float PITCH = 0.3;   // fixed camera tilt (radians): we look a little down into the tube
+const float DIST4 = 1.38;  // 4D eye just outside the unit 3-sphere: strong flare and pinch
+const float CAM3 = 5.0;    // 3D camera distance: mild perspective
+// noise displacement along the torus normal, as a share of the radius
+const float SWELL = 0.085; // broad swell shared by whole groups of loops
+const float PLEAT = 0.04;  // pleats a few segments long
+const float TEETH = 0.016; // fine zig-zag teeth, about two segments each
+const float PUFF = 0.05;   // the same swell, outward (radial in 4D)
 
 void main() {
+  float u = aP.x;
   float v = aP.y;
   float seed = aP.z;
-  float cv = cos(v), sv = sin(v);
+  float t = uTime;
+  float cu = cos(u), su = sin(u), cv = cos(v), sv = sin(v);
 
-  // each strand wanders sideways on its own slow noise: strands fan and cross
-  float wander = snoise(vec4(cv * 1.4, sv * 1.4, seed * 23.0, uTime * 0.08));
-  float u = aP.x + FAN * wander;
-  float cu = cos(u), su = sin(u);
+  // the vertex's place on the Clifford torus, and the torus normal there
+  // (inside the 3-sphere, pointing from the v circle toward the u circle)
   vec4 p = vec4(cu, su, cv, sv) * INV_SQRT2;
+  vec4 n = vec4(cu, su, -cv, -sv) * INV_SQRT2;
 
-  // the whole surface swells and ripples
-  vec4 flow = uTime * vec4(0.07, -0.05, 0.06, 0.09);
-  float swell = snoise(p * 1.7 + flow);
-  p *= 1.0 + RIPPLE * swell;
+  // 1. local motion: 4D simplex noise in (u, v) space. The v phase slides with
+  // time, so crests travel along each loop; the field also drifts, so the
+  // pattern keeps changing. Low frequency in u keeps neighbouring loops
+  // together; higher frequency in v pleats each one.
+  float va = v - t * 0.21;
+  float vb = v + t * 0.13;
+  float swell = snoise(vec4(cu * 1.1, su * 1.1, cos(va) * 1.1, sin(va) * 1.1) + t * vec4(0.031, -0.024, 0.0, 0.0));
+  float pleat = snoise(vec4(cu * 1.8, su * 1.8, cos(vb) * 4.2, sin(vb) * 4.2) + vec4(0.0, 0.0, 0.0, t * 0.09) + 7.1);
+  float teeth = snoise(vec4(cu * 3.0, su * 3.0, cos(va) * 13.0, sin(va) * 13.0) + vec4(t * 0.05, 0.0, 0.0, 0.0) + 19.3);
+  p += n * (SWELL * swell + PLEAT * pleat + TEETH * teeth);
+  p *= 1.0 + PUFF * swell;
 
-  // XW rotation rolls the tube through the fourth dimension
+  // 2. global motion. XW carries each ribbon through W (inside-out); YZ tumbles
+  // the whole bundle in 3D.
   float cx = cos(uRot.x), sx = sin(uRot.x);
   p = vec4(p.x * cx - p.w * sx, p.y, p.z, p.x * sx + p.w * cx);
-  // YZ rotation leans it over in the screen plane
   float cy = cos(uRot.y), sy = sin(uRot.y);
   p = vec4(p.x, p.y * cy - p.z * sy, p.y * sy + p.z * cy, p.w);
 
-  // the camera looks slightly down, so the tube's mouths read as open ellipses
-  float cp = cos(PITCH), sp = sin(PITCH);
-  p = vec4(p.x * cp - p.z * sp, p.y, p.x * sp + p.z * cp, p.w);
-
-  // 4D -> 3D (from the W eye) and 3D -> screen (X is depth) in one divide:
-  // screen = (y, z) * CAM3 * DIST4 / (CAM3 * (DIST4 - w) - x * DIST4)
-  float wc = (CAM3 * (DIST4 - p.w) - p.x * DIST4) / (CAM3 * DIST4);
+  // 3. 4D -> 3D (scale d / (d - w)) and 3D -> screen (X across, Y up, Z toward
+  // the camera) in one divide, so the GPU clips anything behind either eye:
+  // screen = (x, y) * CAM3 * DIST4 / (CAM3 * (DIST4 - w) - z * DIST4)
+  float wc = (CAM3 * (DIST4 - p.w) - p.z * DIST4) / (CAM3 * DIST4);
   vec2 ndcCenter = vec2(uCenter.x / uRes.x * 2.0 - 1.0, 1.0 - uCenter.y / uRes.y * 2.0);
   vec2 perUnit = vec2(2.0 * uUnit / uRes.x, 2.0 * uUnit / uRes.y);
-  gl_Position = vec4(ndcCenter * wc + p.yz * perUnit, 0.0, wc);
+  gl_Position = vec4(ndcCenter * wc + p.xy * perUnit, 0.0, wc);
 
-  // light travels along the strands in bands; each strand is a little out of
-  // step, which leaves a ragged fringe of hairs above and below every band
-  float h = fract(sin(seed * 91.7) * 43758.5453);
-  float phase = v * BANDS - uTime * 0.35 + (h - 0.5) * 1.1;
-  float c = 0.5 + 0.5 * cos(phase);
-  float band = pow(c, 7.0) + 0.7 * pow(c, 60.0); // soft glow with a crisp bright core
-  // some bands burn brighter than others, and that drifts
-  band *= 0.45 + 0.55 * smoothstep(-0.4, 0.6, snoise(vec4(cv, sv, 5.3, uTime * 0.07)));
-  // strands break into hairs
-  float hair = smoothstep(-0.25, 0.45, snoise(vec4(cv * 3.2, sv * 3.2, seed * 41.0, uTime * 0.12)));
-  float gain = 0.35 + 1.4 * h * h * h;
-  // the half nearest the 4D eye is blown up by the projection: it fades to faint
-  // wisps, leaving the pinched tube and its rims
-  float near = 0.04 + 0.96 * smoothstep(0.42, -0.12, p.w);
-  near *= smoothstep(0.15, 0.5, wc);
-  vBand = band;
-  vShade = (0.09 + band) * hair * gain * near;
+  // every segment adds the same light; only the few that swing right up to the
+  // 4D eye (blown up to many screens wide) fade out, and loops differ slightly
+  float gain = 0.8 + 0.2 * fract(sin(seed * 91.7) * 43758.5453);
+  vShade = gain * smoothstep(0.12, 0.3, wc);
 }`;
 
+// Pass 1 writes plain light (one channel) into the float buffer; the fallback
+// path draws the lines straight to the screen in one mid tone instead.
 const FRAG = `#version 300 es
 precision mediump float;
 in float vShade;
-in float vBand;
 uniform float uAlpha;
+uniform vec3 uTint;
 out vec4 outColor;
 void main() {
-  // dim strands lean violet-indigo (#2B2763); lit bands are cobalt to steel blue
-  vec3 col = mix(vec3(0.20, 0.15, 0.50), vec3(0.27, 0.42, 0.86), smoothstep(0.05, 0.6, vBand));
-  outColor = vec4(col, uAlpha * vShade);
+  outColor = vec4(uTint * (uAlpha * vShade), 1.0);
+}`;
+
+// Pass 2: stacked light -> colour. 1 - exp(-light) rolls off softly, so dense
+// rings approach steel blue and never clip.
+const TONE_VERT = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const TONE_FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D uLight;
+out vec4 outColor;
+void main() {
+  float light = texelFetch(uLight, ivec2(gl_FragCoord.xy), 0).r;
+  float k = 1.0 - exp(-light);
+  vec3 c = mix(vec3(0.0), vec3(0.047, 0.063, 0.169), smoothstep(0.0, 0.16, k));   // #0C102B
+  c = mix(c, vec3(0.204, 0.290, 0.541), smoothstep(0.16, 0.5, k));               // #344A8A
+  c = mix(c, vec3(0.467, 0.592, 0.800), smoothstep(0.5, 0.86, k));               // #7797CC
+  c = mix(c, vec3(0.557, 0.671, 0.851), smoothstep(0.86, 1.0, k));               // #8EABD9
+  outColor = vec4(c, 1.0);
 }`;
 
 const DUST_VERT = `#version 300 es
@@ -267,23 +285,84 @@ function buildLoops() {
   return out;
 }
 
+interface LightBuffer {
+  msFbo: WebGLFramebuffer;
+  msRb: WebGLRenderbuffer;
+  fbo: WebGLFramebuffer;
+  tex: WebGLTexture;
+}
+
+/**
+ * A multisampled float target the lines add their light into, plus the texture
+ * it resolves to. Null when the browser cannot render to float targets.
+ */
+function makeLightBuffer(
+  gl: WebGL2RenderingContext,
+  w: number,
+  h: number,
+  samples: number
+): LightBuffer | null {
+  const msFbo = gl.createFramebuffer();
+  const msRb = gl.createRenderbuffer();
+  const fbo = gl.createFramebuffer();
+  const tex = gl.createTexture();
+  if (!msFbo || !msRb || !fbo || !tex) return null;
+  gl.bindRenderbuffer(gl.RENDERBUFFER, msRb);
+  gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA16F, w, h);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, msFbo);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, msRb);
+  const msOk = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, w, h);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  const ok = msOk && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  if (!ok) {
+    freeLightBuffer(gl, { msFbo, msRb, fbo, tex });
+    return null;
+  }
+  return { msFbo, msRb, fbo, tex };
+}
+
+function freeLightBuffer(gl: WebGL2RenderingContext, b: LightBuffer) {
+  gl.deleteFramebuffer(b.msFbo);
+  gl.deleteRenderbuffer(b.msRb);
+  gl.deleteFramebuffer(b.fbo);
+  gl.deleteTexture(b.tex);
+}
+
+// Light one segment adds per pixel (pass 1), and the fallback's line colour
+const LINE_LIGHT = 0.09;
+const FALLBACK_TINT: [number, number, number] = [0.06, 0.08, 0.17];
+
 export default function CliffordTorus() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+    const gl = canvas.getContext('webgl2', {
+      alpha: false,
+      antialias: false, // the float buffer is multisampled instead
+      powerPreference: 'high-performance',
+    });
     if (!gl) {
       canvas.dataset.state = 'off';
       return;
     }
     const lines = link(gl, VERT, FRAG);
+    const tone = link(gl, TONE_VERT, TONE_FRAG);
     const dust = link(gl, DUST_VERT, DUST_FRAG);
-    if (!lines || !dust) {
+    if (!lines || !tone || !dust) {
       canvas.dataset.state = 'off';
       return;
     }
+    const floatOk = Boolean(gl.getExtension('EXT_color_buffer_float'));
+    const samples = Math.min(4, Number(gl.getParameter(gl.MAX_SAMPLES)) || 0);
+
     const uni = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n);
     const uRes = uni(lines.prog, 'uRes');
     const uUnit = uni(lines.prog, 'uUnit');
@@ -291,6 +370,8 @@ export default function CliffordTorus() {
     const uRot = uni(lines.prog, 'uRot');
     const uCenter = uni(lines.prog, 'uCenter');
     const uAlpha = uni(lines.prog, 'uAlpha');
+    const uTint = uni(lines.prog, 'uTint');
+    const tLight = uni(tone.prog, 'uLight');
     const dDpr = uni(dust.prog, 'uDpr');
     const dTime = uni(dust.prog, 'uTime');
     const dIntro = uni(dust.prog, 'uIntro');
@@ -303,18 +384,15 @@ export default function CliffordTorus() {
     const aP = gl.getAttribLocation(lines.prog, 'aP');
     gl.enableVertexAttribArray(aP);
     gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
-    const emptyVao = gl.createVertexArray(); // the dust points need no attributes
+    const emptyVao = gl.createVertexArray(); // the tone pass and dust need no attributes
     const vertexCount = LOOPS * SEGMENTS * 2;
-
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // additive: overlap glows, never clips
-    gl.clearColor(0, 0, 0, 1);
 
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     let raf = 0;
     let last = 0;
     let alive = true;
     let dpr = 1;
+    let light: LightBuffer | null = null;
     const start = performance.now();
 
     const resize = () => {
@@ -323,10 +401,12 @@ export default function CliffordTorus() {
       const vh = canvas.clientHeight;
       canvas.width = Math.max(1, Math.round(vw * dpr));
       canvas.height = Math.max(1, Math.round(vh * dpr));
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      // the upright hourglass is about 60% of the height on a wide screen (rims and
-      // fringe reach further); on a tall phone it is held to the width
-      const unit = Math.min(vh * 0.43, vw * 0.62) * dpr;
+      if (light) freeLightBuffer(gl, light);
+      light = floatOk && samples > 0 ? makeLightBuffer(gl, canvas.width, canvas.height, samples) : null;
+      canvas.dataset.mode = light ? 'overdraw' : 'direct';
+      // the waist sits mid-screen and the flared bells reach toward the edges;
+      // on a tall phone the shape is held to the width
+      const unit = Math.min(vh * 0.36, vw * 0.5) * dpr;
       gl.useProgram(lines.prog);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uUnit, unit);
@@ -337,22 +417,51 @@ export default function CliffordTorus() {
       const t = motionMq.matches ? STILL_TIME : (now - start) / 1000;
       const intro = motionMq.matches ? 1 : Math.min(1, Math.max(0, (t - INTRO_START) / INTRO_SECONDS));
       const ease = intro * intro * (3 - 2 * intro);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.viewport(0, 0, canvas.width, canvas.height);
 
+      // pass 1: the lines add their light
+      gl.bindFramebuffer(gl.FRAMEBUFFER, light ? light.msFbo : null);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE); // additive: overlap glows
+      gl.useProgram(lines.prog);
+      gl.bindVertexArray(vao);
+      gl.uniform1f(uTime, t);
+      // XW about 7 degrees per second, YZ tumble about 4.5. At the still moment
+      // XW is an eighth of a turn in (one side swings close to the 4D eye and
+      // flares) and YZ a quarter turn round (the tube side-on: the hourglass)
+      gl.uniform2f(uRot, Math.PI / 4 + 0.125 * (t - STILL_TIME), Math.PI / 2 + 0.08 * (t - STILL_TIME));
+      // a device pixel at 2x sees about half as many lines, so each adds more
+      gl.uniform1f(uAlpha, (light ? LINE_LIGHT : 1) * (0.6 + 0.4 * dpr) * ease);
+      if (light) gl.uniform3f(uTint, 1, 1, 1);
+      else gl.uniform3f(uTint, ...FALLBACK_TINT);
+      gl.drawArrays(gl.LINES, 0, vertexCount);
+
+      // pass 2: resolve and map stacked light to colour
+      if (light) {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, light.msFbo);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, light.fbo);
+        gl.blitFramebuffer(0, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.disable(gl.BLEND);
+        gl.useProgram(tone.prog);
+        gl.bindVertexArray(emptyVao);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, light.tex);
+        gl.uniform1i(tLight, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+
+      // grey dust over the top
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       gl.useProgram(dust.prog);
       gl.bindVertexArray(emptyVao);
       gl.uniform1f(dDpr, dpr);
       gl.uniform1f(dTime, t);
       gl.uniform1f(dIntro, ease);
       gl.drawArrays(gl.POINTS, 0, DUST);
-
-      gl.useProgram(lines.prog);
-      gl.bindVertexArray(vao);
-      gl.uniform1f(uTime, t);
-      // about 9 and 7 degrees per second; upright hourglass around 6 s
-      gl.uniform2f(uRot, 0.16 * (t - STILL_TIME), -0.12 * (t - STILL_TIME));
-      gl.uniform1f(uAlpha, 0.65 * (0.85 + 0.15 * dpr) * ease);
-      gl.drawArrays(gl.LINES, 0, vertexCount);
     };
 
     const loop = (now: number) => {
@@ -402,10 +511,11 @@ export default function CliffordTorus() {
       document.removeEventListener('visibilitychange', run);
       motionMq.removeEventListener('change', run);
       canvas.removeEventListener('webglcontextlost', onLost);
+      if (light) freeLightBuffer(gl, light);
       gl.deleteBuffer(buf);
       gl.deleteVertexArray(vao);
       gl.deleteVertexArray(emptyVao);
-      for (const x of [lines, dust]) {
+      for (const x of [lines, tone, dust]) {
         gl.deleteProgram(x.prog);
         gl.deleteShader(x.vs);
         gl.deleteShader(x.fs);

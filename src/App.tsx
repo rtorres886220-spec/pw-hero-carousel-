@@ -208,8 +208,8 @@ export default function App() {
         openHero(true);
       } else if (modalInfo.id === 'SERVICES') {
         openPrices();
-      } else if (modalInfo.id === 'STUDIO' || modalInfo.id === 'TALENTS') {
-        openHero(false);
+      } else if (modalInfo.id === 'STUDIO') {
+        openHero(true);
       }
     },
     [openHero, openPrices]

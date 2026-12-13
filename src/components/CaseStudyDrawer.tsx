@@ -173,15 +173,14 @@ function CaseStudyDrawer({
           </div>
 
           <div className="relative z-10 min-h-dvh w-full px-5 md:px-10 lg:px-[64px] py-3 flex flex-col justify-between gap-6 md:gap-8">
-            {/* Single-Row Top Bar */}
-            <header className="w-full flex items-center justify-between gap-4 md:gap-8">
+            {/* Single-Row Top Bar: the studio's name sits on the right, as in the site header */}
+            <header className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-4 md:gap-8">
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Back to Showcase"
-                className="min-h-[40px] px-2 -ml-2 inline-flex items-center text-ink whitespace-nowrap shrink-0 leading-none cursor-pointer hover:opacity-65 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+                className="justify-self-start min-h-[40px] px-2 -ml-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink hover:opacity-55 transition-opacity cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
               >
-                <PromptWorksSignature className="h-[24px] md:h-[28px] w-auto" />
+                Close [ESC]
               </button>
 
               <span className="font-mono text-[11px] font-light tracking-[0.06em] uppercase text-ink/75 tabular-nums whitespace-nowrap">
@@ -192,9 +191,10 @@ function CaseStudyDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink hover:opacity-55 transition-opacity cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+                aria-label="Back to Showcase"
+                className="justify-self-end min-h-[40px] px-2 -mr-2 inline-flex items-center text-ink whitespace-nowrap shrink-0 leading-none cursor-pointer hover:opacity-65 transition-opacity focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
               >
-                Close [ESC]
+                <PromptWorksSignature className="h-[24px] md:h-[28px] w-auto" />
               </button>
             </header>
 

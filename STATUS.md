@@ -1,6 +1,62 @@
-# Status: codebase audit and contact form fix (2026-12-13)
+# Status: card window brand, phone background, torus motion, nav content, button rings (2026-12-13)
 
-Branch `claude/nifty-turing-51rreq`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+Branch `claude/serene-brahmagupta-dacou1`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 23
+
+### Case study window: studio name on the right (`CaseStudyDrawer.tsx`)
+- Card windows only (not the nav windows). Top bar is now Close [ESC] left, "Case Study — n / 6" centred, PromptWorks signature right (as in the site header). The signature still closes the window ("Back to Showcase").
+
+### Phone background matches desktop (`index.css`)
+- Cause: a phones-only override (max-width 599px) used a paler, wider keylight, a weaker shaft and lighter window shadows. Removed; phones now use the desktop gradients and shadow strengths.
+
+### Prices torus: each ribbon moves on its own inside the global morph (`CliffordTorus.tsx`)
+- Same 400 loops x 127 segments (50,800 line segments, no fill). Vertex shader, in order:
+  1. 4D simplex noise read at each vertex's 4D position pushes it along the torus normal (plus a little radially): a broad swell, pleats a few segments long and fine zig-zag teeth about two segments long. Low frequency in u keeps neighbouring loops together; the v phase slides with time so crests travel along each loop.
+  2. XW rotation (about 7 deg/s, carries ribbons through W, inside-out) then YZ rotation (about 4.5 deg/s, the 3D tumble; Z is depth, so it reads as a pitch, not a spin in the screen plane).
+  3. W perspective divide d / (d - w) (d = 1.38) and the 3D camera, in one homogeneous divide.
+- Brightness is overdraw only: each segment adds the same light into a 4x multisampled half-float buffer; a second pass maps the total black -> #0C102B (lone line) -> #344A8A -> #7797CC -> #8EABD9, soft roll-off, never white. The old artificial light bands and hair breaks are gone. Fallback without `EXT_color_buffer_float`: lines drawn straight to the screen in one dark tone.
+- Removed: the fixed camera pitch and per-strand sideways wander.
+
+### Nav windows: accurate content, TALENTS removed (`studioData.ts`, `App.tsx`, `StudioHeader.tsx`)
+- TALENTS removed: it claimed a team of "design directors, creative engineers and motion specialists" that nothing in the repo supports.
+- STUDIO: what the studio builds (from the pricing tiers), its practices (Agentworks, Libra, VidioAi, from the project data), project count. Action goes to the gallery.
+- SERVICES: the three tiers and prices read straight from `PRICING_TIERS`, so they cannot drift. Action opens Prices.
+- GALLERY: the six projects and their tags, read from `WORK_PROJECTS`.
+- Fixed: GALLERY showed as the current page (underlined) on the Prices page.
+
+### Black buttons: same ring light as the closing Contact button (`PrismaticContactButton.tsx`, `index.css`)
+- Every Prismatic button (header Contact, Book Launch Special, price CTAs, modal and case study buttons, form submit) now draws its orb with the closing button's own classes: black disc, the two counter-rotating conic lights (`closing-ring-a/b`, same colours, speeds and breathing), the same line filter and inward spill. Line width set per orb size (`--pill-u` = 2% of the orb). Old prism ring, interference, attenuation and cap styles deleted. Rings still pause while scrolling, while a window is open and in hidden tabs; off with reduced motion.
+
+### Tests
+- e2e header test expects 6 desktop header items (TALENTS gone).
+- New e2e: "a case study shows the studio name on the right of its top bar, Close on the left" (desktop and phone); "the header lists Studio, Prices, Services and Gallery, and Gallery is not marked current on the prices page".
+- Fixed a stale e2e test: "the contact form shows the server reason when it is rate limited" clicked "Send Inquiry", but the button has said "Send Message" since commit 6ae492f. It failed on the unchanged branch too (checked with `git stash`).
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Checks green | `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 25 pass, 0 fail |
+| Phone wall matches desktop | Backdrop alone (content hidden), median RGB: 1440x900 `230,213,188`, 1280x800 `230,213,189`, 390x844 `232,215,191`, 375x667 `232,215,191`. Hero screenshot median before: desktop `229,212,189` vs phone `243,231,211` |
+| Torus renders through the overdraw path, no page errors | Playwright on `vite preview` (SwiftShader WebGL2): canvas `data-state=running data-mode=overdraw`, no page errors; frames at 3–18 s on 1440x900 and 390x844 looked over. Brightest pixel `119,151,204` to `123,155,206` (≈ #7797CC), none white |
+| Card window: name right, Close left; nav windows; button rings; Gallery not underlined on Prices | New e2e tests above; screenshots looked over (desk/phone case study, three nav windows, Book Launch Special / header Contact / closing button at 3x, prices page) |
+
+### UNPROVEN
+- Torus speed and look on a real GPU: tested only in software WebGL, which runs well under 45 fps, so motion was judged from stills a few seconds apart, not live.
+- The float-buffer path on iOS Safari (needs `EXT_color_buffer_float`, Safari 15+). Older browsers use the plain fallback.
+- Frame cost of 4x MSAA half-float at 2x DPR on phones (not profiled).
+
+### BLOCKED
+- Real devices: not reachable from this environment.
+
+### FAKE
+- None. Nav copy is built only from data already in the repo (pricing tiers, project list).
+
+### Locks touched
+- None (no lock files). Repo memory note on the prices backdrop: the earlier hand-tuned light bands are replaced by pure overdraw, at the owner's request.
+
+### Next action
+- Owner watches the prices page live on a real screen and says whether the ribbons move like the reference; tune speeds (`uRot` rates) or ripple sizes (`SWELL`, `PLEAT`, `TEETH`) only.
 
 ## Round 22: codebase audit (20-minute time box)
 

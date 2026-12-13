@@ -60,6 +60,31 @@ async function sendWithResend(
   return res.ok;
 }
 
+/** The body as bytes, or null once it passes `max` bytes (stops reading there). */
+async function readCapped(req: Request, max: number): Promise<Uint8Array | null> {
+  if (!req.body) return new Uint8Array(0);
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.byteLength;
+  }
+  return out;
+}
+
 export async function handleInquiry(req: Request, env: InquiryEnv): Promise<Response> {
   if (req.method !== 'POST') {
     return json({ ok: false, error: 'Method not allowed.' }, 405, { Allow: 'POST' });
@@ -82,10 +107,9 @@ export async function handleInquiry(req: Request, env: InquiryEnv): Promise<Resp
   if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY_BYTES) {
     return json({ ok: false, error: 'Request too large.' }, 413);
   }
-  const raw = await req.arrayBuffer();
-  if (raw.byteLength > MAX_BODY_BYTES) {
-    return json({ ok: false, error: 'Request too large.' }, 413);
-  }
+  // Read with a cap: a chunked body has no Content-Length to check up front.
+  const raw = await readCapped(req, MAX_BODY_BYTES);
+  if (!raw) return json({ ok: false, error: 'Request too large.' }, 413);
   let body: unknown;
   try {
     body = JSON.parse(new TextDecoder().decode(raw));

@@ -122,10 +122,7 @@ export function sanitizeInquiryPayload(input: {
 export function generateInquiryId(nowMs = Date.now(), randomSuffix?: string): string {
   const suffix =
     randomSuffix ??
-    Math.random()
-      .toString(36)
-      .slice(2, 10)
-      .replace(/[^a-zA-Z0-9]/g, 'x');
+    Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
   return `inq_${nowMs}_${suffix}`.slice(0, 128);
 }
 

@@ -1,3 +1,80 @@
+# Status — security pass 2 (2026-12-13)
+
+Branch `claude/wonderful-euler-tn1kp9`. Locks not loaded: no DECISIONS.md or DESIGN_SPEC.md.
+
+## Fixed
+- `Permissions-Policy` listed `interest-cohort`, a retired feature Chrome warns about. Removed.
+
+## PROVEN
+| Claim | Evidence |
+| --- | --- |
+| No secrets in git history | `git log -p --all` (excluding `public/assets` and lockfiles) scanned for Resend/OpenAI/AWS/GitHub/Slack/Google keys and private-key blocks: 0 hits. Only sensitive-looking file ever added: `.env.example`, placeholder values, no longer tracked |
+| CI's lockfile is clean | `bun.lock` (160 packages, what CI installs) posted to the npm bulk advisory endpoint: `{}` (0 advisories). Prod deps match `package-lock.json` (react 19.3.1, vite 8.4.2, framer-motion 15.0.2) |
+| No React Server Components exposure | `react-server-dom` appears 0 times in either lockfile |
+| No server code, keys or source maps shipped to browsers | Production build: 0 `.map` files; `api.resend.com`, `RESEND_API_KEY`, `INQUIRY_TO_EMAIL` absent from client JS |
+| Email output is escaped | `escapeHtml` covers `& < > " '`; subject uses the single-line name; ErrorBoundary shows no error text or stack |
+| Headers break nothing | `scratchpad/hdr.cjs` serves the build with every `_headers` rule applied (detach included): home + scroll, Contact form (opens, takes input), Prices, Studio, a card click, agentworks and vidioai showcase pages: 0 CSP violations, 0 console errors |
+| e2e suite | `npm run test:e2e`: 22 pass, 0 fail, exit 0 |
+| Cloudflare builds the branch | PR #26 check "Cloudflare Pages": completed, success (commit 06cced7) |
+
+## UNPROVEN
+- Cloudflare's own handling of `_headers`: tested with a local emulation only (see BLOCKED).
+- HSTS `includeSubDomains`: breaks any subdomain still served over plain HTTP. Check before relying on it.
+
+## BLOCKED
+- Real response headers on the PR #26 preview (`claude-wonderful-euler-tn1kp.pw-hero-carousel.pages.dev`): this session's network refuses `*.pages.dev` (agent proxy 403). Any normal machine can check it with `curl -I`.
+
+## Still open (from pass 1, need Cloudflare access or your call)
+- Contact form rate limit (`INQUIRY_LIMITER` or a WAF rule).
+- Dev server `allowedHosts: true`.
+- CI actions pinned to tags, not SHAs.
+
+## FAKE
+- None.
+
+## Locks touched
+- None.
+
+---
+
+# Status — security pass (2026-12-13)
+
+Branch `claude/wonderful-euler-tn1kp9`. Locks not loaded: no DECISIONS.md or DESIGN_SPEC.md.
+
+## Fixed
+- No security headers were sent. Added `public/_headers`: CSP (no inline script on the app; showcase pages get `'unsafe-inline'` scripts only under `/assets/showcase/*`), HSTS, nosniff, X-Frame-Options SAMEORIGIN, Referrer-Policy, Permissions-Policy, COOP.
+- Contact API read a chunked body (no Content-Length) fully before the 16 KB check. Now reads with a cap and stops (`readCapped` in `src/utils/inquiryHandler.ts`), with a test.
+- Inquiry IDs used `Math.random`; now `crypto.getRandomValues`.
+- CI: `permissions: contents: read` and `persist-credentials: false` on checkout.
+
+## PROVEN
+| Claim | Evidence |
+| --- | --- |
+| No known vulnerable deps | `npm audit` → found 0 vulnerabilities |
+| Typecheck, lint, unit tests | `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 37 pass, 0 fail |
+| CSP does not break the app or showcase pages | `scratchpad/csp.cjs` serves `dist` with the `_headers` CSP: home renders (screenshot), same-origin fetch allowed, 0 CSP/console errors on `/`, material, libra, sidekick showcase |
+
+## UNPROVEN
+- Cloudflare applying `_headers` (incl. `! Content-Security-Policy` detach on showcase) in production: check response headers after deploy.
+- e2e suite not re-run this pass.
+- "Post-quantum": the site has no cryptography of its own; TLS is terminated by Cloudflare. Whether visitor connections negotiate a hybrid PQ key exchange is a Cloudflare/browser setting, not verified here.
+
+## BLOCKED
+- Production headers / TLS config: needs the live domain or Cloudflare dashboard.
+
+## Open (not changed)
+- `INQUIRY_LIMITER` rate-limit binding is optional; without it (or a WAF rule) the form has no rate limit. Cloudflare config.
+- `vite.config.ts` dev server: `host: 0.0.0.0` + `allowedHosts: true` exposes the dev server to DNS rebinding. Dev only; left as is in case a hosted preview depends on it.
+- CI actions pinned to tags, not commit SHAs.
+
+## FAKE
+- None.
+
+## Locks touched
+- None.
+
+---
+
 # Status — steel 3D headline back on top of the bigger hero cards, card size locked by a test (2026-12-12)
 
 Branch `claude/relaxed-wozniak-rjbjj9`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.

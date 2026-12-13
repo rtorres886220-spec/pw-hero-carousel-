@@ -131,6 +131,29 @@ test('requests the endpoint must refuse, and nothing is sent', async () => {
   assert.equal(calls.length, 0);
 });
 
+test('an oversized streamed body with no Content-Length is refused without reading it all', async () => {
+  mockResend(200);
+  const chunk = new TextEncoder().encode('x'.repeat(4096));
+  let pulled = 0;
+  const body = new ReadableStream<Uint8Array>({
+    pull(ctrl) {
+      pulled++;
+      if (pulled > 1000) ctrl.close();
+      else ctrl.enqueue(chunk);
+    },
+  });
+  const req = new Request(URL_, {
+    method: 'POST',
+    headers: { Origin: new URL(URL_).origin, 'Content-Type': 'application/json' },
+    body,
+    duplex: 'half',
+  } as RequestInit);
+  const res = await handleInquiry(req, ENV);
+  assert.equal(res.status, 413);
+  assert.ok(pulled < 20, `read ${pulled} chunks`);
+  assert.equal(calls.length, 0);
+});
+
 test('a bot submission gets ok without sending', async () => {
   mockResend(200);
   const res = await handleInquiry(post({ ...VALID, website: 'x' }), ENV);

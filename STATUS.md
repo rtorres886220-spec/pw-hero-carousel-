@@ -800,3 +800,9 @@ UNPROVEN
 BLOCKED / FAKE: none. Locks: DECISIONS.md / DESIGN_SPEC.md not present.
 
 Next action: check on a real phone after deploy; then stop polishing this page and put the time into client outreach.
+
+## 2026-12-13: Prices backdrop, grey removed
+- PROVEN: grey wave plate removed from the Prices backdrop; only black plus the animated lamps remain. `npx tsc --noEmit` passes and `vite build` succeeds. A Playwright screenshot at 1440x900 of `/#prices` shows no grey and no `<img>` in `.gallery-backdrop`.
+- UNPROVEN: phone layout not screenshotted.
+- Locks touched: none. The earlier note asking for a glossy lacquer reflection backdrop is overridden by the owner's request to remove all grey.
+- Next: check on a phone.

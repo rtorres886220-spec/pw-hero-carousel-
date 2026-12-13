@@ -34,7 +34,7 @@ python pack_lamps.py lamps-phone.raw.json ../../src/assets/prices/lamps-phone.js
 ```
 
 Then encode the graded PNGs as WebP (quality 90, method 6) to
-`src/assets/prices/waves-desktop.webp` and `waves-phone.webp`.
+(The rendered plates are no longer shipped: the Prices backdrop now shows only the lamps on black.)
 
 The plate and its lamp file must always come from the same run: the lights are
 placed by the exported coordinates, so a plate re-rendered with a changed camera

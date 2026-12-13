@@ -530,34 +530,6 @@ html {
     #000;
 }
 
-.gallery-plate {
-  object-position: 50% 50%;
-  animation: gallery-lights-up 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes gallery-lights-up {
-  from {
-    opacity: 0;
-    filter: brightness(0.35);
-  }
-  to {
-    opacity: 1;
-    filter: brightness(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gallery-plate {
-    animation: none;
-  }
-}
-
-@media (max-aspect-ratio: 4/5) {
-  .gallery-plate {
-    object-position: 50% 50%;
-  }
-}
-
 /* Prices tiers: frosted glass. The frost blurs only what is behind the panel;
    the edge, the highlights and the text stay sharp. No noise texture. */
 .glass-panel {

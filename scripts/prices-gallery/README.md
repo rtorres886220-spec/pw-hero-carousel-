@@ -33,7 +33,7 @@ python pack_lamps.py lamps-desktop.raw.json ../../src/assets/prices/lamps-deskto
 python pack_lamps.py lamps-phone.raw.json ../../src/assets/prices/lamps-phone.json
 ```
 
-Then encode the graded PNGs as WebP (quality 90, method 6) to
+Then encode the graded PNGs as WebP (quality 90, method 6).
 (The rendered plates are no longer shipped: the Prices backdrop now shows only the lamps on black.)
 
 The plate and its lamp file must always come from the same run: the lights are

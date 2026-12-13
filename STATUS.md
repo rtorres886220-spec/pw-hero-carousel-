@@ -14,11 +14,15 @@ Branch `claude/wonderful-euler-tn1kp9`. Locks not loaded: no DECISIONS.md or DES
 | No server code, keys or source maps shipped to browsers | Production build: 0 `.map` files; `api.resend.com`, `RESEND_API_KEY`, `INQUIRY_TO_EMAIL` absent from client JS |
 | Email output is escaped | `escapeHtml` covers `& < > " '`; subject uses the single-line name; ErrorBoundary shows no error text or stack |
 | Headers break nothing | `scratchpad/hdr.cjs` serves the build with every `_headers` rule applied (detach included): home + scroll, Contact form (opens, takes input), Prices, Studio, a card click, agentworks and vidioai showcase pages: 0 CSP violations, 0 console errors |
-| e2e suite | `npm run test:e2e`: 18 ok, 0 not ok, finished: no (still running) |
+| e2e suite | `npm run test:e2e`: 22 pass, 0 fail, exit 0 |
+| Cloudflare builds the branch | PR #26 check "Cloudflare Pages": completed, success (commit 06cced7) |
 
 ## UNPROVEN
-- Cloudflare's own handling of `_headers` (tested with a local emulation, not Cloudflare).
+- Cloudflare's own handling of `_headers`: tested with a local emulation only (see BLOCKED).
 - HSTS `includeSubDomains`: breaks any subdomain still served over plain HTTP. Check before relying on it.
+
+## BLOCKED
+- Real response headers on the PR #26 preview (`claude-wonderful-euler-tn1kp.pw-hero-carousel.pages.dev`): this session's network refuses `*.pages.dev` (agent proxy 403). Any normal machine can check it with `curl -I`.
 
 ## Still open (from pass 1, need Cloudflare access or your call)
 - Contact form rate limit (`INQUIRY_LIMITER` or a WAF rule).

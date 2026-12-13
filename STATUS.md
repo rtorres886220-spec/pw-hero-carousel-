@@ -1,4 +1,42 @@
-# Status — steel 3D headline back on top of the bigger hero cards, card size locked by a test (2026-12-12)
+# Status: codebase audit and contact form fix (2026-12-13)
+
+Branch `claude/nifty-turing-51rreq`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 22: codebase audit (20-minute time box)
+
+### Audit sweep: nothing to clean up
+- Typecheck, lint (`--deny-warnings`), unit tests, build and `npm audit --omit=dev` (0 vulnerabilities) were all clean before any change.
+- No unused CSS classes (67 checked against `src`), no unreferenced files in `public/`, no TODO/FIXME/`console.log`/`as any`/`@ts-ignore` in `src`, `e2e` or `functions`. Event listeners, observers and timers are all cleaned up (`App.tsx` uses only one-shot `requestAnimationFrame` calls).
+- Exports used only inside their own file (`INQUIRY_CONSTRAINTS`, `toSingleLine`, the `Inquiry*` / `Showcase*` types) were left exported: they are public types or constants of the module, and removing them saves nothing.
+- Server handler (`inquiryHandler.ts`): origin check, content type, size limit, rate limit and HTML escaping all present. No change.
+
+### Fixed: the contact form could get stuck on "Sending" (`ContactForm.tsx`)
+- Before: `fetch` had no timeout, so a stalled connection left the form disabled forever. Every failure showed the same generic message, even when the server said why (rate limit, a rejected field).
+- Now: the request gives up after 20s and shows the usual "didn't go through" message. On a 400 or 429 the server's own message is shown (e.g. "Too many inquiries sent recently…"). Network errors and timeouts never show raw browser text (`InquiryError` class).
+- New e2e test: "the contact form shows the server reason when it is rate limited".
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Baseline green before the change | `npm run test:e2e -- --trace off`: 22 pass, 0 fail |
+| Green after the change | `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 23 pass, 0 fail |
+| Error state renders correctly, no page errors | Playwright on `vite preview` at 1440x900, 429 mocked: alert text "Too many inquiries sent recently. Please try again shortly.", errors: none; screenshot looked over (same box as the existing error) |
+
+### UNPROVEN
+- The 20s timeout path was not run in a browser (Playwright mocks answer at once). `AbortSignal.timeout` is in every current browser (Safari 16+).
+
+### BLOCKED
+- Real devices: not reachable from this environment.
+
+### FAKE
+- None.
+
+### Locks touched
+- None. No visual or layout change.
+
+### Next action
+- Stop polishing and put the link in front of prospects.
+
 
 Branch `claude/relaxed-wozniak-rjbjj9`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 

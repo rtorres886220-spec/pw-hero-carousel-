@@ -26,6 +26,10 @@ const FIELD =
   'w-full rounded-none bg-transparent border-0 border-b border-ink/30 focus:border-ink px-0 py-2 text-[16px] font-light text-ink placeholder:text-ink/45 focus:outline-none transition-colors disabled:opacity-60';
 
 const SEND_FAILED = "Your inquiry didn't go through just now. Please wait a minute and try again.";
+const SEND_TIMEOUT_MS = 20_000;
+
+/** A failed send whose message is safe to show the visitor. */
+class InquiryError extends Error {}
 
 async function submitInquiry(input: {
   name: string;
@@ -40,6 +44,8 @@ async function submitInquiry(input: {
   const res = await fetch(INQUIRY_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    // A stalled connection must not leave the form stuck on "Sending".
+    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     body: JSON.stringify({
       inquiryId: generateInquiryId(),
       ...sanitizeInquiryPayload(input),
@@ -47,7 +53,16 @@ async function submitInquiry(input: {
     }),
   });
   // Email is the only delivery channel: anything but 2xx means it was not delivered.
-  if (!res.ok) throw new Error(`Inquiry not delivered (${res.status})`);
+  if (!res.ok) {
+    // A rejected field or the rate limit comes back with a message the visitor can act on.
+    let message = SEND_FAILED;
+    if (res.status === 400 || res.status === 429) {
+      const data: unknown = await res.json().catch(() => null);
+      const serverError = (data as { error?: unknown } | null)?.error;
+      if (typeof serverError === 'string' && serverError) message = serverError;
+    }
+    throw new InquiryError(message);
+  }
 }
 
 function Chevron() {
@@ -119,8 +134,9 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
     try {
       await submitInquiry({ name, email, scope, timeline, message, website });
       setSubmitted(true);
-    } catch {
-      setError(SEND_FAILED);
+    } catch (err) {
+      // Network errors and timeouts carry browser text: show the friendly message instead.
+      setError(err instanceof InquiryError ? err.message : SEND_FAILED);
     } finally {
       setSubmitting(false);
     }

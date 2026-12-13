@@ -777,6 +777,24 @@ test('the contact form checks fields first and reports a failed send', async () 
   await page.context().close();
 });
 
+test('the contact form shows the server reason when it is rate limited', async () => {
+  const page = await openPage();
+  await page.route('**/api/inquiries/notify', async (route) => {
+    await route.fulfill({
+      status: 429,
+      contentType: 'application/json',
+      body: '{"ok":false,"error":"Too many inquiries sent recently. Please try again shortly."}',
+    });
+  });
+  await openContactModal(page);
+  const dialog = page.locator('[role="dialog"]');
+  await dialog.getByLabel('Name').fill('Ada');
+  await dialog.getByLabel('Email').fill('ada@example.com');
+  await dialog.getByRole('button', { name: 'Send Inquiry' }).click();
+  await dialog.getByText('Too many inquiries sent recently.', { exact: false }).waitFor();
+  await page.context().close();
+});
+
 test('on a phone the contact form fits and scrolls inside the window', async () => {
   const page = await openPage({ width: 390, height: 664 });
   await openContactModal(page);

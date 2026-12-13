@@ -52,6 +52,9 @@ import FieldNotesCarousel, {
 } from './FieldNotesCarousel';
 import PerspectiveHeadline3D from './PerspectiveHeadline3D';
 import { PrismaticActionButton } from './PrismaticContactButton';
+import ClosingContactButton, {
+  type ClosingContactController,
+} from './ClosingContactButton';
 import StudioHeader, { type StudioHeaderTone } from './StudioHeader';
 import SunlitStudioBackdrop from './SunlitStudioBackdrop';
 
@@ -250,6 +253,8 @@ export default function StudioHero({
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
   const depthStackLayerRef = useRef<HTMLDivElement | null>(null);
   const deckControllerRef = useRef<DepthStackController | null>(null);
+  const closingControllerRef = useRef<ClosingContactController | null>(null);
+  const lastHandoffRef = useRef<boolean>(false);
   const topBlockWrapperRef = useRef<HTMLDivElement | null>(null);
   const conversionBlockRef = useRef<HTMLDivElement | null>(null);
   const wordmarkContainerRef = useRef<HTMLDivElement | null>(null);
@@ -568,6 +573,7 @@ export default function StudioHero({
           stackLayerEl.style.setProperty('--stack-shadow-rgb', shadowRgb);
           stackLayerEl.style.setProperty('--floor', floor.toFixed(2));
           stackLayerEl.classList.toggle('stack-floor-on', floor > 0);
+          closingControllerRef.current?.setFloor(shadowRgb, floor);
         }
       }
 
@@ -784,6 +790,7 @@ export default function StudioHero({
         scrimEl.style.opacity = t.scrimAlpha.toFixed(4);
       }
 
+      let deckTransform = '';
       if (depthStackLayerRef.current) {
         const entry = computeDepthStackEntryTransform(
           viewW,
@@ -809,7 +816,8 @@ export default function StudioHero({
             lastDeckDisplayRef.current = 'block';
           }
           depthStackLayerRef.current.style.opacity = entry.opacity.toFixed(4);
-          depthStackLayerRef.current.style.transform = `translate3d(0, ${entry.translateY.toFixed(2)}px, ${entry.translateZ.toFixed(2)}px) rotateX(${entry.rotateX.toFixed(2)}deg) scale(${entry.scale.toFixed(5)})`;
+          deckTransform = `translate3d(0, ${entry.translateY.toFixed(2)}px, ${entry.translateZ.toFixed(2)}px) rotateX(${entry.rotateX.toFixed(2)}deg) scale(${entry.scale.toFixed(5)})`;
+          depthStackLayerRef.current.style.transform = deckTransform;
           if (lastDeckPointerRef.current !== entry.pointerEvents) {
             depthStackLayerRef.current.style.pointerEvents =
               entry.pointerEvents;
@@ -863,8 +871,14 @@ export default function StudioHero({
           timeline.cardProgress - Math.round(timeline.cardProgress)
         );
         const settledness = Math.max(0, 1 - between * 3.2);
+        // ...and leaves as the last card turns into the closing button
+        const closing = Math.min(1, timeline.endT / 0.14);
         const captionOpacity =
-          landed * landed * (3 - 2 * landed) * settledness;
+          landed *
+          landed *
+          (3 - 2 * landed) *
+          settledness *
+          (1 - closing * closing * (3 - 2 * closing));
         const captionTop = computeDepthStackCaptionTop(
           viewW,
           viewH,
@@ -876,6 +890,19 @@ export default function StudioHero({
         captionEl.style.transform = `translate3d(0, ${(captionTop + lift).toFixed(2)}px, 0)`;
         captionEl.style.visibility = captionOpacity <= 0.005 ? 'hidden' : 'visible';
       }
+
+      // Past the last card, the card turns into the closing button. While the
+      // button shows, the real card hides: the button starts as its copy.
+      const handoff = timeline.endT > 0.0005;
+      if (handoff !== lastHandoffRef.current && depthStackLayerRef.current) {
+        lastHandoffRef.current = handoff;
+        depthStackLayerRef.current.classList.toggle('stack-end-handoff', handoff);
+      }
+      closingControllerRef.current?.setFrame(
+        timeline.endT,
+        deckTransform,
+        reducedMotion
+      );
 
       // Drive embedded 3D depth-stack cards directly 1:1 on the same animation frame
       const deckController = deckControllerRef.current;
@@ -1054,6 +1081,10 @@ export default function StudioHero({
     },
     [clearDarkroomSnapTimer, toScrolledPx, wakeLoop]
   );
+
+  const handleClosingContact = useCallback(() => {
+    onNavSelect('CONTACT');
+  }, [onNavSelect]);
 
   const handleCapHeightChange = useCallback(
     (capHeight: number) => {
@@ -1529,6 +1560,11 @@ export default function StudioHero({
               onOpenProject={handleOpenWorkProject}
               getIsDarkroomSettled={getIsDarkroomSettled}
               onRequestCardScroll={handleRequestCardScroll}
+            />
+
+            <ClosingContactButton
+              controllerRef={closingControllerRef}
+              onActivate={handleClosingContact}
             />
 
             <div

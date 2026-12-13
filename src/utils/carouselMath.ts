@@ -1,5 +1,7 @@
 export const HERO_TRANSITION_VIEWPORTS = 1.95;
 export const CARD_SCROLL_VIEWPORTS = 0.95;
+/** Scroll after the last card in which it turns into the closing button. */
+export const END_SCROLL_VIEWPORTS = CARD_SCROLL_VIEWPORTS;
 
 /**
  * Share of each card-to-card move that tracks scroll linearly; the rest is
@@ -76,6 +78,8 @@ export interface UnifiedScrollMetrics {
   heroTransitionPx: number;
   cardSpanPx: number;
   stackScrollPx: number;
+  /** Scroll past the last card: the card turns into the closing button. */
+  endScrollPx: number;
   totalScrollPx: number;
   totalTrackHeightPx: number;
 }
@@ -85,6 +89,8 @@ interface UnifiedTimelineState {
   heroT: number;
   stackT: number;
   cardProgress: number;
+  /** 0 on the last card, 1 once it has become the closing button (eased). */
+  endT: number;
   isInDarkroom: boolean;
 }
 
@@ -134,7 +140,11 @@ export function normalizeWheelDelta(
 export function computeInitialTrackHeightVh(cardCount: number): number {
   const steps = Math.max(0, cardCount - 1);
   return Math.round(
-    (1 + HERO_TRANSITION_VIEWPORTS + steps * CARD_SCROLL_VIEWPORTS) * 100
+    (1 +
+      HERO_TRANSITION_VIEWPORTS +
+      steps * CARD_SCROLL_VIEWPORTS +
+      END_SCROLL_VIEWPORTS) *
+      100
   );
 }
 
@@ -147,7 +157,8 @@ export function computeUnifiedScrollMetrics(
   const heroTransitionPx = Math.round(safeH * HERO_TRANSITION_VIEWPORTS);
   const cardSpanPx = Math.round(safeH * CARD_SCROLL_VIEWPORTS);
   const stackScrollPx = steps * cardSpanPx;
-  const totalScrollPx = heroTransitionPx + stackScrollPx;
+  const endScrollPx = Math.round(safeH * END_SCROLL_VIEWPORTS);
+  const totalScrollPx = heroTransitionPx + stackScrollPx + endScrollPx;
   const totalTrackHeightPx = safeH + totalScrollPx;
 
   return {
@@ -155,6 +166,7 @@ export function computeUnifiedScrollMetrics(
     heroTransitionPx,
     cardSpanPx,
     stackScrollPx,
+    endScrollPx,
     totalScrollPx,
     totalTrackHeightPx,
   };
@@ -227,6 +239,11 @@ export function mapScrollYToTimeline(
   }
 
   const cardProgress = clampProgress(rawCardProgress, cardCount);
+  const endScrolled = stackScrolled - metrics.stackScrollPx;
+  const endT =
+    metrics.endScrollPx > 0 && endScrolled > 0
+      ? applyCardDwellCurve(clamp01(endScrolled / metrics.endScrollPx))
+      : 0;
   const isInDarkroom = scrolledPx >= metrics.heroTransitionPx - 1;
 
   return {
@@ -234,6 +251,7 @@ export function mapScrollYToTimeline(
     heroT,
     stackT,
     cardProgress,
+    endT,
     isInDarkroom,
   };
 }
@@ -262,7 +280,8 @@ export function mapCardIndexToScrollY(
 
 /**
  * Card the darkroom stack settles on once scrolling stops, as a step count
- * from the front card (0 = front card, cardCount - 1 = last card).
+ * from the front card (0 = front card, cardCount - 1 = last card,
+ * cardCount = the closing button the last card turns into).
  *
  * `endPx` is where the scroll comes to rest and `restPx` where the stack
  * last rested, both in px scrolled into the section. Moving
@@ -279,7 +298,8 @@ export function resolveDarkroomSnapStep(
   metrics: UnifiedScrollMetrics,
   cardCount: number
 ): number | null {
-  const steps = Math.max(0, cardCount - 1);
+  // One step past the last card: the closing button (its scroll equals a card's)
+  const steps = Math.max(0, cardCount - 1) + (metrics.endScrollPx > 0 ? 1 : 0);
   const span = metrics.cardSpanPx;
   const darkStart = metrics.heroTransitionPx;
   if (span <= 0) return endPx >= darkStart ? 0 : null;

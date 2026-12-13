@@ -1,3 +1,38 @@
+# Status — security pass 2 (2026-12-13)
+
+Branch `claude/wonderful-euler-tn1kp9`. Locks not loaded: no DECISIONS.md or DESIGN_SPEC.md.
+
+## Fixed
+- `Permissions-Policy` listed `interest-cohort`, a retired feature Chrome warns about. Removed.
+
+## PROVEN
+| Claim | Evidence |
+| --- | --- |
+| No secrets in git history | `git log -p --all` (excluding `public/assets` and lockfiles) scanned for Resend/OpenAI/AWS/GitHub/Slack/Google keys and private-key blocks: 0 hits. Only sensitive-looking file ever added: `.env.example`, placeholder values, no longer tracked |
+| CI's lockfile is clean | `bun.lock` (160 packages, what CI installs) posted to the npm bulk advisory endpoint: `{}` (0 advisories). Prod deps match `package-lock.json` (react 19.3.1, vite 8.4.2, framer-motion 15.0.2) |
+| No React Server Components exposure | `react-server-dom` appears 0 times in either lockfile |
+| No server code, keys or source maps shipped to browsers | Production build: 0 `.map` files; `api.resend.com`, `RESEND_API_KEY`, `INQUIRY_TO_EMAIL` absent from client JS |
+| Email output is escaped | `escapeHtml` covers `& < > " '`; subject uses the single-line name; ErrorBoundary shows no error text or stack |
+| Headers break nothing | `scratchpad/hdr.cjs` serves the build with every `_headers` rule applied (detach included): home + scroll, Contact form (opens, takes input), Prices, Studio, a card click, agentworks and vidioai showcase pages: 0 CSP violations, 0 console errors |
+| e2e suite | `npm run test:e2e`: 18 ok, 0 not ok, finished: no (still running) |
+
+## UNPROVEN
+- Cloudflare's own handling of `_headers` (tested with a local emulation, not Cloudflare).
+- HSTS `includeSubDomains`: breaks any subdomain still served over plain HTTP. Check before relying on it.
+
+## Still open (from pass 1, need Cloudflare access or your call)
+- Contact form rate limit (`INQUIRY_LIMITER` or a WAF rule).
+- Dev server `allowedHosts: true`.
+- CI actions pinned to tags, not SHAs.
+
+## FAKE
+- None.
+
+## Locks touched
+- None.
+
+---
+
 # Status — security pass (2026-12-13)
 
 Branch `claude/wonderful-euler-tn1kp9`. Locks not loaded: no DECISIONS.md or DESIGN_SPEC.md.

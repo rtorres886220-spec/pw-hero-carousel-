@@ -1,6 +1,41 @@
-# Status: card window brand, phone background, torus motion, nav content, button rings (2026-12-13)
+# Status: torus matched to the owner's reference video (2026-12-13)
 
 Branch `claude/serene-brahmagupta-dacou1`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 24: Prices torus look matches the reference recording
+
+Checked the Round 23 torus against the owner's screen recording (15 s, 1811x988). It did not match: Round 23 drew a smooth, evenly lit mesh that filled the screen height and peaked at about #7797CC. The reference is dark fur: short separate hair strokes grouped in bands, black between the bands, and the figure about 55% of the screen height.
+
+Changes, all in `src/components/CliffordTorus.tsx`:
+- **Fur:** light along each loop now gathers into 6 bands that cross every loop and slide along it. Fewer than half the loops light in any one band, and each loop's hairs start and end a little differently. The result is separate short hairs with ragged edges.
+- **Straighter hairs:** fine zig-zag 0.016 → 0.006; pleats 0.04 → 0.03.
+- **Size and flare:** 4D eye distance 1.38 → 2.0 (a firmer flare, not a blow-up); size factor min(vh·0.36, vw·0.5) → min(vh·0.27, vw·0.38).
+- **Colour:** the ramp now tops out at #4A5E92 instead of #8EABD9. Light per line went 0.09 → 0.13, so a single hair still shows.
+- **Rotation:** XW and YZ now swing back and forth instead of spinning. XW is ±0.55 rad on a 57 s cycle; YZ is π/2 ± 0.55 rad on a 90 s cycle. A full turn passes through the face-on view, where the fur closes into a ball, and the reference never shows that. The reduced-motion still is now the upright hourglass at the middle of both swings.
+
+### Ledger
+- **PROVEN** (same capture method for both: virtual clock, software WebGL, 1440x900, content hidden). Measurements:
+
+  | Measure | Ours, at 3 / 6 / 12 / 19 s | Reference, 4 frames |
+  |---|---|---|
+  | Figure size | x 0.30–0.69 of width, y 0.25–0.78 of height | x 0.36–0.66 (f06), y 0.21–0.77 |
+  | Brightest 200 pixels | ~(29–32, 38–43, 73–80) | ~(35–44, 44–56, 75–85) |
+  | 99th percentile | ~15 | 11–15 |
+  | Lit pixels | ~1.0% | ~0.7–1.0% |
+
+  - Script: `stats.py` (scratch). Our frames: `frames/0072, 0144, 0288, 0456`. Reference frames: f03, f06, f10, f14, cropped to drop the taskbar.
+  - Stills across 3–78 s all stay a banded barrel or hourglass (scratch `a6/sheet.png`).
+  - Phone 390x844: the figure fits the width (x 0.06–0.93).
+  - Canvas reports `running overdraw` with no page errors.
+  - `npm run typecheck` exit 0, `npm run lint` exit 0, `npm test` 36/36 pass, `npm run test:e2e -- --trace off` 25/25 pass.
+- **UNPROVEN:**
+  - Look and frame rate on a real GPU and on phones; all frames came from software WebGL.
+  - Whether the narrower swings give enough shape change. The reference shows bigger tilts (diagonal arcs, C shapes) than ours does.
+- **BLOCKED:** real devices (needs the owner's screen).
+- **FAKE:** none.
+- **Locks touched:** none loaded.
+- **Next action:** owner watches `torus-vs-reference.mp4`. If more shape change is wanted, widen the swings toward ±0.7 rad. Past about ±0.9 rad the ball view returns.
+
 
 ## Round 23
 

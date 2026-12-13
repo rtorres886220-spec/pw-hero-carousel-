@@ -21,11 +21,14 @@ import { useEffect, useRef } from 'react';
  *      to the screen, in one homogeneous divide. Ribbons near +w flare into
  *      wide bells; ribbons near -w pinch into the waist and throat, and noise on
  *      a flared ribbon is magnified with it.
- * Brightness is only line overdraw: every segment adds the same small amount of
+ * Each loop is lit only in short stretches: light along it gathers into bands
+ * that cross every loop, and only some loops light in each band, so the shape
+ * reads as dark fur, short separate hairs with black between the bands.
+ * Brightness is only line overdraw: every lit segment adds a small amount of
  * light into a float buffer, and a final pass maps the stacked total from black
- * through deep navy (#0C102B, one lone line) to steel blue (#7797CC to #8EABD9
- * where loops pile up), so it never clips to white. Without float render
- * targets the lines are drawn straight to the screen in one mid tone.
+ * through deep navy (one lone hair) to a dim slate blue (#4A5E92, where hairs
+ * pile up), so it never clips to white. Without float render targets the lines
+ * are drawn straight to the screen in one dark tone.
  *
  * Draws nothing if WebGL2 is missing, shows one still frame when the visitor has
  * asked for reduced motion, and stops while the tab is hidden.
@@ -108,13 +111,14 @@ float snoise(vec4 v){
 }
 
 const float INV_SQRT2 = 0.70710678;
-const float DIST4 = 1.38;  // 4D eye just outside the unit 3-sphere: strong flare and pinch
+const float DIST4 = 2.0;   // 4D eye well outside the unit 3-sphere: a firm flare and pinch
 const float CAM3 = 5.0;    // 3D camera distance: mild perspective
 // noise displacement along the torus normal, as a share of the radius
 const float SWELL = 0.085; // broad swell shared by whole groups of loops
-const float PLEAT = 0.04;  // pleats a few segments long
-const float TEETH = 0.016; // fine zig-zag teeth, about two segments each
+const float PLEAT = 0.03;  // pleats a few segments long
+const float TEETH = 0.006; // fine zig-zag teeth, about two segments each
 const float PUFF = 0.05;   // the same swell, outward (radial in 4D)
+const float BANDS = 6.0;   // fur bands round each loop
 
 void main() {
   float u = aP.x;
@@ -155,10 +159,23 @@ void main() {
   vec2 perUnit = vec2(2.0 * uUnit / uRes.x, 2.0 * uUnit / uRes.y);
   gl_Position = vec4(ndcCenter * wc + p.xy * perUnit, 0.0, wc);
 
-  // every segment adds the same light; only the few that swing right up to the
-  // 4D eye (blown up to many screens wide) fade out, and loops differ slightly
-  float gain = 0.8 + 0.2 * fract(sin(seed * 91.7) * 43758.5453);
-  vShade = gain * smoothstep(0.12, 0.3, wc);
+  // 4. fur. Light along each loop gathers into BANDS bands that cross every
+  // loop, so each loop shows as short hairs with dark between. The bands ride
+  // the same swell as the shape and slide along the loops; each loop's hairs
+  // start, end and shine a little differently, which keeps the edges ragged.
+  float h1 = fract(sin(seed * 91.7) * 43758.5453);
+  float h2 = fract(sin(seed * 57.3 + 1.7) * 24634.6345);
+  float ph = v * BANDS - t * 0.35 + 1.6 * swell + (seed - 0.5) * 1.2;
+  float band = 0.5 + 0.5 * cos(ph);
+  float fur = smoothstep(0.62 + 0.3 * h2, 1.0, band);
+  // fewer than half the loops light up in any one band (picked again band by band;
+  // the pick changes where a loop is dark), so single hairs stand apart
+  float pick = fract(sin(seed * 113.1 + floor(ph / 6.2831853 + 0.5) * 17.3) * 43758.5453);
+  fur *= smoothstep(0.5, 0.68, pick);
+  float gain = 0.45 + 0.55 * h1;
+  // only the few segments that swing right up to the 4D eye (blown up to many
+  // screens wide) fade out
+  vShade = gain * fur * smoothstep(0.12, 0.3, wc);
 }`;
 
 // Pass 1 writes plain light (one channel) into the float buffer; the fallback
@@ -174,7 +191,7 @@ void main() {
 }`;
 
 // Pass 2: stacked light -> colour. 1 - exp(-light) rolls off softly, so dense
-// rings approach steel blue and never clip.
+// rings approach slate blue and never clip.
 const TONE_VERT = `#version 300 es
 void main() {
   vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
@@ -188,10 +205,10 @@ out vec4 outColor;
 void main() {
   float light = texelFetch(uLight, ivec2(gl_FragCoord.xy), 0).r;
   float k = 1.0 - exp(-light);
-  vec3 c = mix(vec3(0.0), vec3(0.047, 0.063, 0.169), smoothstep(0.0, 0.16, k));   // #0C102B
-  c = mix(c, vec3(0.204, 0.290, 0.541), smoothstep(0.16, 0.5, k));               // #344A8A
-  c = mix(c, vec3(0.467, 0.592, 0.800), smoothstep(0.5, 0.86, k));               // #7797CC
-  c = mix(c, vec3(0.557, 0.671, 0.851), smoothstep(0.86, 1.0, k));               // #8EABD9
+  vec3 c = mix(vec3(0.0), vec3(0.063, 0.082, 0.180), smoothstep(0.0, 0.12, k));   // #10152E
+  c = mix(c, vec3(0.133, 0.180, 0.333), smoothstep(0.12, 0.45, k));              // #222E55
+  c = mix(c, vec3(0.227, 0.298, 0.494), smoothstep(0.45, 0.8, k));               // #3A4C7E
+  c = mix(c, vec3(0.290, 0.369, 0.573), smoothstep(0.8, 1.0, k));                // #4A5E92
   outColor = vec4(c, 1.0);
 }`;
 
@@ -335,7 +352,7 @@ function freeLightBuffer(gl: WebGL2RenderingContext, b: LightBuffer) {
 }
 
 // Light one segment adds per pixel (pass 1), and the fallback's line colour
-const LINE_LIGHT = 0.09;
+const LINE_LIGHT = 0.13;
 const FALLBACK_TINT: [number, number, number] = [0.06, 0.08, 0.17];
 
 export default function CliffordTorus() {
@@ -406,7 +423,7 @@ export default function CliffordTorus() {
       canvas.dataset.mode = light ? 'overdraw' : 'direct';
       // the waist sits mid-screen and the flared bells reach toward the edges;
       // on a tall phone the shape is held to the width
-      const unit = Math.min(vh * 0.36, vw * 0.5) * dpr;
+      const unit = Math.min(vh * 0.27, vw * 0.38) * dpr;
       gl.useProgram(lines.prog);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uUnit, unit);
@@ -428,10 +445,14 @@ export default function CliffordTorus() {
       gl.useProgram(lines.prog);
       gl.bindVertexArray(vao);
       gl.uniform1f(uTime, t);
-      // XW about 7 degrees per second, YZ tumble about 4.5. At the still moment
-      // XW is an eighth of a turn in (one side swings close to the 4D eye and
-      // flares) and YZ a quarter turn round (the tube side-on: the hourglass)
-      gl.uniform2f(uRot, Math.PI / 4 + 0.125 * (t - STILL_TIME), Math.PI / 2 + 0.08 * (t - STILL_TIME));
+      // Both rotations swing to and fro rather than spin: a full XW or YZ turn
+      // passes through the face-on view, where the fur closes into a ball. XW
+      // swings about 32 degrees each way (a 57 s cycle) and the YZ tumble about
+      // 32 degrees either side of side-on (a 90 s cycle); the two cycles
+      // never line up, so the shape keeps changing. At the still moment both
+      // sit at the middle of their swing: the upright hourglass.
+      const s = t - STILL_TIME;
+      gl.uniform2f(uRot, 0.55 * Math.sin(0.11 * s), Math.PI / 2 + 0.55 * Math.sin(0.07 * s));
       // a device pixel at 2x sees about half as many lines, so each adds more
       gl.uniform1f(uAlpha, (light ? LINE_LIGHT : 1) * (0.6 + 0.4 * dpr) * ease);
       if (light) gl.uniform3f(uTint, 1, 1, 1);

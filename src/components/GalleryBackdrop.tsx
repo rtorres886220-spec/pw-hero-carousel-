@@ -1,16 +1,20 @@
-import galleryDesktop from '../assets/prices/gallery-desktop.webp';
-import galleryPhone from '../assets/prices/gallery-phone.webp';
+import { useRef } from 'react';
+import wavesDesktop from '../assets/prices/waves-desktop.webp';
+import wavesPhone from '../assets/prices/waves-phone.webp';
+import WaveLights from './WaveLights';
 
 /**
- * Prices page backdrop: a rendered gallery in a black room. A concrete
- * monolith stands corner-on with light washing the wall behind it; its near
- * edge lines up with the divider between the second and third tiers. Glass
- * screens step back on the right, a low plinth leaks light on the left.
+ * Prices page backdrop: layered sheets of black lacquer with rolled, rounded
+ * edges, rendered under a studio of large softboxes, so every crest carries a
+ * crisp, graded reflection. Rows of small lamps are set into the sheets; the
+ * plate shows them switched off and WaveLights turns them on in slow waves that
+ * roll along each sheet. No haze, no grain.
  *
- * The plate is pinned to the viewport so the room stays put while the tiers
- * scroll over it. On load the lights come up out of black.
+ * The plate is pinned to the viewport so the waves stay put while the tiers
+ * scroll over them. On load the plate comes up out of black, then the lamps.
  */
 export default function GalleryBackdrop() {
+  const plateRef = useRef<HTMLImageElement>(null);
   return (
     <div
       aria-hidden="true"
@@ -18,9 +22,10 @@ export default function GalleryBackdrop() {
     >
       <div className="fixed inset-0">
         <picture>
-          <source media="(max-aspect-ratio: 4/5)" srcSet={galleryPhone} />
+          <source media="(max-aspect-ratio: 4/5)" srcSet={wavesPhone} />
           <img
-            src={galleryDesktop}
+            ref={plateRef}
+            src={wavesDesktop}
             alt=""
             decoding="async"
             fetchPriority="high"
@@ -28,7 +33,7 @@ export default function GalleryBackdrop() {
             className="gallery-plate absolute inset-0 w-full h-full object-cover"
           />
         </picture>
-        <div className="gallery-grain absolute inset-0" />
+        <WaveLights plateRef={plateRef} />
       </div>
     </div>
   );

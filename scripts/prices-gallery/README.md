@@ -1,25 +1,50 @@
-# Prices page gallery plates
+# Prices page wave backdrop
 
-`src/assets/prices/gallery-desktop.webp` and `gallery-phone.webp` are rendered
-from `gallery.py` (Blender, Cycles) and graded with `post.py`.
+The prices page backdrop is a Blender (Cycles) render of layered black lacquer
+sheets with rolled edges, plus a live WebGL layer that lights the small lamps set
+into the sheets (`src/components/WaveLights.tsx`).
+
+## Files
+
+- `waves.py`: the scene. It builds the sheets, the lamp lenses and the camera,
+  renders the plate, and exports every visible lamp (screen position, perspective
+  ellipse, sheet, row, position along the sheet) for one camera.
+- `studio_env.py`: a procedural studio light map. Rectangular softboxes are
+  painted into an equirectangular environment by direction, size, gradient and
+  edge, like a photographed studio HDRI but placed by number.
+- `studio_waves.json`: the softbox layout. It is the layout that was matched to
+  the owner's glossy black sphere reference (crisp-edged, graded, mostly mid-grey
+  reflections on a deep black base).
+- `gpost.py`: the grade. Neutral shadows, true black, no bloom, no blur, no grain.
+- `pack_lamps.py`: converts a lamp export into the compact fixed-point JSON the
+  page loads (`src/assets/prices/lamps-*.json`, stride 10).
+
+## Render
+
+Needs the `bpy` Python module (Blender 5.x as a pip package) plus `numpy`, `pypng`
+and `Pillow` in the same environment.
 
 ```bash
-python3 -m venv .venv-blender && .venv-blender/bin/pip install bpy==5.3.1 numpy pillow
-.venv-blender/bin/python gallery.py -- --w 2880 --h 1800 --samples 64 --out desk.png
-.venv-blender/bin/python post.py desk.png desk-graded.png
-.venv-blender/bin/python gallery.py -- --variant phone --tilt 98 --glow 0.6 --pool 500 --w 1080 --h 2340 --samples 64 --out phone.png
-.venv-blender/bin/python post.py phone.png phone-graded.png
+python waves.py -- --w 2880 --h 1800 --samples 128 --envw 4096 --dx 0.05 --out wd.png --lamps lamps-desktop.raw.json
+python gpost.py wd.png wd-g.png
+python waves.py -- --variant phone --w 1080 --h 2340 --samples 128 --envw 4096 --dx 0.05 --out wp.png --lamps lamps-phone.raw.json
+python gpost.py wp.png wp-g.png
+python pack_lamps.py lamps-desktop.raw.json ../../src/assets/prices/lamps-desktop.json
+python pack_lamps.py lamps-phone.raw.json ../../src/assets/prices/lamps-phone.json
 ```
 
-Then save each graded PNG as WebP (quality 82) over the files in
-`src/assets/prices/`.
+Then encode the graded PNGs as WebP (quality 90, method 6) to
+`src/assets/prices/waves-desktop.webp` and `waves-phone.webp`.
 
-Layout constraints the scene is built around (1440x900 prices page):
+The plate and its lamp file must always come from the same run: the lights are
+placed by the exported coordinates, so a plate re-rendered with a changed camera
+or geometry needs a fresh lamp export.
 
-- The monolith's near vertical edge sits on the divider between the second
-  and third tiers (about 64% across).
-- The bright light stays in the gap between the title and the subheading;
-  a barn door under the hidden spot gives the glow a lower edge.
-- The floor line sits below the tier bullet lists. No light strips cross text.
-- Every text element must stay at or above 4.5:1 against the plate,
-  including when the page is scrolled to the bottom and on phone.
+## Lights
+
+The plate shows every lamp switched off. `WaveLights.tsx` draws each lit lamp on
+top at its exported position and fades it on and off in slow travelling waves
+(the lamps never move). Colours: teal-cyan `(0.30, 0.76, 0.84)` from the wave
+reference, and the hero beige `--color-daylight` `#e9d8bf` in patches. Lamps fade
+out near small text (`[data-lamp-clear]` and the header links), and reduced
+motion shows one still frame.

@@ -783,3 +783,20 @@ UNPROVEN
 
 Locks: DECISIONS.md / DESIGN_SPEC.md not in repo (locks not loaded).
 Next action: owner reviews screenshots; then commit and push to PR #18.
+
+## Prices page: glossy wave backdrop with wave lights (2026-12-13)
+
+Built: `GalleryBackdrop.tsx` now shows a Cycles render of layered black lacquer sheets (`src/assets/prices/waves-desktop.webp` 2880x1800, 81 KB; `waves-phone.webp` 1080x2340, 52 KB), lit to match the owner's glossy sphere reference. `WaveLights.tsx` (WebGL2) lights the lamps set into the sheets: fixed positions from `lamps-desktop.json` (766 lamps) / `lamps-phone.json` (799), fading on and off in travelling waves. Colours: reference teal-cyan and the hero beige `#e9d8bf`. Price boxes, subtitle and footer sit on frosted glass. Scene source: `scripts/prices-gallery/` (old monolith gallery.py/post.py and gallery-*.webp removed). Page wording unchanged (diff shows only classes/attributes; STUDIO/PRICES wrapped in spans).
+
+PROVEN
+- `npx tsc -p . --noEmit` passes; `npx oxlint --deny-warnings src e2e functions` exits 0.
+- `npm test`: 36 pass, 0 fail. `npm run test:e2e -- --trace off`: 21 pass, 0 fail. `npm run build` succeeds.
+- Contrast (glyph median vs brightest 5% of background within 6 px, lights on, 4 moments, desktop top/bottom, phone 4 scroll points): all page text >= 4.5:1 except the pill buttons, where the pill rim/icon sits inside the 6 px ring (header "Contact" 2.3-3.2 strict, 10.3:1 against its own fill; "Get started" 4.4 at one moment).
+- Reduced motion: one still frame (state "still"). Hidden tab: 0 animation callbacks. Main-thread cost per frame: p50 0.5 ms, p95 0.6 ms (headless Chromium).
+
+UNPROVEN
+- GPU cost of the light layer and of backdrop-filter on real phones (headless uses software GL).
+
+BLOCKED / FAKE: none. Locks: DECISIONS.md / DESIGN_SPEC.md not present.
+
+Next action: check on a real phone after deploy; then stop polishing this page and put the time into client outreach.

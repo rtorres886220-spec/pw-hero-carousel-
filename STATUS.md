@@ -859,3 +859,10 @@ UNPROVEN
 
 BLOCKED: real devices not reachable from this environment. FAKE: none. Locks: DECISIONS.md / DESIGN_SPEC.md not in repo.
 Next: owner scrolls to the end on a laptop and a phone.
+
+## 2026-12-13: Contact form copy and options replaced
+- Changed: modal header "New Project Inquiries", headline, intro, price table (Launch Special $150 one-time / Full Website from $397 / Custom Projects project-based); field labels, placeholders, both dropdown lists (`src/utils/inquiry.ts`, also used by the email function), footer "No mailing lists. Just a reply about your project." + "Same-day responses", button "Send Message", confirmation now promises a same-day reply. Direct-email row removed from the modal (not in the supplied copy). e2e test updated to the new labels/options.
+- PROVEN: `tsc --noEmit` 0; `npm run lint` 0; `npm test` 36 pass 0 fail; `npm run test:e2e -- --trace off` 21 pass 0 fail. Playwright screenshots of the open modal at 1440x1000 and 390x844 checked by eye.
+- UNPROVEN: live email delivery with the new option values (needs the deployed function).
+- Locks: DECISIONS.md / DESIGN_SPEC.md not in repo.
+- Next: deploy and send one test inquiry.

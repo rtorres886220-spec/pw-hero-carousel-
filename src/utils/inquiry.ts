@@ -18,18 +18,20 @@ export const INQUIRY_CONSTRAINTS = {
 } as const;
 
 export const ALLOWED_SCOPES = [
-  'Web Design & Art Direction',
-  'Product UI & Design System',
-  'AI & Agentic Product UX',
-  'Visual Identity & Digital System',
-  'Founder & Product Team Retainer',
+  'One-page website',
+  'Full website',
+  'Custom website',
+  'Web application or dashboard',
+  '3D / Interactive experience',
+  'Not sure yet',
 ] as const;
 
 export const ALLOWED_TIMELINES = [
-  'Under 1 Week',
-  '1–2 Weeks',
-  '2–3 Weeks',
-  'Ongoing Retainer',
+  'As soon as possible',
+  'Within 1–2 weeks',
+  'Within 3–4 weeks',
+  'Within 1–2 months',
+  "I'm flexible",
 ] as const;
 
 export const MAX_BODY_BYTES = 16 * 1024;
@@ -80,7 +82,7 @@ export function validateContactForm({
   if (message.trim().length > INQUIRY_CONSTRAINTS.messageMaxLength) {
     return {
       valid: false,
-      error: `Project brief must be ${INQUIRY_CONSTRAINTS.messageMaxLength} characters or fewer.`,
+      error: `Project details must be ${INQUIRY_CONSTRAINTS.messageMaxLength} characters or fewer.`,
     };
   }
   return { valid: true };

@@ -1,6 +1,5 @@
 export const DAYLIGHT_BG = '#e9d8bf';
 export const DARKROOM_BG = '#000000';
-const STUDIO_EMAIL = 'hello@promptworks.studio';
 export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface PortfolioCredit {
@@ -398,18 +397,14 @@ export const NAV_MODAL_DATA: Record<NavModalKey, NavModalInfo> = {
   },
   CONTACT: {
     id: 'CONTACT',
-    label: 'New Business & Commissions',
-    headline: 'Direct desk for web builds, launches, and custom flagships.',
+    label: 'New Project Inquiries',
+    headline: "Tell us what you're looking to build.",
     description:
-      'Reach out to book a Launch Special, scope a Full Website, or discuss a bespoke digital product showcase.',
+      "Whether you need a one-page website, a complete website, or something more custom, we'd like to hear about it. Share a few details below and we'll get back to you to discuss your project.",
     highlights: [
-      { label: 'Launch Turnaround', value: 'Fast-Track Single Page Builds' },
-      { label: 'Starting At', value: '$150 Launch Special' },
-      {
-        label: 'Direct Email',
-        value: STUDIO_EMAIL,
-        href: `mailto:${STUDIO_EMAIL}`,
-      },
+      { label: 'Launch Special', value: '$150 — One-time payment' },
+      { label: 'Full Website', value: 'Starting at $397' },
+      { label: 'Custom Projects', value: 'Project-based pricing' },
     ],
     actionLabel: 'Close Notice',
   },

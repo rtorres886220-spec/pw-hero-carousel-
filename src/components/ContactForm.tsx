@@ -133,9 +133,7 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
           Message received, {name.trim().split(/\s+/)[0]}.
         </h3>
         <p className={`mt-3 ${BODY}`}>
-          Your inquiry about <span className="text-ink">{scope}</span> on a{' '}
-          <span className="text-ink">{timeline}</span> timeline is in. Expect a direct reply
-          within 24–48 hours.
+          We have your project details. Expect a reply the same day.
         </p>
         <div className="mt-7 flex justify-end">
           <PrismaticActionButton label="Back to Site" onClick={onClose} />
@@ -145,7 +143,7 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate aria-label="Start a conversation" className="mt-7">
+    <form onSubmit={handleSubmit} noValidate aria-label="New project inquiry" className="mt-7">
       {/* Honeypot: hidden from people and assistive tech; bots fill it in. */}
       <div aria-hidden="true" className="hidden">
         <label htmlFor={ids.website}>Website</label>
@@ -163,7 +161,7 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label htmlFor={ids.name} className={MONO_SMALL}>
-            Name
+            Your name
           </label>
           <input
             id={ids.name}
@@ -184,7 +182,7 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
         </div>
         <div>
           <label htmlFor={ids.email} className={MONO_SMALL}>
-            Email
+            Email address
           </label>
           <input
             id={ids.email}
@@ -200,7 +198,7 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
               setEmail(e.target.value);
               clearError();
             }}
-            placeholder="you@company.com"
+            placeholder="you@example.com"
             className={`mt-1 ${FIELD}`}
           />
         </div>
@@ -209,7 +207,7 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
       <div className="mt-5 grid grid-cols-1 gap-5">
         <div>
           <label htmlFor={ids.scope} className={MONO_SMALL}>
-            Scope
+            What are you looking to build?
           </label>
           <div className="relative mt-1">
             <select
@@ -231,7 +229,7 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
         </div>
         <div>
           <label htmlFor={ids.timeline} className={MONO_SMALL}>
-            Target timeline
+            When would you like to get started?
           </label>
           <div className="relative mt-1">
             <select
@@ -255,12 +253,12 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
 
       <div className="mt-5">
         <label htmlFor={ids.message} className={MONO_SMALL}>
-          Project brief
+          Tell us a little about your project
         </label>
         <textarea
           id={ids.message}
           name="message"
-          rows={3}
+          rows={4}
           maxLength={3000}
           disabled={submitting}
           value={message}
@@ -268,7 +266,7 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
             setMessage(e.target.value);
             clearError();
           }}
-          placeholder="Goals, links, or a quick hello…"
+          placeholder="What do you have in mind? Share your goals, ideas, or any links that might help us understand your project."
           className={`mt-1 resize-none leading-[1.5] ${FIELD}`}
         />
       </div>
@@ -282,14 +280,17 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
         </p>
       )}
 
-      <div ref={footerRef} className="mt-7 scroll-mb-7 md:scroll-mb-9 flex flex-wrap items-center justify-between gap-4">
-        <span className={MONO_SMALL}>No spam. No mailing list.</span>
-        <PrismaticActionButton
-          type="submit"
-          label={submitting ? 'Sending…' : 'Send Inquiry'}
-          icon="mail"
-          disabled={submitting}
-        />
+      <div ref={footerRef} className="mt-7 scroll-mb-7 md:scroll-mb-9">
+        <p className={MONO_SMALL}>No mailing lists. Just a reply about your project.</p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+          <span className={MONO_SMALL}>Same-day responses</span>
+          <PrismaticActionButton
+            type="submit"
+            label={submitting ? 'Sending…' : 'Send Message'}
+            icon="mail"
+            disabled={submitting}
+          />
+        </div>
       </div>
     </form>
   );

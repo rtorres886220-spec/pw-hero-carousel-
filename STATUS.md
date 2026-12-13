@@ -806,3 +806,11 @@ Next action: check on a real phone after deploy; then stop polishing this page a
 - UNPROVEN: phone layout not screenshotted.
 - Locks touched: none. The earlier note asking for a glossy lacquer reflection backdrop is overridden by the owner's request to remove all grey.
 - Next: check on a phone.
+
+## 2026-12-13: Prices backdrop, 4D Clifford torus
+- Built: `src/components/CliffordTorus.tsx` (WebGL2) replaces the lamps in `GalleryBackdrop.tsx`. 400 loops x 127 segments = 50,800 line segments on (cos u, sin u, cos v, sin v)/sqrt2; 4D simplex noise (ripple 0.17 of radius) in the vertex shader; XW and YZ rotation about 12 and 10 deg/s; 4D eye distance 2.6, then 3D perspective; additive blend, stroke #3A55AD at alpha 0.125. Centred, sized to about 0.36 of viewport height as the radius.
+- PROVEN: `tsc --noEmit` exit 0; `npm run lint` exit 0; `npm test` 36 pass 0 fail; `npm run test:e2e -- --trace off` 21 pass 0 fail. Playwright (swiftshader) screenshots of the torus alone at t = 0, 4, 8, 12, 16, 20 s and of the real page at 1440x900 and 390x844. Worst text contrast over 10 time points (backdrop with text hidden, 97th percentile background luminance in each text box, desktop top/bottom, phone 0/50/100% scroll): desktop 7.24:1, phone 4.62:1 ("Back to home"); gradient-filled title text not measured.
+- UNPROVEN: match to the reference video's measured sizes (hourglass height 60%, flare 38% of width, waist ratio 1.5x); only the overall scale was set from them. GPU cost on real phones (headless uses software GL). Safari/iOS.
+- FAKE/estimated: DIST4 2.6, CAM3 4.2, ripple 0.17, noise frequency, rotation rates (spec marked these as estimates).
+- Locks: DECISIONS.md / DESIGN_SPEC.md not in repo. `WaveLights.tsx`, `lamps-*.json` are now unused; kept for easy revert.
+- Next: owner reviews the screenshots and says whether this is the Prices backdrop they meant; then push.

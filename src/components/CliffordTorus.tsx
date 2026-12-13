@@ -105,9 +105,9 @@ const float DIST4 = 2.6;      // 4D eye distance from the origin along W
 const float CAM3 = 4.2;       // 3D camera distance along the depth axis
 const float RIPPLE = 0.17;    // swell, as a share of the torus radius
 const float NOISE_FREQ = 0.8;
-const float BANDS = 7.0;      // rings crowd into this many bands
+const float BANDS = 5.0;      // rings crowd into this many bands
 const float BAND_PULL = 0.97; // 0 = even spacing, near 1 = tight bands, black gaps
-const float BRISTLE = 0.055;  // bristle half-length on the unit 4D sphere
+const float BRISTLE = 0.045;  // bristle half-length on the unit 4D sphere
 const float SLANT = 0.035;    // radians of u a bristle leans over its length
 
 void main() {
@@ -153,7 +153,10 @@ void main() {
   gl_Position.y = -gl_Position.y;
   // near bristles burn brighter; most are dim, a few catch the light
   float depth = clamp(0.55 + 0.45 * (k4 * k3 - 0.9) * 1.6, 0.25, 1.35);
-  vShade = depth * (0.1 + 3.2 * hs * hs * hs * hs);
+  // arcs of each ring fade out where the slow noise dips, so bands break up into
+  // fragments; within an arc only a few bristles catch the light
+  float cover = 0.08 + 0.92 * smoothstep(-0.2, 0.35, n2);
+  vShade = depth * cover * (0.05 + 3.6 * pow(hs, 5.0));
 }`;
 
 const FRAG = `#version 300 es
@@ -339,7 +342,7 @@ export default function CliffordTorus() {
       gl.uniform1f(uTime, t);
       // about 12 and 10 degrees per second: a full turn in roughly 30 s
       gl.uniform2f(uRot, 0.21 * t + 0.35, 0.175 * t + 0.9);
-      gl.uniform1f(uAlpha, 0.07 * (0.85 + 0.15 * dpr) * ease);
+      gl.uniform1f(uAlpha, 0.05 * (0.85 + 0.15 * dpr) * ease);
       gl.drawArrays(gl.LINES, 0, vertexCount);
     };
 

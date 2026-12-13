@@ -814,3 +814,10 @@ Next action: check on a real phone after deploy; then stop polishing this page a
 - FAKE/estimated: DIST4 2.6, CAM3 4.2, ripple 0.17, noise frequency, rotation rates (spec marked these as estimates).
 - Locks: DECISIONS.md / DESIGN_SPEC.md not in repo. `WaveLights.tsx`, `lamps-*.json` are now unused; kept for easy revert.
 - Next: owner reviews the screenshots and says whether this is the Prices backdrop they meant; then push.
+
+## 2026-12-13: Torus backdrop, bristles then sparser and darker
+- Built: each of the 400 rings is 127 separate slanted bristles (50,800 segments, no longer chained into loops); 5 bands (BAND_PULL 0.97), bristle half-length 0.045, per-bristle brightness `pow(h,5)`, arcs fade out where slow noise dips, alpha 0.05, 36 grey dust dots.
+- PROVEN: `tsc --noEmit` 0; `npm run lint` 0; `npm test` 36 pass 0 fail; `npm run test:e2e -- --trace off` 21 pass 0 fail. Fixed-timestep Playwright (swiftshader) frames at t = 4, 8, 12, 16 s, a 14 s clip, and page stills at 1440x900 and 390x844.
+- UNPROVEN: match to the owner's recording (judged by eye only); text contrast after this change (not re-measured; the backdrop is darker than the version measured on 2026-12-13, worst case then desktop 7.24:1, phone 4.62:1); GPU cost on real phones (3 noise lookups x ~101,600 vertices per frame).
+- Known weak point: on the Prices page the frosted panels hide most of the torus; it only shows faintly above and between the cards.
+- Next: owner reviews the clip; if the backdrop should be seen, enlarge or offset it, or move it to a page without panels.

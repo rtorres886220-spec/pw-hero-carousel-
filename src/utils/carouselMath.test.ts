@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CARD_SCROLL_VIEWPORTS,
+  END_SCROLL_VIEWPORTS,
   HERO_CAP_HEIGHT_RATIO,
   HERO_TRANSITION_VIEWPORTS,
   applyCardDwellCurve,
@@ -43,9 +44,11 @@ test('clampProgress keeps progress within [0, cardCount - 1]', () => {
 test('computeInitialTrackHeightVh derives height dynamically from card count', () => {
   assert.equal(
     computeInitialTrackHeightVh(8),
-    Math.round((1 + HERO_TRANSITION_VIEWPORTS + 7 * CARD_SCROLL_VIEWPORTS) * 100)
+    Math.round(
+      (1 + HERO_TRANSITION_VIEWPORTS + 7 * CARD_SCROLL_VIEWPORTS + END_SCROLL_VIEWPORTS) * 100
+    )
   );
-  assert.equal(computeInitialTrackHeightVh(1), 295);
+  assert.equal(computeInitialTrackHeightVh(1), 390);
 });
 
 test('applyCardDwellCurve eases each card into place with no frozen stretch, and inverts accurately', () => {
@@ -88,8 +91,10 @@ test('resolveDarkroomSnapStep carries on in the scroll direction and only pulls 
   assert.equal(resolveDarkroomSnapStep(at(1) - 20, at(4), metrics, cards), 1);
   // ...and one that ends well past it carries on
   assert.equal(resolveDarkroomSnapStep(at(3) + 200, at(1), metrics, cards), 4);
-  // Never past either end of the stack
-  assert.equal(resolveDarkroomSnapStep(at(5) + 300, at(5), metrics, cards), 5);
+  // From the last card, a scroll on settles on the closing button; never past it
+  assert.equal(resolveDarkroomSnapStep(at(5) + 300, at(5), metrics, cards), 6);
+  assert.equal(resolveDarkroomSnapStep(at(6) + 300, at(6), metrics, cards), 6);
+  assert.equal(resolveDarkroomSnapStep(at(6) - 100, at(6), metrics, cards), 5);
   assert.equal(resolveDarkroomSnapStep(at(0), at(0), metrics, cards), 0);
 
   // Coming in from the hero lands on the nearest card
@@ -175,7 +180,7 @@ test('unified native scroll timeline maps the hero transition and every card con
   assert.equal(metrics.stackScrollPx, 7 * metrics.cardSpanPx);
   assert.equal(
     metrics.totalTrackHeightPx,
-    900 + metrics.heroTransitionPx + metrics.stackScrollPx
+    900 + metrics.heroTransitionPx + metrics.stackScrollPx + metrics.endScrollPx
   );
 
   const sectionTop = 120;
@@ -226,6 +231,19 @@ test('unified native scroll timeline maps the hero transition and every card con
   assert.equal(pastEnd.heroT, 1);
   assert.equal(pastEnd.stackT, 1);
   assert.equal(pastEnd.cardProgress, 0);
+  assert.equal(pastEnd.endT, 1);
+
+  // The last card holds still while it turns into the closing button
+  const lastCardY = mapCardIndexToScrollY(0, sectionTop, metrics, 8);
+  assert.equal(mapScrollYToTimeline(lastCardY, sectionTop, metrics, 8).endT, 0);
+  const halfway = mapScrollYToTimeline(
+    lastCardY + metrics.endScrollPx / 2,
+    sectionTop,
+    metrics,
+    8
+  );
+  assert.equal(halfway.cardProgress, 0);
+  assert.ok(Math.abs(halfway.endT - 0.5) < 1e-9);
 });
 
 test('computeHeroWingCardTransform places flanking square cards flush edge-to-edge at rest', () => {

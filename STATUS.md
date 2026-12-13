@@ -832,6 +832,34 @@ Next action: check on a real phone after deploy; then stop polishing this page a
 - Locks: DECISIONS.md / DESIGN_SPEC.md not in repo.
 - Next: owner reviews side-by-side video; check on a real phone.
 
+## 2026-12-13: Completeness audit (read-only, no code changed)
+- PROVEN: CI on `main` passes (GitHub check runs: "Cloudflare Pages" success, "check" success). Every page in the README exists: hero, darkroom stack, case-study drawer, prices, contact form, 5 showcase pages, robots.txt, sitemap.xml, og-image, favicon.
+- Still open: contact window copy (`studioData.ts:401-407`: "Starting At: $150 Launch Special", "Fast-Track", "bespoke digital product showcase") was left out of the owner's word-for-word prices copy pass. No privacy note next to the contact form, which collects name and email. Showcase pages never reviewed (Sidekick scrolls sideways on phones, Material's price table is cut off). Client and portfolio claims (finding 57) not verified. Older audit findings still listed open: 13-21, 24, 29, 31, 33, 40, 52-61.
+- UNPROVEN: that the contact form sends mail in production (needs `RESEND_API_KEY` and `INQUIRY_TO_EMAIL` on Pages). Every round's real-phone check (iOS Safari, Android Chrome).
+- BLOCKED: promptworkstudio.com (proxy 403 here). A normal browser can open it.
+- FAKE: none. Locks: DECISIONS.md / DESIGN_SPEC.md not in repo.
+- Next: send one real inquiry through the live form from a phone.
+
+## 2026-12-13: Closing Contact button at the end of the darkroom
+Built from the owner's four reference frames (pill with silver hairline rim, black disc with a thin moving ring of light). "Home" became "Contact" and the house became an envelope. It opens the Contact window.
+
+- Transition, all driven by scroll (it plays backwards when scrolling up): past the last card (Sidekick) there is one more scroll step. The name under the card fades. The card draws in to a capsule where it stands, leaning back and righting itself while its picture goes dark. Light runs along the new rim outward from the ring end, with a bright leading edge. A spark lights the ring clockwise from the top. Then the envelope and the word come in. The settle snaps onto the button like any card.
+- Ring colours were read off the reference frames every 15deg (`.closing-ring-a` = frame 1, `.closing-ring-b` = frame 2). The two layers turn opposite ways and trade strength, so the colours shift and the dark gaps travel. Not a 3D object: the depth comes from lighting (top-lit body, recessed disc, light spilling inward from the ring, glint on the top straight, floor reflection) plus the darkroom's existing mouse tilt.
+- Size: 84px tall on desktop (238px wide), 58px on phones (165px wide).
+- Files: `src/components/ClosingContactButton.tsx` (new), `src/components/StudioHero.tsx`, `src/utils/carouselMath.ts` (`END_SCROLL_VIEWPORTS`, `endT`, one extra snap step), `src/index.css` (`.closing-*`), tests.
+
+PROVEN
+- `npx tsc --noEmit` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 22 pass, 0 fail. The new e2e test covers: the card is visible and the button absent at the last card; one wheel notch settles at the page end on the button; the card is hidden; the button is focusable, centred within 1px on the card's box and at least 58px tall; clicking opens the Contact dialog; one notch back restores the card.
+- Playwright frames at 1440x900 and 390x844 with no console errors. Clicking the button opened the "New Business & Commissions" dialog.
+
+UNPROVEN
+- Real iOS Safari / Android Chrome. Main risks: CSS masks using `calc(var())` inside gradient stops, and `mix-blend-mode` on the ring.
+- How the transition feels on a real trackpad or phone swipe (judged only from frames here).
+- Owner approval of the look.
+
+BLOCKED: real devices not reachable from this environment. FAKE: none. Locks: DECISIONS.md / DESIGN_SPEC.md not in repo.
+Next: owner scrolls to the end on a laptop and a phone.
+
 ## 2026-12-13: Contact form copy and options replaced
 - Changed: modal header "New Project Inquiries", headline, intro, price table (Launch Special $150 one-time / Full Website from $397 / Custom Projects project-based); field labels, placeholders, both dropdown lists (`src/utils/inquiry.ts`, also used by the email function), footer "No mailing lists. Just a reply about your project." + "Same-day responses", button "Send Message", confirmation now promises a same-day reply. Direct-email row removed from the modal (not in the supplied copy). e2e test updated to the new labels/options.
 - PROVEN: `tsc --noEmit` 0; `npm run lint` 0; `npm test` 36 pass 0 fail; `npm run test:e2e -- --trace off` 21 pass 0 fail. Playwright screenshots of the open modal at 1440x1000 and 390x844 checked by eye.

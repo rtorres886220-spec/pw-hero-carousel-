@@ -633,3 +633,414 @@ html {
     background-color: rgba(12, 11, 10, 0.88);
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Closing button: the last darkroom card turns into it (ClosingContactButton).
+   Colours sampled from the owner's four reference frames: near-black body
+   #0a0a0a -> #060606, light grey hairline rim, black disc, thin ring of
+   moving light (indigo, sky blue, mint, silver-white, amber, copper) with
+   dark gaps that travel, silver icon, #e2e3e3 word.
+   --pill-h / --pill-u (1/100 of the height) are set on .closing-deck.
+   --rim, --ring, --spark, --word (0..1) are set per frame by scroll.
+   --------------------------------------------------------------------------- */
+
+/* While the button is showing, the real last card hides; the button
+   starts as an exact copy of it. */
+.stack-end-handoff > button:first-child {
+  visibility: hidden !important;
+}
+
+.closing-pill {
+  position: absolute;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transform-origin: 50% 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.closing-pill-live {
+  will-change: width, height, transform;
+}
+
+.closing-pill-live:focus-visible .closing-pill-rim {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.95),
+    0 0 0 3px rgba(255, 255, 255, 0.28);
+}
+
+.closing-card,
+.closing-pill-body,
+.closing-pill-face,
+.closing-pill-rim,
+.closing-pill-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.closing-card {
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+/* Lit from above: a touch lighter along the top, darkest at the floor */
+.closing-pill-body {
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.035), transparent 60%),
+    linear-gradient(180deg, #121213 0%, #0a0a0a 42%, #060606 100%);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.9);
+}
+
+/* Hairline rim. Light runs along it outward from the ring's end
+   (--rim 0 -> 1), brightest on the top and bottom straights. */
+.closing-pill-rim {
+  box-shadow:
+    inset 0 0 0 1px rgba(214, 214, 220, 0.82),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--rim, 0) * 130% - 30%),
+    transparent calc(var(--rim, 0) * 130%)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--rim, 0) * 130% - 30%),
+    transparent calc(var(--rim, 0) * 130%)
+  );
+  transition: box-shadow 220ms ease-out;
+}
+
+/* The bright front of that light as it runs along the rim */
+.closing-pill-rim-front {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 1),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
+  opacity: var(--rim-front, 0);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent calc(var(--rim, 0) * 130% - 44%),
+    #000 calc(var(--rim, 0) * 130% - 31%),
+    transparent calc(var(--rim, 0) * 130% - 22%)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent calc(var(--rim, 0) * 130% - 44%),
+    #000 calc(var(--rim, 0) * 130% - 31%),
+    transparent calc(var(--rim, 0) * 130% - 22%)
+  );
+}
+
+/* Glint on the top straight, the curve catching the light */
+.closing-pill-sheen {
+  inset: 0 calc(var(--pill-h) * 0.5) auto calc(var(--pill-h) * 0.5);
+  height: 1px;
+  border-radius: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.55) 30%,
+    rgba(255, 255, 255, 0.12) 70%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: calc(var(--rim, 0) * 0.8);
+}
+
+.closing-pill-live:hover .closing-pill-rim {
+  box-shadow:
+    inset 0 0 0 1px rgba(236, 236, 242, 0.95),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.closing-pill-orb {
+  position: absolute;
+  left: calc(var(--pill-u) * 13);
+  top: 50%;
+  width: calc(var(--pill-u) * 74);
+  height: calc(var(--pill-u) * 74);
+  margin-top: calc(var(--pill-u) * -37);
+  border-radius: 50%;
+  opacity: calc(min(1, var(--rim, 0) * 2.5));
+}
+
+/* Black disc, set slightly into the body */
+.closing-orb-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #0b0b0c 0%, #040404 58%, #000 100%);
+  box-shadow:
+    inset 0 calc(var(--pill-u) * 2) calc(var(--pill-u) * 4) rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* The light comes on clockwise from the top (--ring 0 -> 1) */
+.closing-ring-reveal {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  -webkit-mask-image: conic-gradient(#000 calc(var(--ring, 0) * 360deg), transparent 0);
+  mask-image: conic-gradient(#000 calc(var(--ring, 0) * 360deg), transparent 0);
+}
+
+.closing-ring-line,
+.closing-ring-spill {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* The ring: a thin line at the disc's edge. The reference was read from a
+   small capture, where the line's colour is mixed with the black around it;
+   the lift brings it back to the line's own strength. */
+.closing-ring-line {
+  filter: saturate(1.35) brightness(1.55);
+  -webkit-mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - var(--pill-u) * 4.4),
+    #000 calc(100% - var(--pill-u) * 3.6),
+    #000 calc(100% - var(--pill-u) * 0.9),
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - var(--pill-u) * 4.4),
+    #000 calc(100% - var(--pill-u) * 3.6),
+    #000 calc(100% - var(--pill-u) * 0.9),
+    transparent 100%
+  );
+}
+
+/* Its light falling inward on the disc, so the ring reads as lit, not drawn */
+.closing-ring-spill {
+  opacity: 0.3;
+  -webkit-mask-image: radial-gradient(
+    closest-side,
+    transparent 62%,
+    rgba(0, 0, 0, 0.55) 86%,
+    #000 calc(100% - var(--pill-u) * 3.6),
+    transparent calc(100% - var(--pill-u) * 3)
+  );
+  mask-image: radial-gradient(
+    closest-side,
+    transparent 62%,
+    rgba(0, 0, 0, 0.55) 86%,
+    #000 calc(100% - var(--pill-u) * 3.6),
+    transparent calc(100% - var(--pill-u) * 3)
+  );
+}
+
+.closing-ring-a,
+.closing-ring-b {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* Frame 1 of the reference, read around the ring every 15deg */
+.closing-ring-a {
+  background: conic-gradient(
+    from 0deg,
+    #2525aa 0deg,
+    #5482b7 15deg,
+    #93c188 30deg,
+    #959c9e 45deg,
+    #c3c6c4 60deg,
+    #c9c5c1 75deg,
+    #adadad 90deg,
+    #564a64 105deg,
+    rgba(0, 0, 0, 0) 120deg,
+    #3e352f 135deg,
+    #787064 150deg,
+    #603d28 165deg,
+    #3b2414 180deg,
+    rgba(0, 0, 0, 0) 195deg,
+    #221b98 210deg,
+    #5c716e 225deg,
+    #aaa867 240deg,
+    #997f53 255deg,
+    #8ca463 270deg,
+    #4664a9 285deg,
+    #211b96 300deg,
+    #09043b 315deg,
+    rgba(0, 0, 0, 0) 330deg,
+    #0d092b 345deg,
+    #2525aa 360deg
+  );
+  animation: closing-ring-cw 6.2s linear infinite, closing-ring-breathe-a 8s ease-in-out infinite;
+}
+
+/* Frame 2: copper and amber with a blue arc, turning the other way */
+.closing-ring-b {
+  background: conic-gradient(
+    from 0deg,
+    rgba(0, 0, 0, 0) 0deg,
+    #3f1e10 15deg,
+    #4f2615 30deg,
+    #2e1b10 45deg,
+    #331505 60deg,
+    #50311a 75deg,
+    #826e50 90deg,
+    #756a57 105deg,
+    #807864 120deg,
+    #413023 135deg,
+    rgba(0, 0, 0, 0) 158deg,
+    #141262 180deg,
+    #293987 195deg,
+    #2f4397 210deg,
+    #261b6e 225deg,
+    rgba(0, 0, 0, 0) 248deg,
+    #361303 270deg,
+    #56361d 285deg,
+    #915f38 300deg,
+    #956a3b 315deg,
+    #90542d 330deg,
+    #4e2411 345deg,
+    rgba(0, 0, 0, 0) 360deg
+  );
+  mix-blend-mode: screen;
+  animation: closing-ring-ccw 9.6s linear infinite, closing-ring-breathe-b 8s ease-in-out infinite;
+}
+
+@keyframes closing-ring-cw {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes closing-ring-ccw {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* The two lights trade places (as frames 1 and 2 of the reference do), so
+   the colours shift and the dark gaps travel instead of a steady rainbow */
+@keyframes closing-ring-breathe-a {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.12;
+  }
+}
+
+@keyframes closing-ring-breathe-b {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* The point of light that leads the ring on as it lights up */
+.closing-ring-spark-arm {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform: rotate(calc(var(--ring, 0) * 360deg));
+  opacity: var(--spark, 0);
+}
+
+.closing-ring-spark {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--pill-u) * 2.25);
+  width: calc(var(--pill-u) * 12);
+  height: calc(var(--pill-u) * 12);
+  margin: calc(var(--pill-u) * -6) 0 0 calc(var(--pill-u) * -6);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(214, 226, 255, 0.85) 16%,
+    rgba(84, 130, 183, 0.35) 40%,
+    rgba(84, 130, 183, 0) 70%
+  );
+}
+
+.closing-orb-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--pill-u) * 34);
+  height: calc(var(--pill-u) * 34);
+  margin: calc(var(--pill-u) * -17) 0 0 calc(var(--pill-u) * -17);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
+  opacity: var(--word, 0);
+  transform: scale(calc(0.86 + var(--word, 0) * 0.14));
+}
+
+.closing-pill-label {
+  position: absolute;
+  left: calc(var(--pill-u) * 121);
+  top: 50%;
+  font-family: var(--font-sans);
+  font-size: calc(var(--pill-h) * 0.31);
+  font-weight: 400;
+  font-variation-settings: 'wght' 400;
+  line-height: 1;
+  letter-spacing: calc(0.01em + (1 - var(--word, 0)) * 0.14em);
+  white-space: nowrap;
+  color: #e2e3e3;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7);
+  opacity: var(--word, 0);
+  transform: translate3d(calc((1 - var(--word, 0)) * var(--pill-u) * -10), -52%, 0);
+  pointer-events: none;
+  transition: color 220ms ease-out;
+}
+
+.closing-pill-live:hover .closing-pill-label {
+  color: #ffffff;
+}
+
+/* Only measures the word's width; never seen */
+.closing-pill-sizer {
+  visibility: hidden;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transform: none;
+}
+
+/* Floor reflection: the finished button mirrored on the darkroom floor */
+.closing-pill-mirror {
+  width: var(--pill-w);
+  height: var(--pill-h);
+  left: calc(50% - var(--pill-w) / 2);
+  top: calc(50% + var(--pill-h) / 2 + 4px);
+  border-radius: calc(var(--pill-h) / 2);
+  transform: scaleY(-1);
+  pointer-events: none;
+  cursor: default;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.16) 0%, transparent 55%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.16) 0%, transparent 55%);
+}
+
+.page-hidden .closing-ring-a,
+.page-hidden .closing-ring-b {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .closing-ring-a,
+  .closing-ring-b {
+    animation: none;
+  }
+}

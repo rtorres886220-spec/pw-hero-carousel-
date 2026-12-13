@@ -1183,3 +1183,59 @@ test('on a phone, one short swipe in the darkroom moves to the next card', async
   assert.equal(await waitForRest(page), stops[1], 'swipe back down the page');
   await context.close();
 });
+
+test('past the last card, the card turns into the closing Contact button, and back', async () => {
+  const page = await openPage();
+  const stops = await darkroomCardStops(page);
+  await scrollToCard(page, 0);
+  await page.mouse.move(DESKTOP.width / 2, DESKTOP.height / 2);
+
+  // At the last card the button is not there and the card is
+  const atCard = await page.evaluate(() => ({
+    card: getComputedStyle(document.querySelector('#field-notes-carousel button')!).visibility,
+    deck: getComputedStyle(document.querySelector('.closing-deck')!).display,
+  }));
+  assert.deepEqual(atCard, { card: 'visible', deck: 'none' });
+
+  // One notch on settles at the end of the page, on the button
+  await page.mouse.wheel(0, 100);
+  const endY = await waitForRest(page);
+  const maxY = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  assert.equal(endY, maxY);
+  const atEnd = await page.evaluate(() => {
+    const b = document.querySelector<HTMLButtonElement>('.closing-pill-live')!;
+    const r = b.getBoundingClientRect();
+    const deck = document.querySelector('.closing-deck')!.getBoundingClientRect();
+    return {
+      card: getComputedStyle(document.querySelector('#field-notes-carousel button')!).visibility,
+      tab: b.tabIndex,
+      hidden: b.getAttribute('aria-hidden'),
+      centreOffsetX: Math.abs(r.x + r.width / 2 - innerWidth / 2),
+      // It sits where the card was: centred on the card's box
+      centreOffsetY: Math.abs(r.y + r.height / 2 - (deck.y + deck.height / 2)),
+      height: r.height,
+    };
+  });
+  assert.equal(atEnd.card, 'hidden');
+  assert.equal(atEnd.tab, 0);
+  assert.equal(atEnd.hidden, null);
+  assert.ok(atEnd.centreOffsetX < 1, `button off centre by ${atEnd.centreOffsetX}px`);
+  assert.ok(atEnd.centreOffsetY < 1, `button off the card's centre by ${atEnd.centreOffsetY}px`);
+  assert.ok(atEnd.height >= 58, `button only ${atEnd.height}px tall`);
+
+  // It opens the Contact window
+  await page.click('.closing-pill-live');
+  await page.waitForSelector('[role="dialog"]');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+
+  // One notch back turns it into the last card again
+  await page.mouse.wheel(0, -100);
+  assert.equal(await waitForRest(page), stops[stops.length - 1]);
+  const back = await page.evaluate(() => ({
+    card: getComputedStyle(document.querySelector('#field-notes-carousel button')!).visibility,
+    deck: getComputedStyle(document.querySelector('.closing-deck')!).display,
+  }));
+  assert.deepEqual(back, { card: 'visible', deck: 'none' });
+  await page.context().close();
+});

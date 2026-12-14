@@ -2,6 +2,15 @@
 
 Branch `claude/serene-brahmagupta-dacou1`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 
+## Round 26: no boxes on small text, near-clear price tiers (2026-12-14)
+
+- **`src/components/PricesPage.tsx`**: removed `glass-plaque` from the intro line and the footer text. Both now sit on the backdrop with a soft dark text-shadow.
+- **`src/index.css`**: deleted the unused `.glass-plaque` rules. `.glass-panel` tint 0.36 → 0.07, blur 20px → 6px, shadows lighter. Featured panel the same.
+
+PROVEN: `npx tsc --noEmit` clean; screenshots at 1440×900 and 390×844 show no boxes behind small text and see-through tiers.
+UNPROVEN: contrast of card text against the brightest moments of the 30 s torus loop (only one frame checked).
+Locks touched: none (no DECISIONS.md / DESIGN_SPEC.md). Next: watch the loop at its brightest frame and add a faint tint back if text suffers.
+
 ## Round 25: 30 s shape loop and see-through price cards
 
 The prices torus now runs a 30 s loop. It ends exactly where it began, which the owner approved from the preview clip.

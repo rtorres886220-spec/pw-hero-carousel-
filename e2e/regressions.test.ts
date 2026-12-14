@@ -319,8 +319,8 @@ test('hero keeps the desktop header and side-by-side columns (one-row header wit
     const isPhone = vp.width < 600;
     assert.equal(
       report.navCount,
-      isPhone ? 3 : 7,
-      `expected ${isPhone ? 3 : 7} header items at ${vp.width}x${vp.height}`
+      isPhone ? 3 : 6,
+      `expected ${isPhone ? 3 : 6} header items at ${vp.width}x${vp.height}`
     );
     const noOverlapInRow = (row: typeof report.navRects, label: string) => {
       for (let i = 0; i < row.length; i += 1) {
@@ -366,7 +366,7 @@ test('hero keeps the desktop header and side-by-side columns (one-row header wit
         `body copy ${report.bodyFontPx}px < 14px at ${vp.width}x${vp.height}`
       );
     } else {
-      // All 7 header items aligned on one horizontal row with no overlap
+      // All 6 header items aligned on one horizontal row with no overlap
       noOverlapInRow(report.navRects, 'the header row');
 
       // Two-column hero stays side-by-side
@@ -790,7 +790,7 @@ test('the contact form shows the server reason when it is rate limited', async (
   const dialog = page.locator('[role="dialog"]');
   await dialog.getByLabel('Name').fill('Ada');
   await dialog.getByLabel('Email').fill('ada@example.com');
-  await dialog.getByRole('button', { name: 'Send Inquiry' }).click();
+  await dialog.getByRole('button', { name: 'Send Message' }).click();
   await dialog.getByText('Too many inquiries sent recently.', { exact: false }).waitFor();
   await page.context().close();
 });
@@ -1255,5 +1255,41 @@ test('past the last card, the card turns into the closing Contact button, and ba
     deck: getComputedStyle(document.querySelector('.closing-deck')!).display,
   }));
   assert.deepEqual(back, { card: 'visible', deck: 'none' });
+  await page.context().close();
+});
+
+test('a case study shows the studio name on the right of its top bar, Close on the left', async () => {
+  for (const viewport of [DESKTOP, { width: 390, height: 844 }]) {
+    const page = await openPage(viewport);
+    const project = WORK_PROJECTS[0];
+    const cardIndex = FIELD_NOTE_CARDS.findIndex((c) => c.projectId === project.id);
+    await scrollToCard(page, cardIndex);
+    await page
+      .locator(`#field-notes-carousel button[aria-label$="${project.title}"]`)
+      .click();
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor();
+    const bar = await page.evaluate(() => {
+      const d = document.querySelector('[role="dialog"]')!;
+      const brand = d.querySelector('button[aria-label="Back to Showcase"]')!.getBoundingClientRect();
+      const close = Array.from(d.querySelectorAll('button')).find((b) => b.textContent?.includes('Close'))!.getBoundingClientRect();
+      return { brandRight: brand.right, closeLeft: close.left, width: innerWidth };
+    });
+    assert.ok(bar.brandRight > bar.width * 0.85, `studio name ends at ${bar.brandRight} of ${bar.width}`);
+    assert.ok(bar.closeLeft < bar.width * 0.15, `Close starts at ${bar.closeLeft} of ${bar.width}`);
+    await page.context().close();
+  }
+});
+
+test('the header lists Studio, Prices, Services and Gallery, and Gallery is not marked current on the prices page', async () => {
+  const page = await openPage();
+  const links = await page.locator('nav[aria-label="Primary Navigation"] button').allInnerTexts();
+  assert.deepEqual(links, ['STUDIO', 'SERVICES', 'GALLERY']);
+  await page.click('button:has-text("PRICES")');
+  await page.waitForSelector('#prices-page');
+  const underlined = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('nav[aria-label="Primary Navigation"] button span span[aria-hidden="true"]')).length
+  );
+  assert.equal(underlined, 0);
   await page.context().close();
 });

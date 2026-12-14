@@ -138,7 +138,7 @@ export default function StudioHeader({
         </button>
       </div>
 
-      {/* Phones have no centre nav: STUDIO / TALENTS / SERVICES / GALLERY are desktop-only. */}
+      {/* Phones have no centre nav: STUDIO / SERVICES / GALLERY are desktop-only. */}
       {!isPhoneLayout && (
         <nav
           aria-label="Primary Navigation"
@@ -146,7 +146,9 @@ export default function StudioHeader({
           style={{ gap: `${navGapPx}px`, fontSize: `${linkFontPx}px` }}
         >
           {NAV_LINKS.filter((link) => link !== 'PRICES').map((link) => {
-            const isGalleryActive = isDark && link === 'GALLERY';
+            // Gallery is where the visitor is once the home page turns dark
+            const isGalleryActive =
+              isDark && activeView === 'hero' && link === 'GALLERY';
             return (
               <button
                 key={link}

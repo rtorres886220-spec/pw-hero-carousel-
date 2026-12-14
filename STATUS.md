@@ -1,6 +1,149 @@
-# Status: codebase audit and contact form fix (2026-12-13)
+# Status: torus → tornado → smoke ring loop, clearer price cards (2026-12-14)
 
-Branch `claude/nifty-turing-51rreq`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+Branch `claude/serene-brahmagupta-dacou1`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 25: 30 s shape loop and see-through price cards
+
+The prices torus now runs a 30 s loop. It ends exactly where it began, which the owner approved from the preview clip.
+
+| Time | Shape |
+|---|---|
+| 0–3 s | Torus |
+| 3–6 s | Morphs to the woven tornado |
+| 6–13 s | Woven tornado |
+| 13–16 s | Morphs to the smoke ring |
+| 16–21 s | Smoke ring |
+| 21–25 s | Morphs back to the torus |
+| 25–30 s | Torus |
+
+Changes:
+- **`src/utils/torusLoop.ts`** (new) holds the loop length, the morph windows, the morph weights and the rotation swing. Unit tests are in `torusLoop.test.ts`.
+- **`src/components/CliffordTorus.tsx`:**
+  - **Same 400 loops:** they now also form the tornado and the ring. In the tornado each loop climbs the funnel and comes down the far side, and the two halves spiral opposite ways, giving the weave. The ring keeps the same turn and rolls round its tube.
+  - **Every time term repeats once per loop:**
+    - noise slides at 2π/30 and drifts round small closed circles
+    - the fur bands slide two places per loop, and their per-band light pick fades across the loop
+    - dust follows the loop too
+    - the shader only receives the time into the current loop
+  - **Changed from Round 24:** XW and YZ now swing ±0.55 rad on the 30 s period, out of phase. Before, the cycles were 57 s and 90 s, so the torus now swings about 2–3x faster.
+  - **Reduced motion** still shows the torus in the upright hourglass pose. It never shows the tornado or the ring.
+- **`src/index.css`:** the price cards are more see-through. The fill alpha went 0.52 → 0.36 (featured card 0.50 → 0.34) and the blur went 26 → 20 px. The fallback for browsers without backdrop-filter is unchanged at 0.88.
+
+### Ledger
+- **PROVEN:**
+  - Commands: `npm run typecheck` exit 0, `npm run lint` exit 0, `npm test` 41/41 pass (5 new), `npm run test:e2e -- --trace off` 25/25 pass.
+  - Seam: the real build at t=30 s and t=60 s, cards hidden, gives a mean pixel difference of 0.0 (scratch `check.cjs`, `real/seam-*.png`).
+  - Canvas reports `running overdraw` on desktop 1440x900 and phone 390x844, and `still overdraw` under reduced motion, with no page errors.
+  - The cards compute `rgba(12, 11, 10, 0.36)` with `blur(20px) saturate(1.4)`. The shape shows faintly through them and the text stays readable (scratch `real/sheet.png`).
+  - Brightness, measured on the scratch preview capture:
+
+    | Shape | p99 | Lit pixels | Reference recording |
+    |---|---|---|---|
+    | Torus | 13–17 | 0.9–1.1% | p99 11–15, lit 0.7–1.0% |
+    | Tornado | ~13 | ~0.8% | |
+    | Smoke ring | up to 20 | up to 1.6% | |
+
+- **UNPROVEN:**
+  - Look and frame rate on a real GPU and on phones; all frames came from software WebGL.
+  - Whether the faster torus swing is acceptable.
+  - The smoke ring runs hotter than the reference.
+  - The morphs between the torus and the other shapes slide straight across rather than twisting.
+- **BLOCKED:** real devices (needs the owner's screen).
+- **FAKE:** none.
+- **Locks touched:** none loaded. This changes the approved Round 24 swing speed.
+- **Next action:** owner checks it on a phone. If the torus feels too busy, move to a 60 s loop. If the ring feels too bright, lower its share of the 0.75 brightness factor.
+
+
+## Round 24: Prices torus look matches the reference recording
+
+Checked the Round 23 torus against the owner's screen recording (15 s, 1811x988). It did not match: Round 23 drew a smooth, evenly lit mesh that filled the screen height and peaked at about #7797CC. The reference is dark fur: short separate hair strokes grouped in bands, black between the bands, and the figure about 55% of the screen height.
+
+Changes, all in `src/components/CliffordTorus.tsx`:
+- **Fur:** light along each loop now gathers into 6 bands that cross every loop and slide along it. Fewer than half the loops light in any one band, and each loop's hairs start and end a little differently. The result is separate short hairs with ragged edges.
+- **Straighter hairs:** fine zig-zag 0.016 → 0.006; pleats 0.04 → 0.03.
+- **Size and flare:** 4D eye distance 1.38 → 2.0 (a firmer flare, not a blow-up); size factor min(vh·0.36, vw·0.5) → min(vh·0.27, vw·0.38).
+- **Colour:** the ramp now tops out at #4A5E92 instead of #8EABD9. Light per line went 0.09 → 0.13, so a single hair still shows.
+- **Rotation:** XW and YZ now swing back and forth instead of spinning. XW is ±0.55 rad on a 57 s cycle; YZ is π/2 ± 0.55 rad on a 90 s cycle. A full turn passes through the face-on view, where the fur closes into a ball, and the reference never shows that. The reduced-motion still is now the upright hourglass at the middle of both swings.
+
+### Ledger
+- **PROVEN** (same capture method for both: virtual clock, software WebGL, 1440x900, content hidden). Measurements:
+
+  | Measure | Ours, at 3 / 6 / 12 / 19 s | Reference, 4 frames |
+  |---|---|---|
+  | Figure size | x 0.30–0.69 of width, y 0.25–0.78 of height | x 0.36–0.66 (f06), y 0.21–0.77 |
+  | Brightest 200 pixels | ~(29–32, 38–43, 73–80) | ~(35–44, 44–56, 75–85) |
+  | 99th percentile | ~15 | 11–15 |
+  | Lit pixels | ~1.0% | ~0.7–1.0% |
+
+  - Script: `stats.py` (scratch). Our frames: `frames/0072, 0144, 0288, 0456`. Reference frames: f03, f06, f10, f14, cropped to drop the taskbar.
+  - Stills across 3–78 s all stay a banded barrel or hourglass (scratch `a6/sheet.png`).
+  - Phone 390x844: the figure fits the width (x 0.06–0.93).
+  - Canvas reports `running overdraw` with no page errors.
+  - `npm run typecheck` exit 0, `npm run lint` exit 0, `npm test` 36/36 pass, `npm run test:e2e -- --trace off` 25/25 pass.
+- **UNPROVEN:**
+  - Look and frame rate on a real GPU and on phones; all frames came from software WebGL.
+  - Whether the narrower swings give enough shape change. The reference shows bigger tilts (diagonal arcs, C shapes) than ours does.
+- **BLOCKED:** real devices (needs the owner's screen).
+- **FAKE:** none.
+- **Locks touched:** none loaded.
+- **Next action:** owner watches `torus-vs-reference.mp4`. If more shape change is wanted, widen the swings toward ±0.7 rad. Past about ±0.9 rad the ball view returns.
+
+
+## Round 23
+
+### Case study window: studio name on the right (`CaseStudyDrawer.tsx`)
+- Card windows only (not the nav windows). Top bar is now Close [ESC] left, "Case Study — n / 6" centred, PromptWorks signature right (as in the site header). The signature still closes the window ("Back to Showcase").
+
+### Phone background matches desktop (`index.css`)
+- Cause: a phones-only override (max-width 599px) used a paler, wider keylight, a weaker shaft and lighter window shadows. Removed; phones now use the desktop gradients and shadow strengths.
+
+### Prices torus: each ribbon moves on its own inside the global morph (`CliffordTorus.tsx`)
+- Same 400 loops x 127 segments (50,800 line segments, no fill). Vertex shader, in order:
+  1. 4D simplex noise read at each vertex's 4D position pushes it along the torus normal (plus a little radially): a broad swell, pleats a few segments long and fine zig-zag teeth about two segments long. Low frequency in u keeps neighbouring loops together; the v phase slides with time so crests travel along each loop.
+  2. XW rotation (about 7 deg/s, carries ribbons through W, inside-out) then YZ rotation (about 4.5 deg/s, the 3D tumble; Z is depth, so it reads as a pitch, not a spin in the screen plane).
+  3. W perspective divide d / (d - w) (d = 1.38) and the 3D camera, in one homogeneous divide.
+- Brightness is overdraw only: each segment adds the same light into a 4x multisampled half-float buffer; a second pass maps the total black -> #0C102B (lone line) -> #344A8A -> #7797CC -> #8EABD9, soft roll-off, never white. The old artificial light bands and hair breaks are gone. Fallback without `EXT_color_buffer_float`: lines drawn straight to the screen in one dark tone.
+- Removed: the fixed camera pitch and per-strand sideways wander.
+
+### Nav windows: accurate content, TALENTS removed (`studioData.ts`, `App.tsx`, `StudioHeader.tsx`)
+- TALENTS removed: it claimed a team of "design directors, creative engineers and motion specialists" that nothing in the repo supports.
+- STUDIO: what the studio builds (from the pricing tiers), its practices (Agentworks, Libra, VidioAi, from the project data), project count. Action goes to the gallery.
+- SERVICES: the three tiers and prices read straight from `PRICING_TIERS`, so they cannot drift. Action opens Prices.
+- GALLERY: the six projects and their tags, read from `WORK_PROJECTS`.
+- Fixed: GALLERY showed as the current page (underlined) on the Prices page.
+
+### Black buttons: same ring light as the closing Contact button (`PrismaticContactButton.tsx`, `index.css`)
+- Every Prismatic button (header Contact, Book Launch Special, price CTAs, modal and case study buttons, form submit) now draws its orb with the closing button's own classes: black disc, the two counter-rotating conic lights (`closing-ring-a/b`, same colours, speeds and breathing), the same line filter and inward spill. Line width set per orb size (`--pill-u` = 2% of the orb). Old prism ring, interference, attenuation and cap styles deleted. Rings still pause while scrolling, while a window is open and in hidden tabs; off with reduced motion.
+
+### Tests
+- e2e header test expects 6 desktop header items (TALENTS gone).
+- New e2e: "a case study shows the studio name on the right of its top bar, Close on the left" (desktop and phone); "the header lists Studio, Prices, Services and Gallery, and Gallery is not marked current on the prices page".
+- Fixed a stale e2e test: "the contact form shows the server reason when it is rate limited" clicked "Send Inquiry", but the button has said "Send Message" since commit 6ae492f. It failed on the unchanged branch too (checked with `git stash`).
+
+### PROVEN
+| Claim | Evidence |
+| --- | --- |
+| Checks green | `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 36 pass, 0 fail; `npm run test:e2e -- --trace off` 25 pass, 0 fail |
+| Phone wall matches desktop | Backdrop alone (content hidden), median RGB: 1440x900 `230,213,188`, 1280x800 `230,213,189`, 390x844 `232,215,191`, 375x667 `232,215,191`. Hero screenshot median before: desktop `229,212,189` vs phone `243,231,211` |
+| Torus renders through the overdraw path, no page errors | Playwright on `vite preview` (SwiftShader WebGL2): canvas `data-state=running data-mode=overdraw`, no page errors; frames at 3–18 s on 1440x900 and 390x844 looked over. Brightest pixel `119,151,204` to `123,155,206` (≈ #7797CC), none white |
+| Card window: name right, Close left; nav windows; button rings; Gallery not underlined on Prices | New e2e tests above; screenshots looked over (desk/phone case study, three nav windows, Book Launch Special / header Contact / closing button at 3x, prices page) |
+
+### UNPROVEN
+- Torus speed and look on a real GPU: tested only in software WebGL, which runs well under 45 fps, so motion was judged from stills a few seconds apart, not live.
+- The float-buffer path on iOS Safari (needs `EXT_color_buffer_float`, Safari 15+). Older browsers use the plain fallback.
+- Frame cost of 4x MSAA half-float at 2x DPR on phones (not profiled).
+
+### BLOCKED
+- Real devices: not reachable from this environment.
+
+### FAKE
+- None. Nav copy is built only from data already in the repo (pricing tiers, project list).
+
+### Locks touched
+- None (no lock files). Repo memory note on the prices backdrop: the earlier hand-tuned light bands are replaced by pure overdraw, at the owner's request.
+
+### Next action
+- Owner watches the prices page live on a real screen and says whether the ribbons move like the reference; tune speeds (`uRot` rates) or ripple sizes (`SWELL`, `PLEAT`, `TEETH`) only.
 
 ## Round 22: codebase audit (20-minute time box)
 

@@ -71,16 +71,6 @@ html {
   }
 }
 
-.animate-prism-orbit {
-  animation: prism-orbit 5.2s linear infinite;
-  will-change: transform;
-}
-
-.animate-prism-orbit-slow {
-  animation: prism-orbit 8.4s linear infinite reverse;
-  will-change: transform;
-}
-
 /* Scroll-linked single-light-source window layers (near moves 1.3x far, down-left) */
 .window-shadow-far {
   transform: translate3d(
@@ -218,23 +208,15 @@ html {
     inset 0 0 0 1px rgba(255, 248, 236, 0.09);
 }
 
-.chrome-paused .animate-prism-orbit,
-.chrome-paused .animate-prism-orbit-slow {
-  animation-play-state: paused;
-  will-change: auto;
-}
-
-/* Pausing prism orbit mid-scroll frees the compositor for scrolling */
-.is-scrolling .animate-prism-orbit,
-.is-scrolling .animate-prism-orbit-slow {
+.chrome-paused .prism-orb .closing-ring-a,
+.chrome-paused .prism-orb .closing-ring-b {
   animation-play-state: paused;
 }
 
-/* Halt all ambient GPU keyframes when the browser tab is backgrounded */
-.page-hidden .animate-prism-orbit,
-.page-hidden .animate-prism-orbit-slow {
+/* Pausing the button rings mid-scroll frees the compositor for scrolling */
+.is-scrolling .prism-orb .closing-ring-a,
+.is-scrolling .prism-orb .closing-ring-b {
   animation-play-state: paused;
-  will-change: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -244,11 +226,6 @@ html {
     --sun-y: 0px;
   }
 
-  .animate-prism-orbit,
-  .animate-prism-orbit-slow {
-    animation: none;
-    will-change: auto;
-  }
 
   .window-shadow-far,
   .window-shadow-near {
@@ -276,40 +253,6 @@ html {
     rgba(205, 182, 150, 0.24) 84%,
     rgba(188, 162, 128, 0.32) 100%
   );
-}
-
-/* Phones: a narrow portrait frame only catches the dim edge of the keylight,
-   so widen it and lift the shaft's warm-shadow tail. The window shadows keep
-   their shape, a touch lighter. Unlayered, so it beats the canvas utilities. */
-@media (max-width: 599px) {
-  .backdrop-paper-keylight {
-    background: radial-gradient(
-      ellipse 125% 80% at 64% 36%,
-      #fbf4e8 0%,
-      #f5ebda 46%,
-      #eee0ca 80%,
-      #e7d6bd 100%
-    );
-  }
-
-  .backdrop-daylight-shaft {
-    background: linear-gradient(
-      226deg,
-      rgba(255, 249, 235, 0.62) 0%,
-      rgba(252, 241, 222, 0.36) 32%,
-      rgba(236, 219, 194, 0.12) 58%,
-      rgba(214, 192, 160, 0.13) 84%,
-      rgba(200, 175, 142, 0.18) 100%
-    );
-  }
-
-  .window-shadow-far {
-    opacity: 0.14;
-  }
-
-  .window-shadow-near {
-    opacity: 0.21;
-  }
 }
 
 /* Seamless 256x256 pre-tiled fine warm oat-linen paper grain */
@@ -377,70 +320,6 @@ html {
     rgba(255, 255, 255, 0.14) 75%,
     rgba(255, 255, 255, 0) 100%
   );
-}
-
-.prism-orb-ring {
-  background: conic-gradient(
-    from 0deg,
-    #c4523b 0deg,
-    #d62b7c 24deg,
-    #e2e4ef 46deg,
-    #6dc3dd 74deg,
-    #67c4b6 100deg,
-    #4a10ab 124deg,
-    #090616 154deg,
-    #1f1448 188deg,
-    #4851cd 218deg,
-    #57a1cb 248deg,
-    #7ec4a8 278deg,
-    #dcd9e6 306deg,
-    #9f573d 334deg,
-    #c4523b 360deg
-  );
-}
-
-.prism-orb-interference {
-  background: conic-gradient(
-    from 135deg,
-    rgba(0, 0, 0, 0) 0deg,
-    rgba(226, 228, 239, 0.78) 22deg,
-    rgba(103, 196, 182, 0.52) 48deg,
-    rgba(74, 16, 171, 0.48) 78deg,
-    rgba(0, 0, 0, 0) 116deg,
-    rgba(0, 0, 0, 0) 196deg,
-    rgba(214, 43, 124, 0.54) 228deg,
-    rgba(196, 82, 59, 0.48) 256deg,
-    rgba(226, 228, 239, 0.72) 284deg,
-    rgba(99, 164, 217, 0.46) 316deg,
-    rgba(0, 0, 0, 0) 350deg,
-    rgba(0, 0, 0, 0) 360deg
-  );
-}
-
-.prism-orb-attenuation {
-  background: conic-gradient(
-    from 0deg,
-    rgba(6, 5, 14, 0) 0deg,
-    rgba(6, 5, 14, 0) 92deg,
-    rgba(6, 5, 14, 0.62) 132deg,
-    rgba(6, 5, 14, 0.68) 176deg,
-    rgba(6, 5, 14, 0.42) 216deg,
-    rgba(6, 5, 14, 0) 262deg,
-    rgba(6, 5, 14, 0) 360deg
-  );
-}
-
-.prism-orb-cap {
-  background: radial-gradient(
-    circle at 40% 30%,
-    #24262c 0%,
-    #101116 52%,
-    #050508 100%
-  );
-  box-shadow:
-    0 0 1.25px rgba(6, 5, 14, 0.75),
-    inset 0 0.75px 0.75px rgba(255, 255, 255, 0.16),
-    inset 0 -1px 1.25px rgba(0, 0, 0, 0.92);
 }
 
 /* Hero headline: satin black brushed steel letters on the sunlit wall.
@@ -531,9 +410,9 @@ html {
   border-radius: 18px;
   background:
     linear-gradient(180deg, rgba(255, 246, 232, 0.075) 0%, rgba(255, 246, 232, 0.018) 30%, rgba(255, 246, 232, 0) 55%),
-    rgba(12, 11, 10, 0.52);
-  -webkit-backdrop-filter: blur(26px) saturate(140%);
-  backdrop-filter: blur(26px) saturate(140%);
+    rgba(12, 11, 10, 0.36);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
   box-shadow:
     inset 0 1px 0 rgba(255, 243, 226, 0.34),
     inset 0 -1px 0 rgba(0, 0, 0, 0.55),
@@ -579,7 +458,7 @@ html {
 .glass-panel--featured {
   background:
     linear-gradient(180deg, rgba(255, 246, 232, 0.11) 0%, rgba(255, 246, 232, 0.03) 30%, rgba(255, 246, 232, 0.008) 55%),
-    rgba(16, 15, 13, 0.5);
+    rgba(16, 15, 13, 0.34);
   box-shadow:
     inset 0 1px 0 rgba(255, 243, 226, 0.5),
     inset 0 -1px 0 rgba(0, 0, 0, 0.55),

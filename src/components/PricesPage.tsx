@@ -63,7 +63,7 @@ export default function PricesPage({
           </h1>
 
           <div className="flex flex-col justify-between sm:items-end gap-3">
-            <p className="glass-plaque max-w-[300px] font-mono text-[10.5px] leading-[1.5] font-light tracking-[0.02em] text-daylight sm:text-right">
+            <p className="max-w-[300px] font-mono text-[10.5px] leading-[1.5] font-light tracking-[0.02em] text-daylight sm:text-right [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
               Three ways to work with us, from a focused one-page website to a
               fully custom digital experience.
             </p>
@@ -158,7 +158,7 @@ export default function PricesPage({
           }}
           className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-[11px] font-light tracking-[0.03em] uppercase text-daylight/90"
         >
-          <div className="glass-plaque flex flex-col gap-1">
+          <div className="flex flex-col gap-1 [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
             <span>Not sure which approach is right for you?</span>
             <span className="normal-case">
               Tell us a little about your project. We&apos;ll help you find the

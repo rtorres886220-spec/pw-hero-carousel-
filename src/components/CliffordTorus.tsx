@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { LOOP_SECONDS, loopTime, morphWeights, swing } from '../utils/torusLoop';
 
 /**
  * The shadow of a 4D Clifford torus, drawn as 400 glowing ribbons.
@@ -30,6 +31,18 @@ import { useEffect, useRef } from 'react';
  * pile up), so it never clips to white. Without float render targets the lines
  * are drawn straight to the screen in one dark tone.
  *
+ * The same 400 loops also re-form into two other shapes, on a 30 s loop that
+ * ends exactly where it began (see utils/torusLoop.ts for the timing):
+ *   - a woven tornado: each loop climbs a funnel and comes down the far side,
+ *     turning the same way all along, so the rising and falling halves spiral
+ *     opposite ways and cross like a basket weave; it spins faster toward the
+ *     tip and the column snakes near the ground;
+ *   - a smoke ring: the funnel squashes flat into a vortex ring; the loops keep
+ *     the funnel's turn round the ring and roll round its tube, so the weave
+ *     carries over; the ring then thickens back into the 4D torus.
+ * Every time term in the shader turns a whole number of times per loop (or
+ * only shows while its shape does), so the loop has no seam.
+ *
  * Draws nothing if WebGL2 is missing, shows one still frame when the visitor has
  * asked for reduced motion, and stops while the tab is hidden.
  */
@@ -38,7 +51,7 @@ const LOOPS = 400;
 const SEGMENTS = 127; // 127 points per loop, closed back to the start
 const DUST = 4;
 const FRAME_MS = 1000 / 45;
-const STILL_TIME = 6; // the moment shown when motion is reduced: the upright hourglass
+const STILL_TIME = 1; // the moment shown when motion is reduced: the torus, posed upright (see draw)
 const INTRO_START = 0.2;
 const INTRO_SECONDS = 2.2;
 
@@ -50,6 +63,10 @@ uniform float uUnit;  // device px for a projected length of 1
 uniform float uTime;
 uniform vec2 uRot;    // XW angle, YZ angle
 uniform vec2 uCenter; // device px
+uniform float uMorph; // tornado weight
+uniform float uRing;  // smoke-ring weight (uMorph + uRing <= 1; both 0 = 4D torus)
+const float LOOP = ${LOOP_SECONDS.toFixed(1)};  // uTime runs 0 .. LOOP, then starts again
+const float OMEGA = 6.2831853 / LOOP; // one turn per loop
 out float vShade;
 
 vec4 mod289(vec4 x){return x - floor(x*(1.0/289.0))*289.0;}
@@ -133,14 +150,15 @@ void main() {
   vec4 n = vec4(cu, su, -cv, -sv) * INV_SQRT2;
 
   // 1. local motion: 4D simplex noise in (u, v) space. The v phase slides with
-  // time, so crests travel along each loop; the field also drifts, so the
-  // pattern keeps changing. Low frequency in u keeps neighbouring loops
+  // time, so crests travel along each loop; the field also drifts round a
+  // small circle that closes each loop, so the pattern keeps changing. Low frequency in u keeps neighbouring loops
   // together; higher frequency in v pleats each one.
-  float va = v - t * 0.21;
-  float vb = v + t * 0.13;
-  float swell = snoise(vec4(cu * 1.1, su * 1.1, cos(va) * 1.1, sin(va) * 1.1) + t * vec4(0.031, -0.024, 0.0, 0.0));
-  float pleat = snoise(vec4(cu * 1.8, su * 1.8, cos(vb) * 4.2, sin(vb) * 4.2) + vec4(0.0, 0.0, 0.0, t * 0.09) + 7.1);
-  float teeth = snoise(vec4(cu * 3.0, su * 3.0, cos(va) * 13.0, sin(va) * 13.0) + vec4(t * 0.05, 0.0, 0.0, 0.0) + 19.3);
+  float va = v - t * OMEGA;
+  float vb = v + t * OMEGA;
+  float lc = cos(t * OMEGA), ls = sin(t * OMEGA);
+  float swell = snoise(vec4(cu * 1.1, su * 1.1, cos(va) * 1.1, sin(va) * 1.1) + 0.15 * vec4(lc, ls, 0.0, 0.0));
+  float pleat = snoise(vec4(cu * 1.8, su * 1.8, cos(vb) * 4.2, sin(vb) * 4.2) + 0.34 * vec4(0.0, 0.0, lc, ls) + 7.1);
+  float teeth = snoise(vec4(cu * 3.0, su * 3.0, cos(va) * 13.0, sin(va) * 13.0) + 0.19 * vec4(ls, 0.0, lc, 0.0) + 19.3);
   p += n * (SWELL * swell + PLEAT * pleat + TEETH * teeth);
   p *= 1.0 + PUFF * swell;
 
@@ -157,7 +175,47 @@ void main() {
   float wc = (CAM3 * (DIST4 - p.w) - p.z * DIST4) / (CAM3 * DIST4);
   vec2 ndcCenter = vec2(uCenter.x / uRes.x * 2.0 - 1.0, 1.0 - uCenter.y / uRes.y * 2.0);
   vec2 perUnit = vec2(2.0 * uUnit / uRes.x, 2.0 * uUnit / uRes.y);
-  gl_Position = vec4(ndcCenter * wc + p.xy * perUnit, 0.0, wc);
+  vec2 torusNdc = ndcCenter + p.xy * perUnit / wc;
+
+  // TORNADO: each loop climbs a funnel and comes back down on the far side.
+  // theta keeps turning the same way while height goes up then down, so the
+  // rising and falling halves spiral opposite ways and cross: a woven funnel.
+  float tri = abs(mod(v / 3.14159265 + 1.0, 2.0) - 1.0);       // 0 -> 1 -> 0 along the loop, straight
+  float yn = mix(tri, 0.5 - 0.5 * cos(v), 0.35);               // softened at the turns
+  float ty = mix(-1.3, 1.2, yn);
+  float rT = 0.04 + 0.8 * pow(yn, 1.6) + 0.06 * smoothstep(0.85, 1.0, yn);
+  float noiseR = 1.0 + 1.1 * SWELL * swell + 1.4 * PLEAT * pleat + 2.0 * TEETH * teeth;
+  rT *= noiseR;
+  // spin: the whole funnel turns, faster toward the tip (t restarts each
+  // loop, so the wind-up toward the tip never builds past one tornado's worth)
+  float thT = u + 2.0 * v + t * 0.55 + t * 1.1 * (1.0 - yn) * (1.0 - yn);
+  float bend = (1.0 - yn) * (1.0 - yn);
+
+  // SMOKE RING: the same loops wrap the tube of a flat vortex ring. They keep
+  // the funnel's u + 2v turn round the ring, and roll round the tube (the
+  // ring's own circulation), so the weave carries over from the tornado.
+  float psi = v - t * 0.9;
+  float tube = 0.25 * (1.0 + 2.0 * (noiseR - 1.0));
+  float rR = 0.82 + tube * cos(psi);
+  float yR = tube * sin(psi) * 1.15;
+  float thR = u + 2.0 * v + t * 0.3;
+
+  float alt = uMorph + uRing;               // 0 = 4D torus
+  float sh = uRing / max(alt, 1e-4);        // 0 tornado .. 1 ring
+  float sm = sh * sh * (3.0 - 2.0 * sh);
+  float th = mix(thT, thR, sm);
+  float rr = mix(rT, rR, sm);
+  float ty2 = mix(ty, yR, sm);
+  vec3 q = vec3(rr * cos(th) + (1.0 - sm) * 0.36 * bend * sin(t * 0.45 + yn * 2.2),
+                ty2,
+                rr * sin(th) + (1.0 - sm) * 0.15 * bend * cos(t * 0.37 + yn * 1.7));
+  // seen from above: a little for the funnel, more for the ring
+  float tilt = mix(0.32, 0.5, sm);
+  q = vec3(q.x, q.y * cos(tilt) - q.z * sin(tilt), q.y * sin(tilt) + q.z * cos(tilt));
+  float twc = (CAM3 - q.z) / CAM3;
+  vec2 altNdc = ndcCenter + q.xy * perUnit / twc;
+
+  gl_Position = vec4(mix(torusNdc, altNdc, alt), 0.0, 1.0);
 
   // 4. fur. Light along each loop gathers into BANDS bands that cross every
   // loop, so each loop shows as short hairs with dark between. The bands ride
@@ -165,17 +223,23 @@ void main() {
   // start, end and shine a little differently, which keeps the edges ragged.
   float h1 = fract(sin(seed * 91.7) * 43758.5453);
   float h2 = fract(sin(seed * 57.3 + 1.7) * 24634.6345);
-  float ph = v * BANDS - t * 0.35 + 1.6 * swell + (seed - 0.5) * 1.2;
+  float ph = v * mix(BANDS, mix(12.0, 20.0, sm), alt) - t * 2.0 * OMEGA * (1.0 + 1.5 * alt) + 1.6 * swell + (seed - 0.5) * mix(1.2, 5.0, alt);
   float band = 0.5 + 0.5 * cos(ph);
   float fur = smoothstep(0.62 + 0.3 * h2, 1.0, band);
   // fewer than half the loops light up in any one band (picked again band by band;
   // the pick changes where a loop is dark), so single hairs stand apart
-  float pick = fract(sin(seed * 113.1 + floor(ph / 6.2831853 + 0.5) * 17.3) * 43758.5453);
-  fur *= smoothstep(0.5, 0.68, pick);
+  // the bands slide two places per loop (while it is the torus), so over the
+  // loop the pick fades across to the one two bands on: the last frame of the
+  // loop matches the first
+  float bi = floor(ph / 6.2831853 + 0.5);
+  float pickA = fract(sin(seed * 113.1 + bi * 17.3) * 43758.5453);
+  float pickB = fract(sin(seed * 113.1 + (bi + 2.0) * 17.3) * 43758.5453);
+  fur *= mix(smoothstep(0.5, 0.68, pickA), smoothstep(0.5, 0.68, pickB), t / LOOP);
   float gain = 0.45 + 0.55 * h1;
   // only the few segments that swing right up to the 4D eye (blown up to many
   // screens wide) fade out
-  vShade = gain * fur * smoothstep(0.12, 0.3, wc);
+  float tipFade = mix(1.0, smoothstep(0.0, 0.14, yn) * (1.0 - 0.45 * smoothstep(0.88, 1.0, yn)), uMorph);
+  vShade = mix(1.0, mix(0.65, 0.75, sm), alt) * gain * fur * smoothstep(0.12, 0.3, mix(wc, 1.0, alt)) * tipFade;
 }`;
 
 // Pass 1 writes plain light (one channel) into the float buffer; the fallback
@@ -222,7 +286,7 @@ float h(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
 void main() {
   float i = float(gl_VertexID);
   vec2 pos = vec2(0.1 + 0.8 * h(i * 1.7 + 0.3), 0.1 + 0.8 * h(i * 3.1 + 7.7));
-  pos += 0.004 * vec2(sin(uTime * 0.1 + i), cos(uTime * 0.13 + i * 2.0));
+  pos += 0.004 * vec2(sin(uTime * 6.2831853 / ${LOOP_SECONDS.toFixed(1)} + i), cos(uTime * 6.2831853 / ${LOOP_SECONDS.toFixed(1)} + i * 2.0));
   gl_Position = vec4(pos * 2.0 - 1.0, 0.0, 1.0);
   gl_PointSize = (2.5 + 3.0 * h(i * 5.3)) * uDpr;
   vA = 0.5 + 0.5 * h(i * 9.1);
@@ -386,7 +450,9 @@ export default function CliffordTorus() {
     const uTime = uni(lines.prog, 'uTime');
     const uRot = uni(lines.prog, 'uRot');
     const uCenter = uni(lines.prog, 'uCenter');
-    const uAlpha = uni(lines.prog, 'uAlpha');
+    const uMorph = uni(lines.prog, 'uMorph');
+    const uRing = uni(lines.prog, 'uRing');
+        const uAlpha = uni(lines.prog, 'uAlpha');
     const uTint = uni(lines.prog, 'uTint');
     const tLight = uni(tone.prog, 'uLight');
     const dDpr = uni(dust.prog, 'uDpr');
@@ -444,15 +510,18 @@ export default function CliffordTorus() {
       gl.blendFunc(gl.ONE, gl.ONE); // additive: overlap glows
       gl.useProgram(lines.prog);
       gl.bindVertexArray(vao);
-      gl.uniform1f(uTime, t);
-      // Both rotations swing to and fro rather than spin: a full XW or YZ turn
-      // passes through the face-on view, where the fur closes into a ball. XW
-      // swings about 32 degrees each way (a 57 s cycle) and the YZ tumble about
-      // 32 degrees either side of side-on (a 90 s cycle); the two cycles
-      // never line up, so the shape keeps changing. At the still moment both
-      // sit at the middle of their swing: the upright hourglass.
-      const s = t - STILL_TIME;
-      gl.uniform2f(uRot, 0.55 * Math.sin(0.11 * s), Math.PI / 2 + 0.55 * Math.sin(0.07 * s));
+      // everything the shape does repeats each loop, so the shader only needs
+      // the time into this loop (which also keeps float precision on long visits)
+      const tau = loopTime(t);
+      gl.uniform1f(uTime, tau);
+      // torus -> woven tornado -> smoke ring -> torus. Reduced motion holds the
+      // torus at the middle of both swings: the upright hourglass.
+      const still = motionMq.matches;
+      const w = still ? { tornado: 0, ring: 0 } : morphWeights(t);
+      gl.uniform1f(uMorph, w.tornado);
+      gl.uniform1f(uRing, w.ring);
+      const [rx, ry] = still ? [0, Math.PI / 2] : swing(t - STILL_TIME);
+      gl.uniform2f(uRot, rx, ry);
       // a device pixel at 2x sees about half as many lines, so each adds more
       gl.uniform1f(uAlpha, (light ? LINE_LIGHT : 1) * (0.6 + 0.4 * dpr) * ease);
       if (light) gl.uniform3f(uTint, 1, 1, 1);
@@ -480,7 +549,7 @@ export default function CliffordTorus() {
       gl.useProgram(dust.prog);
       gl.bindVertexArray(emptyVao);
       gl.uniform1f(dDpr, dpr);
-      gl.uniform1f(dTime, t);
+      gl.uniform1f(dTime, tau);
       gl.uniform1f(dIntro, ease);
       gl.drawArrays(gl.POINTS, 0, DUST);
     };

@@ -1,6 +1,58 @@
-# Status: torus matched to the owner's reference video (2026-12-13)
+# Status: torus → tornado → smoke ring loop, clearer price cards (2026-12-14)
 
 Branch `claude/serene-brahmagupta-dacou1`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 25: 30 s shape loop and see-through price cards
+
+The prices torus now runs a 30 s loop. It ends exactly where it began, which the owner approved from the preview clip.
+
+| Time | Shape |
+|---|---|
+| 0–3 s | Torus |
+| 3–6 s | Morphs to the woven tornado |
+| 6–13 s | Woven tornado |
+| 13–16 s | Morphs to the smoke ring |
+| 16–21 s | Smoke ring |
+| 21–25 s | Morphs back to the torus |
+| 25–30 s | Torus |
+
+Changes:
+- **`src/utils/torusLoop.ts`** (new) holds the loop length, the morph windows, the morph weights and the rotation swing. Unit tests are in `torusLoop.test.ts`.
+- **`src/components/CliffordTorus.tsx`:**
+  - **Same 400 loops:** they now also form the tornado and the ring. In the tornado each loop climbs the funnel and comes down the far side, and the two halves spiral opposite ways, giving the weave. The ring keeps the same turn and rolls round its tube.
+  - **Every time term repeats once per loop:**
+    - noise slides at 2π/30 and drifts round small closed circles
+    - the fur bands slide two places per loop, and their per-band light pick fades across the loop
+    - dust follows the loop too
+    - the shader only receives the time into the current loop
+  - **Changed from Round 24:** XW and YZ now swing ±0.55 rad on the 30 s period, out of phase. Before, the cycles were 57 s and 90 s, so the torus now swings about 2–3x faster.
+  - **Reduced motion** still shows the torus in the upright hourglass pose. It never shows the tornado or the ring.
+- **`src/index.css`:** the price cards are more see-through. The fill alpha went 0.52 → 0.36 (featured card 0.50 → 0.34) and the blur went 26 → 20 px. The fallback for browsers without backdrop-filter is unchanged at 0.88.
+
+### Ledger
+- **PROVEN:**
+  - Commands: `npm run typecheck` exit 0, `npm run lint` exit 0, `npm test` 41/41 pass (5 new), `npm run test:e2e -- --trace off` 25/25 pass.
+  - Seam: the real build at t=30 s and t=60 s, cards hidden, gives a mean pixel difference of 0.0 (scratch `check.cjs`, `real/seam-*.png`).
+  - Canvas reports `running overdraw` on desktop 1440x900 and phone 390x844, and `still overdraw` under reduced motion, with no page errors.
+  - The cards compute `rgba(12, 11, 10, 0.36)` with `blur(20px) saturate(1.4)`. The shape shows faintly through them and the text stays readable (scratch `real/sheet.png`).
+  - Brightness, measured on the scratch preview capture:
+
+    | Shape | p99 | Lit pixels | Reference recording |
+    |---|---|---|---|
+    | Torus | 13–17 | 0.9–1.1% | p99 11–15, lit 0.7–1.0% |
+    | Tornado | ~13 | ~0.8% | |
+    | Smoke ring | up to 20 | up to 1.6% | |
+
+- **UNPROVEN:**
+  - Look and frame rate on a real GPU and on phones; all frames came from software WebGL.
+  - Whether the faster torus swing is acceptable.
+  - The smoke ring runs hotter than the reference.
+  - The morphs between the torus and the other shapes slide straight across rather than twisting.
+- **BLOCKED:** real devices (needs the owner's screen).
+- **FAKE:** none.
+- **Locks touched:** none loaded. This changes the approved Round 24 swing speed.
+- **Next action:** owner checks it on a phone. If the torus feels too busy, move to a 60 s loop. If the ring feels too bright, lower its share of the 0.75 brightness factor.
+
 
 ## Round 24: Prices torus look matches the reference recording
 

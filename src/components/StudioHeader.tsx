@@ -59,19 +59,20 @@ export default function StudioHeader({
   const padY = Math.max(8, Math.round(16 * headerScale));
   // Laptop sizes stay as designed; only text that would drop below the
   // floor (small landscape phones, tiny windows) is raised to it.
-  const minFontPx = isPhoneLayout ? MIN_UI_FONT_PX : 10;
+  // Header type runs ~30% larger than the original 13px / 12px / 28px set.
+  const minFontPx = isPhoneLayout ? MIN_UI_FONT_PX + 2 : 12;
   const linkFontPx = Math.max(
     minFontPx,
-    Math.round(13 * headerScale * 100) / 100
+    Math.round(17 * headerScale * 100) / 100
   );
-  const contactScale = isPhoneLayout ? 1 : headerScale;
+  const contactScale = isPhoneLayout ? 1.15 : headerScale * 1.3;
   const contactFontPx = Math.max(
     minFontPx,
-    Math.round(12 * headerScale * 100) / 100
+    Math.round(15.5 * headerScale * 100) / 100
   );
   const signatureHeightPx = isPhoneLayout
-    ? 24
-    : Math.round(28 * headerScale * 100) / 100;
+    ? 30
+    : Math.round(36 * headerScale * 100) / 100;
   const leftGapPx = isPhoneLayout ? 18 : Math.max(6, Math.round(18 * stageScale));
   const navGapPx = isPhoneLayout ? 22 : Math.max(6, Math.round(44 * stageScale));
   const zoneGapPx = Math.max(6, Math.round(16 * stageScale));

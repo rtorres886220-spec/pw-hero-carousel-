@@ -567,12 +567,15 @@ export default function StudioHero({
         const restT = Math.min(1, Math.max(0, 1 - phases.eFly / 0.25));
         const floorT = Math.max(landedT, restT);
         const floor = Math.round(floorT * floorT * (3 - 2 * floorT) * 20) / 20;
-        const floorKey = `${shadowRgb}|${floor}`;
+        // In the hero the reflection is the crisp wall mirror the strip uses
+        const inHero = restT > landedT;
+        const floorKey = `${shadowRgb}|${floor}|${inHero ? 1 : 0}`;
         if (floorKey !== lastFloorKeyRef.current) {
           lastFloorKeyRef.current = floorKey;
           stackLayerEl.style.setProperty('--stack-shadow-rgb', shadowRgb);
           stackLayerEl.style.setProperty('--floor', floor.toFixed(2));
           stackLayerEl.classList.toggle('stack-floor-on', floor > 0);
+          stackLayerEl.classList.toggle('stack-floor-hero', inHero);
           closingControllerRef.current?.setFloor(shadowRgb, floor);
         }
       }
@@ -1328,6 +1331,39 @@ export default function StudioHero({
     scrollToY(0, getScrollBehavior() === 'smooth');
   }, [clearDarkroomSnapTimer]);
 
+  // The CTA row, drawn twice: once live, once as its mirror image.
+  const ctaRowStyle = {
+    columnGap: `${Math.max(5, Math.round(14 * viewportMetrics.ctaScale))}px`,
+    rowGap: `${Math.max(4, Math.round(8 * viewportMetrics.conversionScale))}px`,
+  };
+  const renderCtaRow = (mirror: boolean) => (
+    <>
+      <PrismaticActionButton
+        label="Book Launch Special"
+        onClick={mirror ? undefined : () => onNavSelect('PRICES')}
+        tabIndex={mirror ? -1 : undefined}
+        icon="arrow-right"
+        uiScale={viewportMetrics.ctaScale}
+        labelFontPx={viewportMetrics.ctaFontPx}
+      />
+      <button
+        type="button"
+        onClick={mirror ? undefined : () => onNavSelect('PRICES')}
+        tabIndex={mirror ? -1 : undefined}
+        className="relative py-1 font-sans font-light tracking-[0.03em] text-ink/80 hover:text-ink underline underline-offset-4 decoration-ink/35 hover:decoration-ink whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/45 after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1"
+        style={{
+          fontSize: `${viewportMetrics.ctaFontPx}px`,
+          minHeight: `${Math.max(
+            viewportMetrics.isPhoneLayout ? 44 : 24,
+            Math.round(40 * viewportMetrics.ctaScale)
+          )}px`,
+        }}
+      >
+        See What’s Included
+      </button>
+    </>
+  );
+
   return (
     <section
       id="studio-hero"
@@ -1495,34 +1531,22 @@ export default function StudioHero({
                   convert from day one.
                 </p>
                 <div
-                  className="flex flex-wrap items-center"
+                  className="relative flex flex-wrap items-center"
                   style={{
                     marginTop: `${Math.max(5, Math.round(16 * viewportMetrics.stageScale))}px`,
-                    columnGap: `${Math.max(5, Math.round(14 * viewportMetrics.ctaScale))}px`,
-                    rowGap: `${Math.max(4, Math.round(8 * viewportMetrics.conversionScale))}px`,
+                    ...ctaRowStyle,
                   }}
                 >
-                  <PrismaticActionButton
-                    label="Book Launch Special"
-                    onClick={() => onNavSelect('PRICES')}
-                    icon="arrow-right"
-                    uiScale={viewportMetrics.ctaScale}
-                    labelFontPx={viewportMetrics.ctaFontPx}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => onNavSelect('PRICES')}
-                    className="relative py-1 font-sans font-light tracking-[0.03em] text-ink/80 hover:text-ink underline underline-offset-4 decoration-ink/35 hover:decoration-ink whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/45 after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1"
-                    style={{
-                      fontSize: `${viewportMetrics.ctaFontPx}px`,
-                      minHeight: `${Math.max(
-                        viewportMetrics.isPhoneLayout ? 44 : 24,
-                        Math.round(40 * viewportMetrics.ctaScale)
-                      )}px`,
-                    }}
+                  {renderCtaRow(false)}
+                  {/* The buttons mirrored in the wall below them, like the
+                      darkroom's Contact button. A copy, never interactive. */}
+                  <div
+                    aria-hidden="true"
+                    className="hero-mirror hero-cta-mirror flex flex-wrap items-end"
+                    style={ctaRowStyle}
                   >
-                    See What’s Included
-                  </button>
+                    {renderCtaRow(true)}
+                  </div>
                 </div>
               </div>
             </div>

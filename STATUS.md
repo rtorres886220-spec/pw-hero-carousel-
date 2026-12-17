@@ -1,3 +1,12 @@
+## Round 35: hero wall reflections (branch claude/ecstatic-carson-cbmnin)
+- Hero elements now reflect in the wall below them the way the darkroom Contact button does (.closing-pill-mirror: sharp flipped copy, 16% at the edge, fading out a short way down):
+  - 3D headline: mirrored extrude + face under the last line, fades within 0.5em (`PerspectiveHeadline3D.tsx`, `.hero-3d-mirror`).
+  - Book Launch Special + See What's Included: mirrored copy under the row, ~4px gap like the Contact button (`StudioHero.tsx` renderCtaRow, `.hero-cta-mirror`). Copy is aria-hidden, tabIndex -1, pointer-events none (new optional `tabIndex` prop on PrismaticActionButton).
+  - Card strip: reflections were 9% opacity with a 1.5px blur; now sharp, 16% at the edge, fading over 40% of the card (`.hero-reflection`). The centre card does the same at rest in the hero via a new `stack-floor-hero` class; the darkroom floor reflection is unchanged.
+- PROVEN (bun 1.4.4): typecheck OK; lint OK; test 41 pass 0 fail; test:e2e 25 pass 0 fail exit 0. Screenshots 1440x900, 1024x768, iPhone 13 and mid-scroll (scroll 250/600): 0 page/console errors, 0 px x-overflow. Tab order on the built site skips the mirror copies (both report tabIndex -1, pointer-events none).
+- UNPROVEN: Safari/Firefox, real phones; owner has not reviewed the look.
+- Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md). Next: owner reviews; tune strength (the 0.16 edge alpha) if too strong or too faint.
+
 ## Round 34: three scroll films added to the carousel (branch claude/scroll-films-cards)
 - Added behind Sidekick, back of the stack: Ink, Fireworks After Dark, Ink — Scroll-Scrubbed (`WORK_PROJECTS` in src/data/studioData.ts). Each has what the other cards have: 1376x768 poster, case-study drawer copy, 6-act full-page sheet (Osmolality's frames format), and its own showcase page.
 - Showcase pages copied from the Claude artifacts into `public/assets/showcase/{ink,fireworks-after-dark,ink-scroll-scrubbed}/` (with all frames; about 115 MB). Google Fonts links in ink and fireworks replaced by self-hosted woff2 in `public/assets/showcase/fonts/` (Bodoni Moda, Figtree; OFL) — no external requests left (checked in Chromium: 0 non-localhost requests).

@@ -188,9 +188,50 @@ html {
 
 /* Hero strip: the same floor reflection under every card, at rest. It is a
    child of the card, so it fades and swings out with it. */
-.hero-reflection {
+/* Hero wall mirror: the strip, the centre card at rest, the headline and the
+   CTA row each reflect below their bottom edge the way the darkroom's
+   Contact button does (.closing-pill-mirror): a sharp copy, flipped, 16% at
+   the edge and gone a short way down. */
+.hero-reflection,
+.stack-floor-hero .stack-reflection {
   display: block;
-  opacity: 0.09;
+  filter: none;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.16) 0%, transparent 40%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.16) 0%, transparent 40%);
+}
+
+.hero-reflection {
+  opacity: 1;
+}
+
+.stack-floor-hero .stack-reflection {
+  opacity: calc(var(--floor, 0) * var(--front, 0));
+}
+
+.hero-mirror {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + var(--mirror-gap, 4px));
+  transform: scaleY(-1);
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.16) 0, transparent var(--mirror-fade));
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.16) 0, transparent var(--mirror-fade));
+}
+
+/* About half of the last line shows */
+.hero-3d-mirror {
+  --mirror-gap: 0.02em;
+  --mirror-fade: 0.5em;
+}
+
+/* The button's lower half, as under the Contact button. The live button sits
+   a few px above the row's bottom, so the copy hugs its edge (items-end) and
+   tucks up 1px to leave the Contact button's ~4px gap. */
+.hero-cta-mirror {
+  --mirror-gap: -1px;
+  --mirror-fade: 55%;
 }
 
 .studio-card-rim {

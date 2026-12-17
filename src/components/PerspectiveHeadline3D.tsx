@@ -7,6 +7,8 @@
  *             vanishing point (down/right), lit near the face, occluded at
  *             the wall
  *   cast    - contact + sun shadow on the wall, shifted by --sun-x/--sun-y
+ * Under them, the letters mirrored in the wall below the last line, faded
+ * out within half a line, the way the darkroom's Contact button reflects.
  * Weight 320 with -0.04em tracking keeps every line the same width as the
  * old 250 / -0.035em headline, so the hero layout does not move.
  */
@@ -68,6 +70,14 @@ export default function PerspectiveHeadline3D({
           aria-hidden="true"
           className={`hero-3d-layer hero-3d-cast ${HEADLINE_TYPE_CLASS}`}
         >
+          <HeroHeadlineMarkup />
+        </div>
+      </div>
+      <div aria-hidden="true" className="hero-mirror hero-3d-mirror">
+        <div className={`hero-3d-layer hero-3d-extrude ${HEADLINE_TYPE_CLASS}`}>
+          <HeroHeadlineMarkup />
+        </div>
+        <div className={`hero-3d-face ${HEADLINE_TYPE_CLASS}`}>
           <HeroHeadlineMarkup />
         </div>
       </div>

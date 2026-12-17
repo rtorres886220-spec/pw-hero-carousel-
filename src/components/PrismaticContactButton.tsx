@@ -230,6 +230,8 @@ interface PrismaticActionButtonProps {
   uiScale?: number;
   labelFontPx?: number;
   tone?: 'daylight' | 'darkroom';
+  /** -1 for a decorative copy (the hero CTA's wall reflection). */
+  tabIndex?: number;
 }
 
 export function PrismaticActionButton({
@@ -242,6 +244,7 @@ export function PrismaticActionButton({
   ariaLabel,
   uiScale = 1,
   labelFontPx,
+  tabIndex,
   tone = 'daylight',
 }: PrismaticActionButtonProps) {
   const uid = useId().replace(/:/g, '');
@@ -251,6 +254,7 @@ export function PrismaticActionButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
+      tabIndex={tabIndex}
       className={`${tone === 'darkroom' ? PRISMATIC_DARKROOM_CLASS : PRISMATIC_INTERACTIVE_CLASS} disabled:opacity-60 disabled:cursor-default`}
     >
       <PrismaticPillInner

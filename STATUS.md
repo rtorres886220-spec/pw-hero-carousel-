@@ -1,3 +1,10 @@
+## Round 29: whiter hero and prices text (commit ec51aed)
+- PROVEN: daylight token #e9d8bf -> #f5f0e8 (src/index.css:6, src/data/studioData.ts:1, index.html theme-color); hero keylight/shaft/grain and .gloss-type neutralised to warm white / pale silver. tsc OK, lint OK, npm test 41 pass 0 fail. Screenshots 1440x900 + 390x844: 0 page errors, 0 clipped, 0 px overflow (scratchpad shots/w2-*).
+- UNPROVEN: e2e not rerun; contact form, case study drawer, nav preview not visually reviewed in new tone.
+- Not changed: window shadow fills (#625b52/#575049), watermark rgba(95,80,62,0.20), 3D headline colors.
+- Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md).
+- Next: user review; PR to main only if asked.
+
 # Status: two-font type system (2026-12-17)
 
 Branch `claude/youthful-wozniak-4awp45`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.

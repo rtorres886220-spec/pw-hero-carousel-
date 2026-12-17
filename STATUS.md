@@ -1,3 +1,9 @@
+## Round 31: PR #29 CI fix (commit 368a425)
+- Cause: round 30 removed geist-mono via npm, so bun.lock still listed it; CI `bun install --frozen-lockfile` failed (job logs 154148069332, 154147459940: "lockfile had changes, but lockfile is frozen"). Cloudflare Pages build also failed on the same commit.
+- PROVEN locally (bun 1.4.4): bun install --frozen-lockfile exit 0; bun run typecheck OK; lint OK; test 41/0; test:e2e 25/0 exit 0.
+- UNPROVEN: GitHub CI and Cloudflare rerun results (pending push); Cloudflare log not readable from here (dashboard link only), cause inferred to be the same install step.
+- Lesson: this repo uses bun; change dependencies with bun, not npm.
+
 ## Round 30: leftover cleanup (commit 3c64112)
 - PROVEN: removed @fontsource-variable/geist-mono (package.json + lock) and --font-mono token; brown -> neutral grey: headline cast shadow (src/index.css hero-3d-cast), card hairline rgba(42,40,38,0.1), window shadows #5f5d5a/#54524f (SunlitStudioBackdrop.tsx:199-200), watermark rgba(84,82,78,0.20) (StudioHero.tsx:1537). tsc OK, lint OK, npm test 41/0, test:e2e 25/0 exit 0, build OK. audit.cjs: 0 errors, 0 4xx/5xx, only Geist + Mona Sans load. Screenshots shots/w3-*: 0 clipped, 0 overflow.
 - Kept on purpose: prismatic button conic ring (index.css ~700-745), per-project placeholder gradients (studioData.ts).

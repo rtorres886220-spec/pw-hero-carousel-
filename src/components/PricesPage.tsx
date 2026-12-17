@@ -45,7 +45,7 @@ export default function PricesPage({
           transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
           className="w-full flex flex-col sm:flex-row sm:items-stretch justify-between gap-6"
         >
-          <h1 className="font-display display-hero-axis text-[clamp(2.35rem,5.2vw,5.5rem)] leading-[0.9] tracking-[-0.04em] -ml-[0.03em] uppercase text-daylight select-none">
+          <h1 className="display-hero-mona text-[clamp(2.35rem,5.2vw,5.5rem)] leading-[0.9] tracking-[-0.04em] -ml-[0.03em] uppercase text-daylight select-none">
             <span className="flex items-center">
               <span className="gloss-type">STUDIO</span>
               {/* Hairline running on from the title */}
@@ -63,7 +63,7 @@ export default function PricesPage({
           </h1>
 
           <div className="flex flex-col justify-between sm:items-end gap-3">
-            <p className="max-w-[300px] font-mono text-[10.5px] leading-[1.5] font-light tracking-[0.02em] text-daylight sm:text-right [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
+            <p className="max-w-[300px] font-sans text-[10.5px] leading-[1.5] font-light tracking-[0.02em] text-daylight sm:text-right [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
               Three ways to work with us, from a focused one-page website to a
               fully custom digital experience.
             </p>
@@ -71,7 +71,7 @@ export default function PricesPage({
             <button
               type="button"
               onClick={onBackHome}
-              className="self-start sm:self-end min-h-[40px] px-2 -mx-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-daylight/90 hover:text-daylight transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-daylight/40"
+              className="self-start sm:self-end min-h-[40px] px-2 -mx-2 inline-flex items-center font-sans text-[11px] font-light tracking-[0.05em] uppercase text-daylight/90 hover:text-daylight transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-daylight/40"
             >
               ← Back to home
             </button>
@@ -100,19 +100,19 @@ export default function PricesPage({
               }`}
             >
               <div>
-                <div className="font-mono text-[11px] font-light tracking-[0.05em] uppercase text-daylight/90">
+                <div className="font-sans text-[11px] font-light tracking-[0.05em] uppercase text-daylight/90">
                   <span>{tier.title}</span>
                 </div>
 
                 <div className="mt-7 md:mt-9">
                   <p
-                    className={`gloss-type font-display display-hero-axis text-[clamp(2.4rem,8vw,3.25rem)] md:text-[clamp(1.75rem,3.1vw,3.35rem)] leading-[0.92] tracking-[-0.035em] -ml-[0.025em] uppercase text-daylight whitespace-nowrap ${
+                    className={`gloss-type display-hero-mona text-[clamp(2.4rem,8vw,3.25rem)] md:text-[clamp(1.75rem,3.1vw,3.35rem)] leading-[0.92] tracking-[-0.035em] -ml-[0.025em] uppercase text-daylight whitespace-nowrap ${
                       tier.priceIsNumeric ? 'tabular-nums' : ''
                     }`}
                   >
                     {tier.priceDisplay}
                   </p>
-                  <p className="mt-3 font-mono text-[11px] font-light tracking-[0.04em] uppercase text-daylight/90">
+                  <p className="mt-3 font-sans text-[11px] font-light tracking-[0.04em] uppercase text-daylight/90">
                     {tier.priceNote}
                   </p>
                 </div>
@@ -156,7 +156,7 @@ export default function PricesPage({
             delay: prefersReducedMotion ? 0 : 0.2,
             ease: EDITORIAL_EASE,
           }}
-          className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-[11px] font-light tracking-[0.03em] uppercase text-daylight/90"
+          className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-sans text-[11px] font-light tracking-[0.03em] uppercase text-daylight/90"
         >
           <div className="flex flex-col gap-1 [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
             <span>Not sure which approach is right for you?</span>

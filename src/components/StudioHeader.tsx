@@ -101,7 +101,7 @@ export default function StudioHeader({
       }}
     >
       <div
-        className={`justify-self-start row-start-1 col-start-1 flex items-center font-mono font-light tracking-[0.05em] ${textToneClass} shrink-0`}
+        className={`justify-self-start row-start-1 col-start-1 flex items-center font-sans font-light tracking-[0.05em] ${textToneClass} shrink-0`}
         style={{ gap: `${leftGapPx}px` }}
       >
         <PrismaticContactButton
@@ -142,7 +142,7 @@ export default function StudioHeader({
       {!isPhoneLayout && (
         <nav
           aria-label="Primary Navigation"
-          className={`justify-self-center flex items-center font-mono row-start-1 col-start-2 font-light tracking-[0.06em] ${textToneClass} shrink-0`}
+          className={`justify-self-center flex items-center font-sans row-start-1 col-start-2 font-light tracking-[0.06em] ${textToneClass} shrink-0`}
           style={{ gap: `${navGapPx}px`, fontSize: `${linkFontPx}px` }}
         >
           {NAV_LINKS.filter((link) => link !== 'PRICES').map((link) => {
@@ -198,7 +198,7 @@ export default function StudioHeader({
           {isDark && (
             <span
               aria-hidden="true"
-              className="font-mono font-light"
+              className="font-sans font-light"
               style={{ fontSize: `${linkFontPx}px` }}
             >
               ↑

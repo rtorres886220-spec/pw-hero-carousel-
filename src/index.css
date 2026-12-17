@@ -1,16 +1,14 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist/index.css";
-@import "@fontsource-variable/geist-mono/index.css";
 @import "@fontsource-variable/mona-sans/wdth.css";
 
 @theme {
-  --color-daylight: #e9d8bf;
+  --color-daylight: #f5f0e8;
   --color-ink: #111111;
   --color-darkroom: #000000;
   --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Mona Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
@@ -38,12 +36,6 @@ html {
   min-height: 100%;
 }
 
-/* Display typography variable axes (Geist thin / extra-light) */
-.display-hero-axis {
-  font-weight: 200;
-  font-variation-settings: 'wght' 200;
-}
-
 /* ™ after a project name: small, raised to cap height, a step lighter */
 .trademark-mark {
   display: inline-block;
@@ -55,8 +47,11 @@ html {
   opacity: 0.72;
 }
 
+/* Type system: two faces only.
+   Display (headlines, prices, wordmark): Mona Sans, thin 250, width 110%.
+   Everything else (body, labels, nav, buttons): Geist (--font-sans). */
 .display-hero-mona {
-  font-family: 'Mona Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-display);
   font-weight: 250;
   font-stretch: 110%;
   font-variation-settings: 'wght' 250, 'wdth' 110;
@@ -160,7 +155,7 @@ html {
   border-radius: inherit;
   pointer-events: none;
   box-shadow:
-    inset 0 0 0 1px rgba(60, 40, 18, 0.1),
+    inset 0 0 0 1px rgba(42, 40, 38, 0.1),
     inset 0 1px 0 rgba(255, 248, 236, 0.34);
 }
 
@@ -233,31 +228,31 @@ html {
   }
 }
 
-/* Warm sunlit sand & oat-cream paper backdrop layers */
+/* Sunlit warm-white paper backdrop layers */
 .backdrop-paper-keylight {
   background: radial-gradient(
     ellipse 68% 66% at 66% 44%,
-    #f7efe2 0%,
-    #efe2ce 46%,
-    #e7d5bc 82%,
-    #dcc7aa 100%
+    #fdfbf7 0%,
+    #f7f3ec 46%,
+    #efe9df 82%,
+    #e6dfd3 100%
   );
 }
 
 .backdrop-daylight-shaft {
   background: linear-gradient(
     226deg,
-    rgba(255, 247, 230, 0.56) 0%,
-    rgba(250, 238, 216, 0.32) 32%,
-    rgba(232, 214, 188, 0.14) 58%,
-    rgba(205, 182, 150, 0.24) 84%,
-    rgba(188, 162, 128, 0.32) 100%
+    rgba(255, 253, 249, 0.56) 0%,
+    rgba(252, 248, 241, 0.32) 32%,
+    rgba(238, 232, 222, 0.14) 58%,
+    rgba(214, 206, 194, 0.24) 84%,
+    rgba(196, 187, 174, 0.32) 100%
   );
 }
 
 /* Seamless 256x256 pre-tiled fine warm oat-linen paper grain */
 .backdrop-paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.14 0 0 0 0.89 0 0.14 0 0 0.82 0 0 0.14 0 0.72 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.14 0 0 0 0.90 0 0.14 0 0 0.88 0 0 0.14 0 0.84 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size: 256px 256px;
   background-repeat: repeat;
   mix-blend-mode: multiply;
@@ -276,8 +271,8 @@ html {
 .darkroom-keylight {
   background: radial-gradient(
     ellipse 64% 56% at 50% 48%,
-    rgba(233, 216, 191, 0.065) 0%,
-    rgba(233, 216, 191, 0.02) 44%,
+    rgba(245, 240, 232, 0.065) 0%,
+    rgba(245, 240, 232, 0.02) 44%,
     rgba(0, 0, 0, 0) 76%
   );
 }
@@ -348,9 +343,9 @@ html {
   z-index: 0;
   color: transparent;
   text-shadow:
-    calc(-0.06em + var(--sun-x, 0px)) calc(0.1em + var(--sun-y, 0px)) 0.05em rgb(92 62 34 / 0.26),
-    calc(-0.01em + var(--sun-x, 0px) * 0.3) calc(0.02em + var(--sun-y, 0px) * 0.3) 0.01em rgb(40 26 14 / 0.42),
-    calc(-0.1em + var(--sun-x, 0px) * 1.6) calc(0.17em + var(--sun-y, 0px) * 1.6) 0.14em rgb(92 62 34 / 0.12);
+    calc(-0.06em + var(--sun-x, 0px)) calc(0.1em + var(--sun-y, 0px)) 0.05em rgb(74 71 67 / 0.26),
+    calc(-0.01em + var(--sun-x, 0px) * 0.3) calc(0.02em + var(--sun-y, 0px) * 0.3) 0.01em rgb(32 31 29 / 0.42),
+    calc(-0.1em + var(--sun-x, 0px) * 1.6) calc(0.17em + var(--sun-y, 0px) * 1.6) 0.14em rgb(74 71 67 / 0.12);
 }
 
 .hero-3d-extrude {
@@ -409,10 +404,10 @@ html {
   isolation: isolate;
   border-radius: 18px;
   background:
-    linear-gradient(180deg, rgba(255, 246, 232, 0.035) 0%, rgba(255, 246, 232, 0.008) 30%, rgba(255, 246, 232, 0) 55%),
-    rgba(12, 11, 10, 0.07);
-  -webkit-backdrop-filter: blur(6px) saturate(120%);
-  backdrop-filter: blur(6px) saturate(120%);
+    linear-gradient(180deg, rgba(255, 246, 232, 0.02) 0%, rgba(255, 246, 232, 0.004) 30%, rgba(255, 246, 232, 0) 55%),
+    rgba(12, 11, 10, 0.02);
+  -webkit-backdrop-filter: blur(2px) saturate(115%);
+  backdrop-filter: blur(2px) saturate(115%);
   box-shadow:
     inset 0 1px 0 rgba(255, 243, 226, 0.26),
     inset 0 -1px 0 rgba(0, 0, 0, 0.3),
@@ -435,29 +430,10 @@ html {
   pointer-events: none;
 }
 
-/* One crisp reflection band across the glass */
-.glass-panel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(
-    116deg,
-    rgba(255, 250, 240, 0) 0%,
-    rgba(255, 250, 240, 0) 18%,
-    rgba(255, 250, 240, 0.06) 18.2%,
-    rgba(255, 250, 240, 0.022) 36%,
-    rgba(255, 250, 240, 0) 36.2%,
-    rgba(255, 250, 240, 0) 100%
-  );
-  pointer-events: none;
-}
-
 .glass-panel--featured {
   background:
-    linear-gradient(180deg, rgba(255, 246, 232, 0.06) 0%, rgba(255, 246, 232, 0.015) 30%, rgba(255, 246, 232, 0.004) 55%),
-    rgba(16, 15, 13, 0.07);
+    linear-gradient(180deg, rgba(255, 246, 232, 0.035) 0%, rgba(255, 246, 232, 0.008) 30%, rgba(255, 246, 232, 0) 55%),
+    rgba(16, 15, 13, 0.02);
   box-shadow:
     inset 0 1px 0 rgba(255, 243, 226, 0.4),
     inset 0 -1px 0 rgba(0, 0, 0, 0.3),
@@ -467,23 +443,23 @@ html {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-panel,
   .glass-panel--featured {
-    background-color: rgba(12, 11, 10, 0.4);
+    background-color: rgba(12, 11, 10, 0.3);
   }
 }
 
-/* Polished champagne metal on the display type: chrome-style horizon line */
+/* Polished pale-silver metal on the display type: chrome-style horizon line */
 .gloss-type {
   display: inline-block;
   color: transparent;
   background: linear-gradient(
     180deg,
-    #fffbf3 0%,
-    #f4e7d1 34%,
-    #e2cfb0 52%,
-    #b9a17d 52%,
-    #d6c09d 64%,
-    #f5e9d5 86%,
-    #e6d4b6 100%
+    #ffffff 0%,
+    #f7f4ef 34%,
+    #e8e3db 52%,
+    #bdb6ab 52%,
+    #dbd5cc 64%,
+    #f8f5f0 86%,
+    #ebe6de 100%
   );
   -webkit-background-clip: text;
   background-clip: text;

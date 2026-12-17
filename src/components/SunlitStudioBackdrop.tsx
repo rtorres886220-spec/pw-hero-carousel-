@@ -196,8 +196,8 @@ function buildContactHardenedWindowBitmap(
 // Shadow tints: the wall's shade is lit by the sky, so it reads a little
 // cooler and greyer than the sunlit wall around it (half-way from the old
 // warm browns toward neutral cool greys).
-const FAR_SHADOW_FILL = '#625b52';
-const NEAR_SHADOW_FILL = '#575049';
+const FAR_SHADOW_FILL = '#5f5d5a';
+const NEAR_SHADOW_FILL = '#54524f';
 
 function getFarWindowBitmap(): HTMLCanvasElement | null {
   if (!cachedFarBitmap) {

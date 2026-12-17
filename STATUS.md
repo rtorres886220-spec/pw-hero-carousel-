@@ -1,4 +1,58 @@
-# Status: torus → tornado → smoke ring loop, clearer price cards (2026-12-14)
+## Round 31: PR #29 CI fix (commit 368a425)
+- Cause: round 30 removed geist-mono via npm, so bun.lock still listed it; CI `bun install --frozen-lockfile` failed (job logs 154148069332, 154147459940: "lockfile had changes, but lockfile is frozen"). Cloudflare Pages build also failed on the same commit.
+- PROVEN locally (bun 1.4.4): bun install --frozen-lockfile exit 0; bun run typecheck OK; lint OK; test 41/0; test:e2e 25/0 exit 0.
+- UNPROVEN: GitHub CI and Cloudflare rerun results (pending push); Cloudflare log not readable from here (dashboard link only), cause inferred to be the same install step.
+- Lesson: this repo uses bun; change dependencies with bun, not npm.
+
+## Round 30: leftover cleanup (commit 3c64112)
+- PROVEN: removed @fontsource-variable/geist-mono (package.json + lock) and --font-mono token; brown -> neutral grey: headline cast shadow (src/index.css hero-3d-cast), card hairline rgba(42,40,38,0.1), window shadows #5f5d5a/#54524f (SunlitStudioBackdrop.tsx:199-200), watermark rgba(84,82,78,0.20) (StudioHero.tsx:1537). tsc OK, lint OK, npm test 41/0, test:e2e 25/0 exit 0, build OK. audit.cjs: 0 errors, 0 4xx/5xx, only Geist + Mona Sans load. Screenshots shots/w3-*: 0 clipped, 0 overflow.
+- Kept on purpose: prismatic button conic ring (index.css ~700-745), per-project placeholder gradients (studioData.ts).
+- UNPROVEN: CliffordTorus FALLBACK_TINT path still never rendered.
+- Locks: not loaded.
+
+## Audit of rounds 27-29 (dd32a70..a08dd41)
+- PROVEN: tsc OK; oxlint --deny-warnings OK; npm test 41 pass 0 fail; npm run test:e2e 25 pass 0 fail (exit 0); npm run build OK (488 modules).
+- PROVEN (scratchpad audit.cjs, 1440x900): 0 page errors, 0 console errors, 0 4xx/5xx; only geist-latin-wght + mona-sans-latin-wdth woff2 load; every text node computes to Geist or Mona Sans on home, nav preview, contact, case study, prices; root/body bg rgb(245,240,232) = #f5f0e8; theme-color #f5f0e8; no #e9d8bf / rgba(233,216,191) left in src or index.html.
+- Visually reviewed: home, scroll into darkroom, nav preview, contact form, case study drawer, prices. No defects found.
+- Leftovers (not errors): @fontsource-variable/geist-mono still in package.json, unused; --font-mono token now aliases Geist; watermark rgba(95,80,62,0.20), window shadows #625b52/#575049 and headline cast shadow rgb(92 62 34) still warm brown.
+- UNPROVEN: CliffordTorus no-float-render-target fallback (FALLBACK_TINT) never rendered; SwiftShader supports float targets.
+- Locks: not loaded.
+
+## Round 29: whiter hero and prices text (commit ec51aed)
+- PROVEN: daylight token #e9d8bf -> #f5f0e8 (src/index.css:6, src/data/studioData.ts:1, index.html theme-color); hero keylight/shaft/grain and .gloss-type neutralised to warm white / pale silver. tsc OK, lint OK, npm test 41 pass 0 fail. Screenshots 1440x900 + 390x844: 0 page errors, 0 clipped, 0 px overflow (scratchpad shots/w2-*).
+- UNPROVEN: e2e not rerun; contact form, case study drawer, nav preview not visually reviewed in new tone.
+- Not changed: window shadow fills (#625b52/#575049), watermark rgba(95,80,62,0.20), 3D headline colors.
+- Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md).
+- Next: user review; PR to main only if asked.
+
+# Status: two-font type system (2026-12-17)
+
+Branch `claude/youthful-wozniak-4awp45`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 28: two fonts across the whole site (commit d788376)
+
+- **Display: Mona Sans Variable**, weight 250, width 110% (`.display-hero-mona`, `--font-display`). Used for every headline, price figure, wordmark and form/drawer title. These were Geist extra-light (`.display-hero-axis`, now deleted).
+- **Everything else: Geist Variable** (`--font-sans`). All `font-mono` labels, nav, buttons and footers moved from Geist Mono to Geist. The Geist Mono import is gone; `--font-mono` now points at Geist so any stray `code`/`kbd` stays on-system.
+- Not changed: the inquiry email HTML (`src/utils/inquiry.ts`) keeps system fonts because email clients don't load web fonts. The showcase pages under `public/assets/showcase/` are client work and keep their own type. The `@fontsource-variable/geist-mono` package is still in package.json (unused).
+- Note: Mona Sans draws its zero with a slash ($150, $397); the font has no plain-zero alternate (checked its GSUB features: ccmp, dnom, frac, liga, locl, numr, pnum, tnum).
+
+PROVEN: `npx tsc --noEmit`, `npm run lint`, `npm test` (41 pass), `npm run test:e2e` (25 pass, 0 fail); screenshots of home, prices and contact at 1440×900 and 390×844 show no clipped or overflowing text (DOM check: 0 clipped elements, 0 px page overflow).
+UNPROVEN: case study drawer and nav preview modal not screenshotted.
+Locks touched: none. Next: owner review of the slashed zero on the prices.
+
+# Status: clearer price tiers, brighter prices torus (2026-12-17)
+
+Branch `claude/youthful-wozniak-4awp45`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 27: no stripe, thinner glass, torus exposure up (2026-12-17)
+
+- **`src/index.css`**: deleted `.glass-panel::after` (the diagonal reflection stripe across each tier). Panel tint 0.07 → 0.02, blur 6px → 2px, top sheen roughly halved; featured panel the same. No-backdrop-filter fallback 0.4 → 0.3.
+- **`src/components/CliffordTorus.tsx`**: tone pass multiplies the stacked light by `EXPOSURE = 2.4` before the roll-off, so more of the shape reaches the brighter slate-blue stops. Fallback (no float buffers) tint roughly doubled to match.
+
+PROVEN: `npx tsc --noEmit`, `npm run lint`, `npm test` pass (output in session); before/after screenshots at 1440×900 show the stripe gone, see-through tiers, brighter torus, card text still readable.
+UNPROVEN: text contrast at the brightest frame of the 30 s loop and on mobile (one desktop frame checked).
+Locks touched: none. Next: owner review on the live preview; trim `EXPOSURE` if the torus fights the card text.
+
 
 Branch `claude/serene-brahmagupta-dacou1`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 

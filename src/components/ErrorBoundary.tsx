@@ -48,7 +48,7 @@ export default class ErrorBoundary extends Component<
             <button
               type="button"
               onClick={this.handleReload}
-              className="mt-2 px-5 py-2 rounded-full bg-ink hover:bg-ink/85 text-daylight font-mono text-[11.5px] font-light tracking-[0.02em] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/45 focus-visible:ring-offset-2 focus-visible:ring-offset-daylight"
+              className="mt-2 px-5 py-2 rounded-full bg-ink hover:bg-ink/85 text-daylight font-sans text-[11.5px] font-light tracking-[0.02em] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/45 focus-visible:ring-offset-2 focus-visible:ring-offset-daylight"
             >
               Reload page
             </button>

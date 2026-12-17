@@ -35,7 +35,7 @@ export default function ShowcaseSheet({
   return (
     <figure className="w-full m-0">
       <figcaption
-        className="mx-auto mb-3 flex items-baseline justify-between gap-4 font-mono text-[11px] font-light tracking-[0.07em] uppercase text-ink/75"
+        className="mx-auto mb-3 flex items-baseline justify-between gap-4 font-sans text-[11px] font-light tracking-[0.07em] uppercase text-ink/75"
         style={{ maxWidth: isPhone ? PHONE_SHEET_MAX_W : DESKTOP_SHEET_MAX_W }}
       >
         <span>{page.caption ?? 'The full page'}</span>

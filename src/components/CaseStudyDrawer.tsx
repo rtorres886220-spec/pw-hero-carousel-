@@ -13,7 +13,7 @@ import SunlitStudioBackdrop from './SunlitStudioBackdrop';
 
 // aria-disabled (not disabled) keeps focus on the button when it reaches an end
 const STEP_BUTTON_CLASS =
-  'min-h-[40px] px-2 -mx-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink/80 hover:text-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40 aria-disabled:opacity-35 aria-disabled:cursor-default aria-disabled:hover:text-ink/80';
+  'min-h-[40px] px-2 -mx-2 inline-flex items-center font-sans text-[11px] font-light tracking-[0.05em] uppercase text-ink/80 hover:text-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40 aria-disabled:opacity-35 aria-disabled:cursor-default aria-disabled:hover:text-ink/80';
 
 interface CaseStudyDrawerProps {
   projects: readonly PortfolioProject[];
@@ -119,12 +119,12 @@ function CaseStudyDrawer({
 
   const creditsBlock = selectedProject && (
     <div>
-      <div className="font-mono text-[11px] font-light tracking-[0.07em] uppercase text-ink/75 mb-3">
+      <div className="font-sans text-[11px] font-light tracking-[0.07em] uppercase text-ink/75 mb-3">
         {selectedProject.detailsHeading ?? 'Project Credits'}
       </div>
       <dl className="divide-y divide-ink/10 border-t border-ink/10">
         <div className="py-2.5 flex items-center justify-between gap-4 text-[12.5px]">
-          <dt className="font-mono text-ink/70 font-light uppercase tracking-[0.04em] text-[10.5px]">
+          <dt className="font-sans text-ink/70 font-light uppercase tracking-[0.04em] text-[10.5px]">
             Discipline
           </dt>
           <dd className="font-light text-ink text-right">
@@ -136,7 +136,7 @@ function CaseStudyDrawer({
             key={credit.role}
             className="py-2.5 flex items-center justify-between gap-4 text-[12.5px]"
           >
-            <dt className="font-mono text-ink/70 font-light uppercase tracking-[0.04em] text-[10.5px]">
+            <dt className="font-sans text-ink/70 font-light uppercase tracking-[0.04em] text-[10.5px]">
               {credit.role}
             </dt>
             <dd className="font-light text-ink text-right">{credit.name}</dd>
@@ -178,12 +178,12 @@ function CaseStudyDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="justify-self-start min-h-[40px] px-2 -ml-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink hover:opacity-55 transition-opacity cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+                className="justify-self-start min-h-[40px] px-2 -ml-2 inline-flex items-center font-sans text-[11px] font-light tracking-[0.05em] uppercase text-ink hover:opacity-55 transition-opacity cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
               >
                 Close [ESC]
               </button>
 
-              <span className="font-mono text-[11px] font-light tracking-[0.06em] uppercase text-ink/75 tabular-nums whitespace-nowrap">
+              <span className="font-sans text-[11px] font-light tracking-[0.06em] uppercase text-ink/75 tabular-nums whitespace-nowrap">
                 Case Study —{' '}
                 {formatIndexFraction(selectedIndex, projects.length)}
               </span>
@@ -209,17 +209,17 @@ function CaseStudyDrawer({
               >
                 <h2
                   id="case-study-title"
-                  className="font-display display-hero-axis text-[clamp(2.25rem,4.8vw,4.75rem)] leading-[0.92] tracking-[-0.04em] -ml-[0.03em] text-ink select-none text-balance"
+                  className="display-hero-mona text-[clamp(2.25rem,4.8vw,4.75rem)] leading-[0.92] tracking-[-0.04em] -ml-[0.03em] text-ink select-none text-balance"
                 >
                   {selectedProject.title}
                 </h2>
 
                 <div className="flex flex-col sm:items-end gap-2 shrink-0">
-                  <p className="max-w-[300px] font-mono text-[11px] leading-[1.45] font-light tracking-[0.02em] uppercase text-ink sm:text-right">
+                  <p className="max-w-[300px] font-sans text-[11px] leading-[1.45] font-light tracking-[0.02em] uppercase text-ink sm:text-right">
                     {selectedProject.discipline}
                   </p>
                   {metaParts.length > 0 && (
-                    <p className="max-w-[300px] font-mono text-[10.5px] leading-[1.4] font-light tracking-[0.03em] uppercase text-ink/75 sm:text-right">
+                    <p className="max-w-[300px] font-sans text-[10.5px] leading-[1.4] font-light tracking-[0.03em] uppercase text-ink/75 sm:text-right">
                       {metaParts.join(' · ')}
                     </p>
                   )}
@@ -313,7 +313,7 @@ function CaseStudyDrawer({
                 ← Previous Plate
               </button>
 
-              <span className="hidden sm:inline font-mono text-[10.5px] font-light tracking-[0.06em] uppercase text-ink/65 tabular-nums whitespace-nowrap">
+              <span className="hidden sm:inline font-sans text-[10.5px] font-light tracking-[0.06em] uppercase text-ink/65 tabular-nums whitespace-nowrap">
                 {selectedProject.tag}
               </span>
 

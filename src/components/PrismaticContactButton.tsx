@@ -167,7 +167,7 @@ function PrismaticPillInner({
       <PrismaticOrb icon={icon} size={size} gradId={gradId} uiScale={uiScale} />
 
       <span
-        className="relative z-10 font-mono font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap"
+        className="relative z-10 font-sans font-light text-white/92 group-hover:text-white transition-colors duration-200 leading-none whitespace-nowrap"
         style={{ fontSize: `${fontPx}px`, letterSpacing: labelTracking }}
       >
         {label}

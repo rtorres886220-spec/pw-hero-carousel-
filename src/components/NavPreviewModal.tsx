@@ -44,13 +44,13 @@ export default function NavPreviewModal({
             className="w-full max-w-[480px] max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain bg-daylight text-ink p-7 md:p-9 rounded-none shadow-2xl border border-ink/15 focus:outline-none"
           >
             <div className="flex items-center justify-between pb-3 border-b border-ink/12">
-              <span className="font-mono text-[11px] font-light tracking-[0.06em] uppercase text-ink/75">
+              <span className="font-sans text-[11px] font-light tracking-[0.06em] uppercase text-ink/75">
                 {modalInfo.label}
               </span>
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] px-2 -mr-2 inline-flex items-center font-mono text-[11px] font-light tracking-[0.05em] uppercase text-ink/75 hover:text-ink cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
+                className="min-h-[40px] px-2 -mr-2 inline-flex items-center font-sans text-[11px] font-light tracking-[0.05em] uppercase text-ink/75 hover:text-ink cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
               >
                 Close
               </button>
@@ -58,7 +58,7 @@ export default function NavPreviewModal({
 
             <h2
               id="nav-modal-title"
-              className="mt-5 font-display display-hero-axis text-[23px] leading-[1.25] tracking-[-0.025em] text-ink text-balance"
+              className="mt-5 display-hero-mona text-[23px] leading-[1.25] tracking-[-0.025em] text-ink text-balance"
             >
               {modalInfo.headline}
             </h2>
@@ -73,7 +73,7 @@ export default function NavPreviewModal({
                   key={item.label}
                   className="py-2.5 flex items-center justify-between text-[12.5px] gap-4"
                 >
-                  <dt className="font-mono text-ink/70 font-light uppercase tracking-[0.04em] text-[10.5px]">
+                  <dt className="font-sans text-ink/70 font-light uppercase tracking-[0.04em] text-[10.5px]">
                     {item.label}
                   </dt>
                   <dd className="font-light text-ink text-right">

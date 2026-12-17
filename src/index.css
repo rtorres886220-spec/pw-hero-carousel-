@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist/index.css";
-@import "@fontsource-variable/geist-mono/index.css";
 @import "@fontsource-variable/mona-sans/wdth.css";
 
 @theme {
@@ -8,9 +7,9 @@
   --color-ink: #111111;
   --color-darkroom: #000000;
   --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Mona Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 :root {
@@ -38,12 +37,6 @@ html {
   min-height: 100%;
 }
 
-/* Display typography variable axes (Geist thin / extra-light) */
-.display-hero-axis {
-  font-weight: 200;
-  font-variation-settings: 'wght' 200;
-}
-
 /* ™ after a project name: small, raised to cap height, a step lighter */
 .trademark-mark {
   display: inline-block;
@@ -55,8 +48,11 @@ html {
   opacity: 0.72;
 }
 
+/* Type system: two faces only.
+   Display (headlines, prices, wordmark): Mona Sans, thin 250, width 110%.
+   Everything else (body, labels, nav, buttons): Geist (--font-sans). */
 .display-hero-mona {
-  font-family: 'Mona Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-display);
   font-weight: 250;
   font-stretch: 110%;
   font-variation-settings: 'wght' 250, 'wdth' 110;

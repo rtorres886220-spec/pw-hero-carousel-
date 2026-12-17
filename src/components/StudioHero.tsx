@@ -1397,7 +1397,7 @@ export default function StudioHero({
         <p
           ref={stackCaptionRef}
           aria-hidden="true"
-          className="absolute top-0 left-0 right-0 z-[25] text-center text-white font-display display-hero-axis tracking-[-0.02em] leading-none whitespace-nowrap pointer-events-none select-none opacity-0 invisible"
+          className="absolute top-0 left-0 right-0 z-[25] text-center text-white display-hero-mona tracking-[-0.02em] leading-none whitespace-nowrap pointer-events-none select-none opacity-0 invisible"
           style={{
             fontSize: `${viewportMetrics.isPhoneLayout ? 24 : Math.round(Math.max(24, Math.min(34, 34 * viewportMetrics.stageScale)))}px`,
           }}
@@ -1410,7 +1410,7 @@ export default function StudioHero({
           <span
             ref={stackCaptionTagRef}
             data-caption-tag
-            className="block font-mono font-normal [font-variation-settings:normal] tracking-[0.22em] text-white/45"
+            className="block font-sans font-normal [font-variation-settings:normal] tracking-[0.22em] text-white/45"
             style={{
               fontSize: `${viewportMetrics.isPhoneLayout ? 10 : 11}px`,
               marginTop: `${viewportMetrics.isPhoneLayout ? 12 : 16}px`,
@@ -1470,13 +1470,13 @@ export default function StudioHero({
                 }
               >
                 <p
-                  className="font-mono font-light tracking-[0.07em] uppercase text-ink/85 whitespace-nowrap"
+                  className="font-sans font-light tracking-[0.07em] uppercase text-ink/85 whitespace-nowrap"
                   style={{ fontSize: `${viewportMetrics.eyebrowFontPx}px` }}
                 >
                   {tier1Package.title.toUpperCase()}
                 </p>
                 <p
-                  className="font-display display-hero-axis leading-[0.94] tracking-[-0.035em] -ml-[0.03em] text-ink tabular-nums whitespace-nowrap select-none"
+                  className="display-hero-mona leading-[0.94] tracking-[-0.035em] -ml-[0.03em] text-ink tabular-nums whitespace-nowrap select-none"
                   style={{
                     fontSize: `${viewportMetrics.priceFontPx}px`,
                     marginTop: `${Math.max(2, Math.round(6 * viewportMetrics.stageScale))}px`,
@@ -1512,7 +1512,7 @@ export default function StudioHero({
                   <button
                     type="button"
                     onClick={() => onNavSelect('PRICES')}
-                    className="relative py-1 font-mono font-light tracking-[0.03em] text-ink/80 hover:text-ink underline underline-offset-4 decoration-ink/35 hover:decoration-ink whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/45 after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1"
+                    className="relative py-1 font-sans font-light tracking-[0.03em] text-ink/80 hover:text-ink underline underline-offset-4 decoration-ink/35 hover:decoration-ink whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/45 after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1"
                     style={{
                       fontSize: `${viewportMetrics.ctaFontPx}px`,
                       minHeight: `${Math.max(

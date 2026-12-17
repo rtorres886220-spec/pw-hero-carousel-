@@ -1534,7 +1534,7 @@ export default function StudioHero({
           >
             <p
               ref={wordmarkTextRef}
-              className="display-hero-mona inline-block leading-[0.92] tracking-[-0.035em] [word-spacing:0.22em] uppercase select-none whitespace-nowrap text-center text-[rgba(95,80,62,0.20)]"
+              className="display-hero-mona inline-block leading-[0.92] tracking-[-0.035em] [word-spacing:0.22em] uppercase select-none whitespace-nowrap text-center text-[rgba(84,82,78,0.20)]"
               style={{ fontSize: `${viewportMetrics.watermarkFontPx}px` }}
             >
               PROMPTWORKS STUDIO

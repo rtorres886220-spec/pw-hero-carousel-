@@ -1,3 +1,18 @@
+# Status: two-font type system (2026-12-17)
+
+Branch `claude/youthful-wozniak-4awp45`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 28: two fonts across the whole site (commit d788376)
+
+- **Display: Mona Sans Variable**, weight 250, width 110% (`.display-hero-mona`, `--font-display`). Used for every headline, price figure, wordmark and form/drawer title. These were Geist extra-light (`.display-hero-axis`, now deleted).
+- **Everything else: Geist Variable** (`--font-sans`). All `font-mono` labels, nav, buttons and footers moved from Geist Mono to Geist. The Geist Mono import is gone; `--font-mono` now points at Geist so any stray `code`/`kbd` stays on-system.
+- Not changed: the inquiry email HTML (`src/utils/inquiry.ts`) keeps system fonts because email clients don't load web fonts. The showcase pages under `public/assets/showcase/` are client work and keep their own type. The `@fontsource-variable/geist-mono` package is still in package.json (unused).
+- Note: Mona Sans draws its zero with a slash ($150, $397); the font has no plain-zero alternate (checked its GSUB features: ccmp, dnom, frac, liga, locl, numr, pnum, tnum).
+
+PROVEN: `npx tsc --noEmit`, `npm run lint`, `npm test` (41 pass), `npm run test:e2e` (25 pass, 0 fail); screenshots of home, prices and contact at 1440×900 and 390×844 show no clipped or overflowing text (DOM check: 0 clipped elements, 0 px page overflow).
+UNPROVEN: case study drawer and nav preview modal not screenshotted.
+Locks touched: none. Next: owner review of the slashed zero on the prices.
+
 # Status: clearer price tiers, brighter prices torus (2026-12-17)
 
 Branch `claude/youthful-wozniak-4awp45`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.

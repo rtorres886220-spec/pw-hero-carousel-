@@ -1,3 +1,9 @@
+## Round 30: leftover cleanup (commit 3c64112)
+- PROVEN: removed @fontsource-variable/geist-mono (package.json + lock) and --font-mono token; brown -> neutral grey: headline cast shadow (src/index.css hero-3d-cast), card hairline rgba(42,40,38,0.1), window shadows #5f5d5a/#54524f (SunlitStudioBackdrop.tsx:199-200), watermark rgba(84,82,78,0.20) (StudioHero.tsx:1537). tsc OK, lint OK, npm test 41/0, test:e2e 25/0 exit 0, build OK. audit.cjs: 0 errors, 0 4xx/5xx, only Geist + Mona Sans load. Screenshots shots/w3-*: 0 clipped, 0 overflow.
+- Kept on purpose: prismatic button conic ring (index.css ~700-745), per-project placeholder gradients (studioData.ts).
+- UNPROVEN: CliffordTorus FALLBACK_TINT path still never rendered.
+- Locks: not loaded.
+
 ## Audit of rounds 27-29 (dd32a70..a08dd41)
 - PROVEN: tsc OK; oxlint --deny-warnings OK; npm test 41 pass 0 fail; npm run test:e2e 25 pass 0 fail (exit 0); npm run build OK (488 modules).
 - PROVEN (scratchpad audit.cjs, 1440x900): 0 page errors, 0 console errors, 0 4xx/5xx; only geist-latin-wght + mona-sans-latin-wdth woff2 load; every text node computes to Geist or Mona Sans on home, nav preview, contact, case study, prices; root/body bg rgb(245,240,232) = #f5f0e8; theme-color #f5f0e8; no #e9d8bf / rgba(233,216,191) left in src or index.html.

@@ -1,3 +1,9 @@
+## Round 32: bigger header (commit ba9fdb3)
+- PROVEN: src/components/StudioHeader.tsx: nav links 13->17px, contact label 12->15.5px + pill 1.3x, PromptWorks mark 28->36px tall; phone mark 24->30px, contact pill 1.15x, phone text floor 13px. bun typecheck OK, lint exit 0, test 41/0, test:e2e 25/0.
+- PROVEN (scratchpad hdr.cjs, 1920/1440/1024/820/390/320 widths, home + prices): 0 overlaps, 0 x-overflow, 0 page errors; header height 1440x900 72px. Before/after crops: scratchpad shots/h0-hdr-1440.png, h1-hdr-1440.png.
+- Note: at 1024 and below links still shrink with headerScale (14px at 1024, 12.5px at 820).
+- Locks: not loaded.
+
 ## Round 31: PR #29 CI fix (commit 368a425)
 - Cause: round 30 removed geist-mono via npm, so bun.lock still listed it; CI `bun install --frozen-lockfile` failed (job logs 154148069332, 154147459940: "lockfile had changes, but lockfile is frozen"). Cloudflare Pages build also failed on the same commit.
 - PROVEN locally (bun 1.4.4): bun install --frozen-lockfile exit 0; bun run typecheck OK; lint OK; test 41/0; test:e2e 25/0 exit 0.

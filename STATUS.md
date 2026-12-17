@@ -1,4 +1,16 @@
-# Status: torus → tornado → smoke ring loop, clearer price cards (2026-12-14)
+# Status: clearer price tiers, brighter prices torus (2026-12-17)
+
+Branch `claude/youthful-wozniak-4awp45`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
+
+## Round 27: no stripe, thinner glass, torus exposure up (2026-12-17)
+
+- **`src/index.css`**: deleted `.glass-panel::after` (the diagonal reflection stripe across each tier). Panel tint 0.07 → 0.02, blur 6px → 2px, top sheen roughly halved; featured panel the same. No-backdrop-filter fallback 0.4 → 0.3.
+- **`src/components/CliffordTorus.tsx`**: tone pass multiplies the stacked light by `EXPOSURE = 2.4` before the roll-off, so more of the shape reaches the brighter slate-blue stops. Fallback (no float buffers) tint roughly doubled to match.
+
+PROVEN: `npx tsc --noEmit`, `npm run lint`, `npm test` pass (output in session); before/after screenshots at 1440×900 show the stripe gone, see-through tiers, brighter torus, card text still readable.
+UNPROVEN: text contrast at the brightest frame of the 30 s loop and on mobile (one desktop frame checked).
+Locks touched: none. Next: owner review on the live preview; trim `EXPOSURE` if the torus fights the card text.
+
 
 Branch `claude/serene-brahmagupta-dacou1`. Locks not loaded: this repo has no DECISIONS.md or DESIGN_SPEC.md.
 

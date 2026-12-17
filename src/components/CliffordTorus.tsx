@@ -266,8 +266,9 @@ const TONE_FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D uLight;
 out vec4 outColor;
+const float EXPOSURE = 2.4; // gain on the stacked light before the roll-off
 void main() {
-  float light = texelFetch(uLight, ivec2(gl_FragCoord.xy), 0).r;
+  float light = texelFetch(uLight, ivec2(gl_FragCoord.xy), 0).r * EXPOSURE;
   float k = 1.0 - exp(-light);
   vec3 c = mix(vec3(0.0), vec3(0.063, 0.082, 0.180), smoothstep(0.0, 0.12, k));   // #10152E
   c = mix(c, vec3(0.133, 0.180, 0.333), smoothstep(0.12, 0.45, k));              // #222E55
@@ -417,7 +418,7 @@ function freeLightBuffer(gl: WebGL2RenderingContext, b: LightBuffer) {
 
 // Light one segment adds per pixel (pass 1), and the fallback's line colour
 const LINE_LIGHT = 0.13;
-const FALLBACK_TINT: [number, number, number] = [0.06, 0.08, 0.17];
+const FALLBACK_TINT: [number, number, number] = [0.13, 0.17, 0.33];
 
 export default function CliffordTorus() {
   const canvasRef = useRef<HTMLCanvasElement>(null);

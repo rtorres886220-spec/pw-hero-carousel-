@@ -4,8 +4,10 @@
 - New `scripts/showcase/capture-films.cjs`; `build-tiles.py` now handles the films and posters, and keeps pages with no new captures as is (manifest diff for the six existing pages: none).
 - PROVEN (bun 1.4.4): typecheck OK; lint OK; test 41 pass 0 fail; test:e2e 25 pass 0 fail exit 0 (includes "every project card opens its own case study", now 9 cards). dist 126 MB, 1091 files, none over 25 MiB.
 - Visually checked 1440x900 and 390x844: new cards in the stack, Ink drawer vs Sidekick drawer; 0 page or console errors.
-- UNPROVEN: Cloudflare Pages deploy of the bigger build; Safari/Firefox; real phones.
-- Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md). Next: owner review, then PR to main if wanted.
+- PROVEN on GitHub for commit 6f21836: CI push run 50020555029 success; CI pull_request run 50021279711 success; Cloudflare Pages check "Deploy successful!" (preview https://claude-scroll-films-cards.pw-hero-carousel.pages.dev).
+- PR opened: https://github.com/rtorres886220-spec/pw-hero-carousel-/pull/31 (not merged).
+- UNPROVEN: the preview URL not opened from here (pages.dev not on this session's network allowlist); Safari/Firefox; real phones.
+- Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md). Next: owner reviews the preview and merges PR 31 if happy.
 
 ## Round 31: PR #29 CI fix (commit 368a425)
 - Cause: round 30 removed geist-mono via npm, so bun.lock still listed it; CI `bun install --frozen-lockfile` failed (job logs 154148069332, 154147459940: "lockfile had changes, but lockfile is frozen"). Cloudflare Pages build also failed on the same commit.

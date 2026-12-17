@@ -65,11 +65,10 @@ export default function StudioHeader({
     minFontPx,
     Math.round(17 * headerScale * 100) / 100
   );
-  const contactScale = isPhoneLayout ? 1.15 : headerScale * 1.3;
-  const contactFontPx = Math.max(
-    minFontPx,
-    Math.round(15.5 * headerScale * 100) / 100
-  );
+  // The Contact label matches the link text; the pill grows with it (it was
+  // drawn around a 12px label at scale 1), plus 15% extra room.
+  const contactFontPx = linkFontPx;
+  const contactScale = Math.round((linkFontPx / 12) * 1.15 * 1000) / 1000;
   const signatureHeightPx = isPhoneLayout
     ? 30
     : Math.round(36 * headerScale * 100) / 100;

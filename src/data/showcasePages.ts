@@ -2,7 +2,8 @@
 // Full-length captures of public/assets/showcase/*.html (desktop 1440 px wide,
 // phone 390 px wide, both at 2x). Osmolality's page is a pinned 3D scroll story,
 // so its sheet is its six act frames, rendered from its own repo (smart-bottle-)
-// and stacked. Each tile's file is a few rows taller than its slot, so the tile
+// and stacked; the three scroll films (Ink, Fireworks after dark, Ink scroll-scrubbed)
+// are stacked act frames too. Each tile's file is a few rows taller than its slot, so the tile
 // below covers the overlap and no seam shows.
 
 export interface ShowcaseTile {
@@ -177,6 +178,78 @@ export const SHOWCASE_PAGES: Readonly<Record<string, ShowcasePage>> = {
         { src: '/assets/work/full/sidekick-m-3.webp', height: 4000, fileHeight: 4006 },
         { src: '/assets/work/full/sidekick-m-4.webp', height: 4000, fileHeight: 4006 },
         { src: '/assets/work/full/sidekick-m-5.webp', height: 1722, fileHeight: 1722 },
+      ],
+    },
+  },
+  'ink-scroll-film': {
+    frames: 6,
+    caption: 'The film, act by act',
+    desktop: {
+      width: 2400,
+      height: 9000,
+      background: '#d3d0d8',
+      tiles: [
+        { src: '/assets/work/full/ink-d-1.webp', height: 3000, fileHeight: 3006 },
+        { src: '/assets/work/full/ink-d-2.webp', height: 3000, fileHeight: 3006 },
+        { src: '/assets/work/full/ink-d-3.webp', height: 3000, fileHeight: 3000 },
+      ],
+    },
+    phone: {
+      width: 780,
+      height: 10128,
+      background: '#d5cfd8',
+      tiles: [
+        { src: '/assets/work/full/ink-m-1.webp', height: 4000, fileHeight: 4006 },
+        { src: '/assets/work/full/ink-m-2.webp', height: 4000, fileHeight: 4006 },
+        { src: '/assets/work/full/ink-m-3.webp', height: 2128, fileHeight: 2128 },
+      ],
+    },
+  },
+  'fireworks-after-dark': {
+    frames: 6,
+    caption: 'The film, act by act',
+    desktop: {
+      width: 2400,
+      height: 9000,
+      background: '#000000',
+      tiles: [
+        { src: '/assets/work/full/fireworks-d-1.webp', height: 3000, fileHeight: 3006 },
+        { src: '/assets/work/full/fireworks-d-2.webp', height: 3000, fileHeight: 3006 },
+        { src: '/assets/work/full/fireworks-d-3.webp', height: 3000, fileHeight: 3000 },
+      ],
+    },
+    phone: {
+      width: 780,
+      height: 10128,
+      background: '#000000',
+      tiles: [
+        { src: '/assets/work/full/fireworks-m-1.webp', height: 4000, fileHeight: 4006 },
+        { src: '/assets/work/full/fireworks-m-2.webp', height: 4000, fileHeight: 4006 },
+        { src: '/assets/work/full/fireworks-m-3.webp', height: 2128, fileHeight: 2128 },
+      ],
+    },
+  },
+  'ink-scroll-scrubbed': {
+    frames: 6,
+    caption: 'The film, act by act',
+    desktop: {
+      width: 2400,
+      height: 9000,
+      background: '#40578e',
+      tiles: [
+        { src: '/assets/work/full/ink-scrubbed-d-1.webp', height: 3000, fileHeight: 3006 },
+        { src: '/assets/work/full/ink-scrubbed-d-2.webp', height: 3000, fileHeight: 3006 },
+        { src: '/assets/work/full/ink-scrubbed-d-3.webp', height: 3000, fileHeight: 3000 },
+      ],
+    },
+    phone: {
+      width: 780,
+      height: 10128,
+      background: '#3f588f',
+      tiles: [
+        { src: '/assets/work/full/ink-scrubbed-m-1.webp', height: 4000, fileHeight: 4006 },
+        { src: '/assets/work/full/ink-scrubbed-m-2.webp', height: 4000, fileHeight: 4006 },
+        { src: '/assets/work/full/ink-scrubbed-m-3.webp', height: 2128, fileHeight: 2128 },
       ],
     },
   },

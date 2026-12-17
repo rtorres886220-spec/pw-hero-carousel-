@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fireworks after dark</title>
+<meta name="theme-color" content="#000000">
+<style>
+/* self-hosted (was Google Fonts), same as the other showcase pages */
+@font-face{font-family:"Bodoni Moda";font-style:normal;font-weight:400 600;font-display:block;src:url(../fonts/BodoniModa-variable-normal.woff2) format("woff2")}
+@font-face{font-family:"Bodoni Moda";font-style:italic;font-weight:400;font-display:block;src:url(../fonts/BodoniModa-400-italic.woff2) format("woff2")}
+:root{color-scheme:dark;--ink:#f3efe7;--dim:rgba(243,239,231,.66);background:#000}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#000;color:var(--ink);font:400 16px/1.4 "Bodoni Moda","Bodoni 72",Didot,"Bodoni MT",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+#film{position:relative;height:800vh}
+.stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#000}
+canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.8s cubic-bezier(.25,.1,.25,1)}
+.on canvas{opacity:1}
+.shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(140% 110% at 50% 40%,transparent 48%,rgba(0,0,0,.6)),linear-gradient(to top,rgba(0,0,0,.55),transparent 30%)}
+.hud{position:absolute;left:0;right:0;top:0;height:100vh;height:100svh;display:grid;place-items:center;pointer-events:none}
+.mid{--n:clamp(40px,min(12.5vw,19vh),220px);position:relative;width:100%;opacity:0;transition:opacity 1.6s ease}
+.ready .mid{opacity:1}
+.roll{position:relative;height:1.6em;overflow:hidden;font-size:var(--n);line-height:1.6;letter-spacing:-.02em;font-variation-settings:'opsz' 36;text-shadow:0 0 .45em rgba(0,0,0,.4),0 0 .1em rgba(0,0,0,.35)}
+.roll span{position:absolute;left:0;right:0;top:0;text-align:center;white-space:nowrap;opacity:0;will-change:transform,opacity}
+.roll span:first-child{opacity:1}
+.cue,.again{position:absolute;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);font-style:italic;font-size:15px;color:var(--dim)}
+.cue{opacity:0;transition:opacity 1.2s ease .6s;pointer-events:none}
+.ready .cue{opacity:1}
+.cue div{display:grid;justify-items:center;gap:14px}
+.cue i{position:relative;width:1px;height:52px;overflow:hidden;background:rgba(243,239,231,.18)}
+.cue i::after{content:"";position:absolute;inset:0;background:var(--ink);transform-origin:50% 0;transform:scaleY(var(--load,0));transition:transform .5s ease}
+.loaded .cue i::after{animation:fall 2.8s cubic-bezier(.7,0,.3,1) infinite}
+@keyframes fall{from{transform:translateY(-100%)}60%,to{transform:translateY(100%)}}
+.again{font-family:inherit;background:none;border:0;padding:14px 20px;min-height:44px;cursor:pointer;opacity:0;visibility:hidden;transition:color .3s}
+.again:hover,.again:focus-visible{color:var(--ink)}
+.again:focus-visible{outline:1px solid var(--dim);outline-offset:2px;border-radius:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,::after{transition:none!important;animation:none!important}}
+</style>
+<noscript><style>.mid{opacity:1}</style></noscript>
+</head>
+<body>
+<h1 class="vh">Fireworks after dark</h1>
+<main id="film">
+ <div class="stage">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div class="shade"></div>
+  <div class="hud">
+   <div class="mid">
+    <div class="roll"><span>After dark</span><span aria-hidden="true"></span><span>All at once</span></div>
+   </div>
+  </div>
+  <div class="cue" aria-hidden="true"><div>Scroll<i></i></div></div>
+  <button class="again" type="button">Replay</button>
+ </div>
+</main>
+<script>
+{
+const N = 242, W0 = 2560, H0 = 1440;          // frames in the film; size of the original footage
+const SETS = {                                 // two cuts of the same frames: wide, and a square centre crop for tall screens
+  w: { dir: 'f/w/', x: 0, w: 2560 },
+  s: { dir: 'f/s/', x: 560, w: 1440 }
+};
+const RES = 0.75;                              // image pixels per original pixel (1920/2560 and 1080/1440)
+const BURST = 203;                             // the big white burst: the last line lands on it
+const V1 = 0.93;                               // share of the scroll the film takes; the rest holds the last frame
+
+const film = document.getElementById('film');
+const stage = film.firstElementChild;
+const cv = document.getElementById('c');
+const cx = cv.getContext('2d', { alpha: false });
+const lines = [...document.querySelectorAll('.roll span')];
+const cue = document.querySelector('.cue');
+const hint = cue.firstElementChild;
+const again = document.querySelector('.again');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const lite = !!(navigator.connection && navigator.connection.saveData);
+const R = matchMedia('(pointer: coarse)').matches ? 6 : 10;   // decoded frames kept either side of the playhead
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - ((2 - 2 * t) ** 3) / 2;
+const pad = i => String(i).padStart(3, '0');
+
+// the title rolls away once the film is moving; the last line rolls in on the burst
+const last = lines.length - 1;
+const land = [0, 26, BURST];                   // frame on which each line is fully in place
+const span = [0, 12, 12];                      // frames each roll takes
+const odo = f => { let p = 0; for (let i = 1; i <= last; i++) p += ease(clamp((f - land[i] + span[i]) / span[i])); return p; };
+
+// load order: a sparse pass across the whole film first, then fill the gaps, nearest the playhead first
+const tierOf = i => { if (i === 0 || i === N - 1) return 0; for (let t = 0; t < 5; t++) if (i % (32 >> t) === 0) return t; return 5; };
+const tiers = [[], [], [], [], [], []];
+for (let i = 0; i < N; i++) tiers[tierOf(i)].push(i);
+const FIRST = tiers[0].length + tiers[1].length + tiers[2].length;
+const make = k => ({ k, blob: [], bmp: new Map(), busy: new Set(), asked: new Set(), live: 0, first: 0 });
+const store = { w: make('w'), s: make('s') };
+const other = k => store[k === 'w' ? 's' : 'w'];
+
+let key = null, L = null, max = 1;
+let target = 0, prog = 0, fpos = 0, dir = 1, raf = 0, prev = 0, dirty = true, shown = false;
+let lastC = -1, lastP = -1, want = new Set();
+
+const get = (url, tries) => fetch(url)
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+  .catch(e => tries > 1 ? new Promise(r => setTimeout(r, 700)).then(() => get(url, tries - 1)) : Promise.reject(e));
+
+function nextFrame(st) {
+  const c = Math.round(fpos);
+  for (let t = 0; t < tiers.length; t++) {
+    if (lite && t > 3) break;
+    let best = -1, bd = 1e9;
+    for (const i of tiers[t]) if (!st.asked.has(i)) { const d = Math.abs(i - c); if (d < bd) { bd = d; best = i; } }
+    if (best >= 0) return best;
+  }
+  return -1;
+}
+
+function pump(st) {
+  while (st.k === key && st.live < 6) {
+    const i = nextFrame(st);
+    if (i < 0) return;
+    st.asked.add(i); st.live++;
+    get(SETS[st.k].dir + pad(i) + '.webp', 3)
+      .then(b => {
+        st.blob[i] = b;
+        if (tierOf(i) < 3) st.first++;
+        if (st.k !== key) return;
+        hint.style.setProperty('--load', (st.first / FIRST).toFixed(3));
+        if (st.first === FIRST) document.body.classList.add('loaded');
+        prime();
+      })
+      .catch(() => {})
+      .finally(() => { st.live--; pump(st); });
+  }
+}
+
+const decode = window.createImageBitmap
+  ? b => createImageBitmap(b)
+  : b => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(b); });
+const drop = b => { if (b.close) b.close(); else if (b.src) URL.revokeObjectURL(b.src); };
+
+function nearest(st, i) {
+  for (let d = 1; d < N; d++) { if (st.blob[i - d]) return i - d; if (st.blob[i + d]) return i + d; }
+  return -1;
+}
+
+// keep the frames around the playhead decoded and ready to draw; let go of the rest
+function prime() {
+  if (!key) return;
+  const st = store[key], c = Math.round(fpos);
+  const order = [];
+  for (let d = 0; d <= R; d++) for (const i of d ? [c + d * dir, c - d * dir] : [c]) {
+    if (i < 0 || i >= N) continue;
+    const j = st.blob[i] ? i : nearest(st, i);
+    if (j >= 0 && !order.includes(j)) order.push(j);
+  }
+  want = new Set(order);
+  for (const [i, b] of st.bmp) if (!want.has(i) && Math.abs(i - c) > R + 2) { drop(b); st.bmp.delete(i); }
+  for (const i of order) {
+    if (st.busy.size >= 3) break;
+    if (st.bmp.has(i) || st.busy.has(i)) continue;
+    st.busy.add(i);
+    decode(st.blob[i]).then(b => {
+      st.busy.delete(i);
+      if (st.k === key && (want.has(i) || Math.abs(i - Math.round(fpos)) <= R + 2)) { st.bmp.set(i, b); dirty = true; kick(); }
+      else drop(b);
+      prime();
+    }, () => st.busy.delete(i));
+  }
+  const o = other(key);
+  if (o.bmp.size && st.bmp.has(c)) { o.bmp.forEach(drop); o.bmp.clear(); }
+}
+
+function pick(i, exact) {
+  const a = store[key], o = other(key);
+  if (a.bmp.has(i)) return [a, a.bmp.get(i)];
+  if (o.bmp.has(i)) return [o, o.bmp.get(i)];
+  if (exact) return null;
+  for (const st of [a, o]) for (let d = 1; d < N; d++) {
+    const b = st.bmp.get(i - d * dir) || st.bmp.get(i + d * dir);
+    if (b) return [st, b];
+  }
+  return null;
+}
+
+function paint([st, img]) {
+  const s = SETS[st.k];
+  cx.drawImage(img, L.x + s.x * L.s, L.y, s.w * L.s, H0 * L.s);
+}
+
+function draw() {
+  if (!L || !key) return;
+  const a = Math.floor(fpos), t = fpos - a;
+  const A = pick(a, false);
+  if (!A) return;
+  cx.globalAlpha = 1;
+  cx.fillStyle = '#000';
+  cx.fillRect(0, 0, L.W, L.H);
+  paint(A);
+  if (t > .02 && A[0].bmp.get(a) === A[1]) {        // blend into the next frame for motion finer than the footage
+    const B = pick(a + 1, true);
+    if (B) { cx.globalAlpha = t; paint(B); cx.globalAlpha = 1; }
+  }
+  if (L.fade) {
+    cx.fillStyle = L.fade[0]; cx.fillRect(0, L.y, L.W, L.fh);
+    cx.fillStyle = L.fade[1]; cx.fillRect(0, L.y + L.dh - L.fh, L.W, L.fh);
+  }
+  if (!shown) { shown = true; stage.classList.add('on'); }
+}
+
+function layout() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  max = Math.max(1, film.offsetHeight - h);
+  const s = Math.max(w / W0, (w / h < .75 ? .82 : 1) * h / H0);   // css px per original px
+  const set = w / s <= SETS.s.w ? 's' : 'w';
+  const b = Math.min(Math.min(window.devicePixelRatio || 1, 2), Math.max(1, RES / s));
+  cv.width = Math.round(w * b);
+  cv.height = Math.round(h * b);
+  const sc = s * b, dh = H0 * sc;
+  L = { W: cv.width, H: cv.height, s: sc, x: (cv.width - W0 * sc) / 2, y: (cv.height - dh) / 2, dh, fh: dh * .24, fade: null };
+  if (dh < cv.height - 1) {
+    const top = cx.createLinearGradient(0, L.y, 0, L.y + L.fh);
+    top.addColorStop(0, '#000'); top.addColorStop(1, 'rgba(0,0,0,0)');
+    const bot = cx.createLinearGradient(0, L.y + dh - L.fh, 0, L.y + dh);
+    bot.addColorStop(0, 'rgba(0,0,0,0)'); bot.addColorStop(1, '#000');
+    L.fade = [top, bot];
+  }
+  cx.imageSmoothingEnabled = true;
+  cx.imageSmoothingQuality = 'high';
+  if (set !== key) { key = set; pump(store[key]); lastC = -1; }
+  dirty = true;
+}
+
+function place(p) {
+  for (let i = 0; i <= last; i++) {
+    const d = i - p, a = Math.abs(d), el = lines[i];
+    if (a >= 1) { if (el._on) { el._on = false; el.style.opacity = 0; } continue; }
+    el._on = true;
+    if (still.matches) { el.style.opacity = a < .5 ? 1 : 0; el.style.transform = ''; continue; }
+    el.style.opacity = 1 - a * .7;                                   // a little softer as it leaves the window
+    el.style.transform = `translate3d(0,${(d * 1.6).toFixed(4)}em,0)`;   // one full window per step: an odometer
+  }
+}
+
+function frame() {
+  const f = clamp(prog / V1) * (N - 1);
+  if (f !== fpos) { dir = f > fpos ? 1 : -1; fpos = f; dirty = true; }
+  const c = Math.round(f);
+  if (c !== lastC) { lastC = c; prime(); }
+  if (dirty) { dirty = false; draw(); }
+  const p = odo(f);
+  if (p !== lastP) { lastP = p; place(p); }
+  hint.style.opacity = 1 - clamp(prog / .012);
+  const r = clamp((prog - V1) / .035);
+  again.style.opacity = r;
+  again.style.visibility = r > .05 ? 'visible' : 'hidden';
+}
+
+function tick(t) {
+  raf = 0;
+  const dt = Math.min(.1, (t - prev) / 1000);
+  prev = t;
+  const k = still.matches ? 1 : 1 - Math.exp(-dt / .09);   // soften the scroll into motion
+  prog += (target - prog) * k;
+  if (Math.abs(target - prog) < 1e-5) prog = target;
+  frame();
+  if (prog !== target || dirty) raf = requestAnimationFrame(tick);
+}
+function kick() { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(tick); } }
+const read = () => { target = clamp(scrollY / max); };
+
+addEventListener('scroll', () => { read(); kick(); }, { passive: true });
+again.addEventListener('click', () => scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }));
+const onResize = new ResizeObserver(() => { layout(); read(); kick(); });
+onResize.observe(stage);
+
+try { history.scrollRestoration = 'manual'; } catch (e) {}
+scrollTo(0, 0);
+layout(); read(); prog = target; frame();
+
+const ready = () => document.body.classList.add('ready');
+const fontsIn = document.fonts
+  ? Promise.all([document.fonts.load('400 100px "Bodoni Moda"', 'After dark'), document.fonts.load('italic 400 20px "Bodoni Moda"', 'Scroll')])
+  : Promise.resolve();
+Promise.race([fontsIn, new Promise(r => setTimeout(r, 3000))]).then(ready, ready);
+}
+</script>
+</body>
+</html>

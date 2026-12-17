@@ -1,3 +1,14 @@
+## Round 34: three scroll films added to the carousel (branch claude/scroll-films-cards)
+- Added behind Sidekick, back of the stack: Ink, Fireworks After Dark, Ink — Scroll-Scrubbed (`WORK_PROJECTS` in src/data/studioData.ts). Each has what the other cards have: 1376x768 poster, case-study drawer copy, 6-act full-page sheet (Osmolality's frames format), and its own showcase page.
+- Showcase pages copied from the Claude artifacts into `public/assets/showcase/{ink,fireworks-after-dark,ink-scroll-scrubbed}/` (with all frames; about 115 MB). Google Fonts links in ink and fireworks replaced by self-hosted woff2 in `public/assets/showcase/fonts/` (Bodoni Moda, Figtree; OFL) — no external requests left (checked in Chromium: 0 non-localhost requests).
+- New `scripts/showcase/capture-films.cjs`; `build-tiles.py` now handles the films and posters, and keeps pages with no new captures as is (manifest diff for the six existing pages: none).
+- PROVEN (bun 1.4.4): typecheck OK; lint OK; test 41 pass 0 fail; test:e2e 25 pass 0 fail exit 0 (includes "every project card opens its own case study", now 9 cards). dist 126 MB, 1091 files, none over 25 MiB.
+- Visually checked 1440x900 and 390x844: new cards in the stack, Ink drawer vs Sidekick drawer; 0 page or console errors.
+- PROVEN on GitHub for commit 6f21836: CI push run 50020555029 success; CI pull_request run 50021279711 success; Cloudflare Pages check "Deploy successful!" (preview https://claude-scroll-films-cards.pw-hero-carousel.pages.dev).
+- PR opened: https://github.com/rtorres886220-spec/pw-hero-carousel-/pull/31 (not merged).
+- UNPROVEN: the preview URL not opened from here (pages.dev not on this session's network allowlist); Safari/Firefox; real phones.
+- Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md). Next: owner reviews the preview and merges PR 31 if happy.
+
 ## Round 33: Contact label matches header text (commit 8141f9a)
 - PROVEN: StudioHeader.tsx contactFontPx = linkFontPx; contactScale = linkFontPx/12 x 1.15. Measured (scratchpad hdr.cjs): Contact label = link size at 1920/1440/1024/820/390/320 (17.84/17/13.96/12.46/13/13px); pill 45/43/35/32/33/33px tall; 0 overlaps, 0 x-overflow, 0 page errors. bun typecheck OK, lint exit 0, test 41/0, test:e2e 25/0. Crop: scratchpad shots/h3-zoom.png.
 - Locks: not loaded.

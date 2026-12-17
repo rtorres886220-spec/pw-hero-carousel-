@@ -257,10 +257,74 @@ export const WORK_PROJECTS: readonly PortfolioProject[] = [
       href: '/assets/showcase/sidekick.html',
     },
   },
+  {
+    id: 'ink-scroll-film',
+    tag: 'SCROLL FILM',
+    title: 'Ink',
+    image: '/assets/work/ink-poster.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #e2dee3 0%, #8e8a97 58%, #121019 100%)',
+    client: 'PromptWorks Studio',
+    discipline: 'Scroll Film · Art Direction · Canvas Animation',
+    story:
+      'A short film of two drops of ink, blue and orange, falling through still water—played by the scroll. 805 frames, cut in a landscape and an upright crop, are drawn onto one canvas as you move, with Bodoni captions that fade in over the ink. Scroll back up and it plays backwards.',
+    detailsHeading: 'Project Details',
+    credits: [
+      { role: 'Client', name: 'PromptWorks Studio' },
+      { role: 'Scope', name: 'Art Direction & Front-End' },
+    ],
+    link: {
+      label: 'View Ink Showcase',
+      href: '/assets/showcase/ink/index.html',
+    },
+  },
+  {
+    id: 'fireworks-after-dark',
+    tag: 'KINETIC TYPE',
+    title: 'Fireworks After Dark',
+    image: '/assets/work/fireworks-poster.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #2b2620 0%, #121010 58%, #050404 100%)',
+    client: 'PromptWorks Studio',
+    discipline: 'Scroll Film · Kinetic Type · Canvas Animation',
+    story:
+      'A night of fireworks over a sleeping town, scrubbed by the scroll: 242 frames on a single canvas, with a square crop for tall screens. The Bodoni title rolls like an odometer from “After dark” to “All at once”, landing on the final white burst.',
+    detailsHeading: 'Project Details',
+    credits: [
+      { role: 'Client', name: 'PromptWorks Studio' },
+      { role: 'Scope', name: 'Art Direction & Front-End' },
+    ],
+    link: {
+      label: 'View Fireworks After Dark Showcase',
+      href: '/assets/showcase/fireworks-after-dark/index.html',
+    },
+  },
+  {
+    id: 'ink-scroll-scrubbed',
+    tag: 'SCROLL STORY',
+    title: 'Ink — Scroll-Scrubbed',
+    image: '/assets/work/ink-scrubbed-poster.webp',
+    fallbackGradient:
+      'linear-gradient(145deg, #3a1f3a 0%, #141629 58%, #050507 100%)',
+    client: 'PromptWorks Studio',
+    discipline: 'Scroll Story · Art Direction · Canvas Animation',
+    story:
+      'Pink and blue ink in dark water, told in four acts—Release, Descent, Bloom, Dissolve—as you scroll. Two clips of 236 frames each, one wide and one upright, are joined by a dissolve through black; every third frame loads first so the film starts early, and the in-betweens fill in behind it.',
+    detailsHeading: 'Project Details',
+    credits: [
+      { role: 'Client', name: 'PromptWorks Studio' },
+      { role: 'Scope', name: 'Art Direction & Front-End' },
+    ],
+    link: {
+      label: 'View Ink Scroll-Scrubbed Showcase',
+      href: '/assets/showcase/ink-scroll-scrubbed/index.html',
+    },
+  },
 ];
 
 // Back to front: Material sits at the front of the stack so scrolling back
-// walks through Material, Agentworks, PromptWorks Libra, Osmolality, VidioAi, Sidekick.
+// walks through Material, Agentworks, PromptWorks Libra, Osmolality, VidioAi, Sidekick,
+// then the three scroll films behind them: Ink, Fireworks After Dark, Ink — Scroll-Scrubbed.
 export const FIELD_NOTE_CARDS: readonly FieldNoteCardItem[] = [
   ...WORK_PROJECTS,
 ]

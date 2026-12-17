@@ -1,10 +1,15 @@
 """Tile the showcase captures into WebP and write src/data/showcasePages.ts.
 
-Input dir holds <name>-desktop.png / <name>-phone.png from capture-pages.cjs, and
-osmolality-<variant>-act1..6.png from capture-osmolality.cjs (stacked top to bottom).
+Input dir holds <name>-desktop.png / <name>-phone.png from capture-pages.cjs,
+osmolality-<variant>-act1..6.png from capture-osmolality.cjs, and
+<film>-<variant>-act1..6.png + <film>-poster.png from capture-films.cjs (acts are
+stacked top to bottom; a poster becomes public/assets/work/<film>-poster.webp).
+A page with no captures in the input dir keeps its current tiles and manifest entry,
+so one page can be re-captured without the others.
 Run from the repo root: python3 scripts/showcase/build-tiles.py <inputDir>   (needs Pillow)
 """
 import os
+import re
 import sys
 from PIL import Image
 
@@ -19,8 +24,17 @@ PAGES = [
     ('osmolality', 'osmolality-launch'),
     ('vidioai', 'vidioai-studio'),
     ('sidekick', 'sidekick-product-overview'),
+    ('ink', 'ink-scroll-film'),
+    ('fireworks', 'fireworks-after-dark'),
+    ('ink-scrubbed', 'ink-scroll-scrubbed'),
 ]
-FRAMES = {'osmolality': (6, 'The page, act by act')}
+FRAMES = {
+    'osmolality': (6, 'The page, act by act'),
+    'ink': (6, 'The film, act by act'),
+    'fireworks': (6, 'The film, act by act'),
+    'ink-scrubbed': (6, 'The film, act by act'),
+}
+POSTER_SIZE = (1376, 768)  # same as the other carousel posters
 VARIANTS = {'desktop': dict(width=2400, tile=3000, key='d'), 'phone': dict(width=780, tile=4000, key='m')}
 OVERLAP = 6        # rows each tile runs under the next, so no seam shows
 MIN_LAST = 600     # never leave a sliver of a last tile
@@ -39,9 +53,38 @@ def load(name, variant):
     return Image.open(f'{SRC}/{name}-{variant}.png').convert('RGB')
 
 
+def captured(name):
+    first = f'{SRC}/{name}-desktop-act1.png' if name in FRAMES else f'{SRC}/{name}-desktop.png'
+    return os.path.exists(first)
+
+
+def kept(pid):
+    """The page's current manifest entry, read back from the manifest (tiles unchanged)."""
+    block = re.search(rf"  '{re.escape(pid)}': {{\n(.*?)\n  }},", open(MANIFEST).read(), re.S)
+    if not block:
+        sys.exit(f'{pid}: no captures in {SRC} and no entry in {MANIFEST}')
+    variants = {}
+    for variant in ('desktop', 'phone'):
+        v = re.search(rf"    {variant}: {{\n      width: (\d+),\n      height: (\d+),\n"
+                      rf"      background: '(#[0-9a-f]{{6}})',\n      tiles: \[\n(.*?)\n      \],",
+                      block.group(1), re.S)
+        tiles = [(src, int(h), int(fh)) for src, h, fh in re.findall(
+            r"\{ src: '([^']+)', height: (\d+), fileHeight: (\d+) \}", v.group(4))]
+        variants[variant] = (int(v.group(1)), int(v.group(2)), v.group(3), tiles)
+    return variants
+
+
 os.makedirs(OUT, exist_ok=True)
 entries = []
 for name, pid in PAGES:
+    if not captured(name):
+        entries.append((name, pid, kept(pid)))
+        print(name, 'kept as is')
+        continue
+    poster = f'{SRC}/{name}-poster.png'
+    if os.path.exists(poster):
+        Image.open(poster).convert('RGB').resize(POSTER_SIZE, Image.LANCZOS).save(
+            f'public/assets/work/{name}-poster.webp', 'WEBP', quality=82, method=6)
     variants = {}
     for variant, cfg in VARIANTS.items():
         im = load(name, variant)
@@ -71,7 +114,8 @@ lines = [
     '// Full-length captures of public/assets/showcase/*.html (desktop 1440 px wide,',
     '// phone 390 px wide, both at 2x). Osmolality\'s page is a pinned 3D scroll story,',
     '// so its sheet is its six act frames, rendered from its own repo (smart-bottle-)',
-    '// and stacked. Each tile\'s file is a few rows taller than its slot, so the tile',
+    '// and stacked; the three scroll films (Ink, Fireworks after dark, Ink scroll-scrubbed)',
+    '// are stacked act frames too. Each tile\'s file is a few rows taller than its slot, so the tile',
     '// below covers the overlap and no seam shows.',
     '',
     'export interface ShowcaseTile {',

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ink — scroll-scrubbed</title>
+<style>
+  :root { --fg:#f4f1ee; --dim:rgba(244,241,238,.6); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { background:#000; color:var(--fg); }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+
+  canvas { position:fixed; left:0; top:0; width:100%; height:100vh; display:block; background:#000; }
+  #vh { position:fixed; left:0; top:0; width:1px; height:100vh; visibility:hidden; pointer-events:none; }   /* measures 100vh, which does not change when a phone's toolbar shows/hides */
+  #track { height:1000vh; }
+  #loader button { display:block; margin:18px auto 0; background:none; color:var(--fg); border:1px solid rgba(244,241,238,.5); border-radius:999px; padding:10px 22px; font:inherit; font-size:12px; letter-spacing:.22em; text-transform:uppercase; cursor:pointer; }
+  #loader button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+
+  #loader { position:fixed; inset:0; z-index:50; background:#000; display:grid; place-items:center; transition:opacity .8s ease, visibility .8s; }
+  #loader.done { opacity:0; visibility:hidden; }
+  #loader .bar { width:min(240px,60vw); height:2px; background:rgba(255,255,255,.12); overflow:hidden; border-radius:2px; }
+  #loader .bar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#ff4d8d,#3a7bff); transform:scaleX(0); transform-origin:left; }
+  #loader p { margin-top:14px; font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); text-align:center; }
+
+  .layer { position:fixed; left:0; right:0; pointer-events:none; opacity:0; will-change:opacity,transform; }
+  #title { bottom:13vh; text-align:center; padding:0 24px; }
+  #title h1 { font-size:clamp(56px,11vw,150px); font-weight:300; letter-spacing:-.035em; line-height:.95; text-shadow:0 2px 40px rgba(0,0,0,.6); }
+  #title p  { margin-top:16px; font-size:clamp(11px,1.2vw,14px); letter-spacing:.32em; text-transform:uppercase; color:var(--dim); }
+  .cap { bottom:9vh; padding:0 6vw; }
+  .cap h2 { font-size:clamp(28px,5vw,64px); font-weight:300; letter-spacing:-.02em; text-shadow:0 2px 30px rgba(0,0,0,.7); }
+  .cap p  { margin-top:8px; font-size:clamp(13px,1.3vw,16px); color:var(--dim); max-width:36ch; line-height:1.5; }
+  .cap.right { text-align:right; } .cap.right p { margin-left:auto; }
+  #fin { top:0; bottom:0; display:grid; place-content:center; text-align:center; padding:0 24px; }
+  #fin h2 { font-size:clamp(40px,9vw,120px); font-weight:300; letter-spacing:-.03em; }
+  #fin p { margin-top:16px; font-size:clamp(11px,1.2vw,14px); letter-spacing:.3em; text-transform:uppercase; color:var(--dim); }
+
+  .meter { position:fixed; right:3vw; top:50%; width:2px; height:28vh; transform:translateY(-50%); background:rgba(255,255,255,.12); border-radius:2px; overflow:hidden; opacity:.8; }
+  .meter i { display:block; width:100%; height:100%; background:linear-gradient(#ff4d8d,#3a7bff); transform:scaleY(0); transform-origin:top; will-change:transform; }
+</style>
+</head>
+<body>
+
+<main>
+<div id="loader" role="status" aria-live="polite"><div><div class="bar" aria-hidden="true"><i id="loadbar"></i></div><p id="loadtxt">Loading 0%</p></div></div>
+
+<canvas id="c" role="img" aria-label="Pink and blue ink drifting through dark water, animated as you scroll"></canvas>
+<div id="vh" aria-hidden="true"></div>
+
+<div class="layer" id="title"><h1>Ink</h1><p>Scroll</p></div>
+<div class="layer cap" data-a="0.10" data-b="0.26"><h2>Release</h2><p>A drop of color hangs in still water, then begins to fall.</p></div>
+<div class="layer cap right" data-a="0.28" data-b="0.44"><h2>Descent</h2><p>It folds in on itself as it sinks.</p></div>
+<div class="layer cap" data-a="0.58" data-b="0.73"><h2>Bloom</h2><p>Pigment pours in from above and unfurls into slow plumes.</p></div>
+<div class="layer cap right" data-a="0.75" data-b="0.90"><h2>Dissolve</h2><p>Color meets water and the edges disappear.</p></div>
+<div class="layer" id="fin"><div><h2>Fin</h2><p>Scroll up to replay</p></div></div>
+<div class="meter" aria-hidden="true"><i id="meter"></i></div>
+
+<div id="track"></div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= config ================= */
+  // Timeline over master scroll progress 0..1:
+  //   sink clip (0 .. aEnd) -> dissolve through black -> spread clip (bStart .. 1) -> fade to black
+  const CLIPS = {
+    sink:   { dir: 'a/',   count: 236, w: 1920, h: 1080, fit: () => 'cover' },
+    spread: { dir: 'b/', count: 236, w: 1080, h: 1920, fit: vw => (vw.w < vw.h ? 'cover' : 'contain') },
+  };
+  const T = { aEnd: 0.46, bStart: 0.54, fadeOutFrom: 0.92, prewarm: 0.08 };
+  const BASE_STEP = 3;        // pass 1 loads every 3rd frame (the original 24fps frames); pass 2 fills the in-betweens in the background
+  const WINDOW = 32;          // max decoded 1080p bitmaps kept per clip (~8 MB each)
+  const SMOOTH_TIME = 0.28;   // seconds; higher = floatier, lower = snappier
+  const MAX_CANVAS = 2880;    // cap on the longest canvas side, in device pixels
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const A = CLIPS.sink, B = CLIPS.spread;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const smooth = t => t * t * (3 - 2 * t);
+  const pad = n => String(n).padStart(3, '0');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  for (const c of Object.values(CLIPS)) { c.blobs = new Array(c.count); c.fails = new Uint8Array(c.count); c.bmps = new Map(); c.pending = new Set(); }
+
+  // fractional frame each clip shows at master progress p
+  const frameA = p => clamp(p / T.aEnd, 0, 1) * (A.count - 1);
+  const frameB = p => clamp((p - T.bStart) / (1 - T.bStart), 0, 1) * (B.count - 1);
+  const activeA = p => p < T.bStart;
+  const activeB = p => p > T.aEnd - T.prewarm;
+
+  /* ================= loading (compressed bytes) ================= */
+  const loadbar = document.getElementById('loadbar'), loadtxt = document.getElementById('loadtxt');
+  // A frame gets 3 tries with backoff per round; a 4xx (not 408/429) is permanent. After 2 failed rounds the frame is abandoned
+  // (the nearest decoded frame is shown instead) so a missing file can never turn into an endless request loop.
+  async function fetchBlob(c, i) {
+    if (c.blobs[i] || c.fails[i] >= 2) return;
+    let permanent = false;
+    for (let tries = 0; tries < 3 && !c.blobs[i] && !permanent; tries++) {
+      try {
+        const r = await fetch(c.dir + pad(i + 1) + '.webp');
+        if (r.ok) c.blobs[i] = await r.blob();
+        else if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) permanent = true;
+      } catch (e) {}
+      if (!c.blobs[i] && !permanent && tries < 2) await sleep(300 * 2 ** tries);
+    }
+    if (!c.blobs[i]) c.fails[i] = permanent ? 2 : c.fails[i] + 1;
+  }
+  // pass 1 gates the reveal and loads only the first clip's coarse frames (about a quarter of the bytes);
+  // the second clip's coarse frames and all in-betweens arrive in the background (loadRest)
+  async function loadBase(clips) {
+    const jobs = [];
+    for (const c of clips) {
+      for (let i = 0; i < c.count; i += BASE_STEP) jobs.push([c, i]);
+      if ((c.count - 1) % BASE_STEP) jobs.push([c, c.count - 1]);
+    }
+    let done = 0; const q = jobs.slice();
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (q.length) {
+        const [c, i] = q.shift(); await fetchBlob(c, i); done++;
+        loadbar.style.transform = 'scaleX(' + done / jobs.length + ')';
+        loadtxt.textContent = 'Loading ' + Math.round(done / jobs.length * 100) + '%';
+      }
+    }));
+    return jobs.length;
+  }
+  // background pass: always fetch the missing frame nearest to where the viewer is, in whichever clip they're in
+  let restRunning = false;
+  async function loadRest() {
+    if (restRunning) return; restRunning = true;
+    const nextJob = () => {
+      let best = null, bd = Infinity;
+      for (const [c, f, act] of [[A, frameA(current), activeA(current)], [B, frameB(current), activeB(current)]]) {
+        for (let i = 0; i < c.count; i++) {
+          if (c.blobs[i] || c.fails[i] >= 2 || c.fetching?.has(i)) continue;
+          const coarse = i % BASE_STEP === 0 || i === c.count - 1;
+          const d = Math.abs(i - f) + (act ? 0 : 1000) + (coarse ? 0 : 2000);   // coarse frames first, then nearest-to-viewer in-betweens
+          if (d < bd) { bd = d; best = [c, i]; }
+        }
+      }
+      return best;
+    };
+    await Promise.all(Array.from({ length: 3 }, async () => {
+      for (let job; (job = nextJob()); ) {
+        const [c, i] = job; (c.fetching ||= new Set()).add(i);
+        await fetchBlob(c, i); c.fetching.delete(i);
+        if (c.blobs[i]) { want(); }   // a frame we may need just arrived
+      }
+    }));
+    restRunning = false;
+  }
+  addEventListener('online', () => { for (const c of [A, B]) c.fails.fill(0); loadRest(); });   // connection came back: give abandoned frames another go
+
+  /* ================= decode window (bitmaps in memory) ================= */
+  let inflight = 0;
+  function desiredSet(c, fc, ft) {
+    const set = new Set(), add = (a, b) => { for (let i = Math.max(0, Math.floor(a)); i <= Math.min(c.count - 1, Math.ceil(b)); i++) set.add(i); };
+    let lo = fc - 4, hi = fc + 4;
+    if (ft > fc) hi = fc + Math.min(WINDOW - 8, ft - fc + 8);        // decode ahead, in the direction of travel
+    if (ft < fc) lo = fc - Math.min(WINDOW - 8, fc - ft + 8);
+    add(lo, hi); add(ft - 3, ft + 3);
+    return [...set].sort((a, b) => Math.abs(a - fc) - Math.abs(b - fc)).slice(0, WINDOW);
+  }
+  function want() {
+    const specs = [[A, frameA(current), frameA(target), activeA(current) || activeA(target)],
+                   [B, frameB(current), frameB(target), activeB(current) || activeB(target)]];
+    for (const [c, fc, ft, act] of specs) {
+      const keep = new Set(act ? desiredSet(c, fc, ft) : []);
+      for (const [i, bmp] of c.bmps) if (!keep.has(i)) { bmp.close(); c.bmps.delete(i); }   // evict
+      for (const i of keep) {
+        if (c.bmps.has(i) || c.pending.has(i) || !c.blobs[i] || inflight >= 4) continue;
+        c.pending.add(i); inflight++; const t0 = performance.now();
+        createImageBitmap(c.blobs[i]).then(bmp => {
+          inflight--; c.pending.delete(i); stats.dec++; stats.decMs += performance.now() - t0;
+          if (c.keepNow?.has(i) === false) { bmp.close(); return; }
+          c.bmps.set(i, bmp);
+          if (ready) { lastKey = ''; kick(); }                     // repaint with the better frame
+          want();
+        }, () => { inflight--; c.pending.delete(i); });
+      }
+      c.keepNow = keep;
+    }
+  }
+  // nearest decoded frame to index i (exact when the window has kept up; otherwise the closest we have)
+  const stats = window.__inkStats = { draws: 0, misses: 0, dec: 0, decMs: 0, rMax: 0, rSum: 0, rN: 0 };
+  stats.blobs = () => [A, B].map(c => c.blobs.filter(Boolean).length);
+  function bmpAt(c, i) {
+    stats.draws++;
+    const b = c.bmps.get(i); if (b) return b;
+    stats.misses++;
+    let best = null, bd = Infinity;
+    for (const [j, bm] of c.bmps) { const d = Math.abs(j - i); if (d < bd) { bd = d; best = bm; } }
+    return best;
+  }
+
+  /* ================= canvas ================= */
+  const canvas = document.getElementById('c'), ctx = canvas.getContext('2d', { alpha: false });
+  const tiny = document.createElement('canvas'), tctx = tiny.getContext('2d');
+  const col = document.createElement('canvas'), cctx = col.getContext('2d');
+  const probe = document.getElementById('vh'), track = document.getElementById('track');
+  let cw = 0, ch = 0, trackH = 1, vw = 0, vhPx = 0, lastKey = '';
+  // Re-allocates the canvas only when the size really changed. On phones the resize event also fires as the toolbar
+  // shows/hides; 100vh (measured by #vh) does not change then, so those events cost nothing.
+  function resize() {
+    const w = innerWidth, h = probe.offsetHeight || innerHeight;
+    if (w === vw && h === vhPx) return false;
+    vw = w; vhPx = h;
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_CANVAS / Math.max(w, h));
+    cw = canvas.width = Math.round(w * dpr);
+    ch = canvas.height = Math.round(h * dpr);
+    ctx.imageSmoothingQuality = 'high';
+    trackH = track.getBoundingClientRect().height;
+    lastKey = '';
+    return true;
+  }
+  const progress = () => clamp(scrollY / Math.max(1, trackH - vhPx), 0, 1);
+
+  function blendInto(g, b0, b1, t, x, y, w, h) {
+    g.globalAlpha = 1; g.drawImage(b0, x, y, w, h);
+    if (b1 && b1 !== b0 && t > 0.001) { g.globalAlpha = t; g.drawImage(b1, x, y, w, h); }
+    g.globalAlpha = 1;
+  }
+
+  function drawClip(c, f, a) {
+    if (a <= 0.001) return;
+    f = clamp(f, 0, c.count - 1);
+    const i0 = Math.floor(f), i1 = Math.min(c.count - 1, i0 + 1), t = f - i0;
+    const b0 = bmpAt(c, i0), b1 = bmpAt(c, i1);
+    if (!b0) return;
+    const fit = c.fit({ w: cw, h: ch });
+    if (fit === 'cover') {
+      const k = Math.max(cw / c.w, ch / c.h), dw = c.w * k, dh = c.h * k, x = (cw - dw) / 2, y = (ch - dh) / 2;
+      ctx.globalAlpha = a; ctx.drawImage(b0, x, y, dw, dh);
+      if (b1 && b1 !== b0 && t > 0.001) { ctx.globalAlpha = a * t; ctx.drawImage(b1, x, y, dw, dh); }
+      ctx.globalAlpha = 1;
+      return;
+    }
+    // contain (portrait clip on a wide screen): soft glow fill + feathered sharp column
+    const k = Math.min(cw / c.w, ch / c.h), dw = Math.round(c.w * k), dh = Math.round(c.h * k), dx = Math.round((cw - dw) / 2);
+    tiny.width = 36; tiny.height = Math.round(36 * c.h / c.w);
+    tctx.imageSmoothingQuality = 'high'; tctx.clearRect(0, 0, tiny.width, tiny.height);
+    blendInto(tctx, b0, b1, t, 0, 0, tiny.width, tiny.height);
+    const gk = Math.max(cw / tiny.width, ch / tiny.height), gw = tiny.width * gk, gh = tiny.height * gk;
+    ctx.globalAlpha = a * 0.5; ctx.drawImage(tiny, (cw - gw) / 2, (ch - gh) / 2, gw, gh); ctx.globalAlpha = 1;
+    if (col.width !== dw || col.height !== dh) { col.width = dw; col.height = dh; }
+    cctx.imageSmoothingQuality = 'high';
+    cctx.globalCompositeOperation = 'source-over'; cctx.clearRect(0, 0, dw, dh);
+    blendInto(cctx, b0, b1, t, 0, 0, dw, dh);
+    cctx.globalCompositeOperation = 'destination-out';
+    const fw = dw * 0.22;
+    for (const [x0, x1] of [[0, fw], [dw, dw - fw]]) {
+      const g = cctx.createLinearGradient(x0, 0, x1, 0);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      cctx.fillStyle = g; cctx.fillRect(Math.min(x0, x1), 0, fw, dh);
+    }
+    cctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = a; ctx.drawImage(col, dx, 0); ctx.globalAlpha = 1;
+  }
+
+  function render(p) {
+    const key = p.toFixed(6) + '|' + cw + 'x' + ch + '|' + A.bmps.size + '|' + B.bmps.size;
+    if (key === lastKey) return; lastKey = key;
+    ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch);
+    if (p <= T.aEnd) {
+      drawClip(A, frameA(p), 1);
+    } else if (p < T.bStart) {                       // dissolve through black: no cut line, no overlap
+      const t = (p - T.aEnd) / (T.bStart - T.aEnd);
+      if (t < 0.5) drawClip(A, A.count - 1, 1 - smooth(t * 2));
+      else         drawClip(B, 0, smooth(t * 2 - 1));
+    } else {
+      drawClip(B, frameB(p), 1 - smooth(clamp((p - T.fadeOutFrom) / (1 - T.fadeOutFrom), 0, 1)));
+    }
+  }
+
+  /* ================= overlays ================= */
+  const titleEl = document.getElementById('title'), finEl = document.getElementById('fin'), meter = document.getElementById('meter');
+  const caps = [...document.querySelectorAll('.cap')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
+  function setLayer(el, o) { el.style.opacity = o.toFixed(3); el.style.transform = 'translate3d(0,' + ((1 - o) * 14).toFixed(2) + 'px,0)'; }
+  function overlays(p) {
+    setLayer(titleEl, 1 - smooth(clamp(p / 0.05, 0, 1)));
+    for (const c of caps) {
+      const mid = (c.a + c.b) / 2, span = (c.b - c.a) / 2;
+      setLayer(c.el, smooth(clamp(1.6 - Math.abs(p - mid) / span * 1.6, 0, 1)));
+    }
+    setLayer(finEl, smooth(clamp((p - 0.965) / 0.035, 0, 1)));
+    meter.style.transform = 'scaleY(' + p + ')';
+  }
+
+  /* ================= loop: critically damped spring toward the scroll position ================= */
+  // Unlike a plain lerp, velocity is continuous: motion eases in as well as out, and a wheel "notch" never jolts.
+  let current = 0, target = 0, vel = 0, last = 0, running = false, ready = false;
+  function tick(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
+    target = progress();
+    if (reduced) { current = target; vel = 0; }
+    else {
+      const omega = 2 / SMOOTH_TIME, x = omega * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const change = current - target, temp = (vel + omega * change) * dt;
+      vel = (vel - omega * temp) * e;
+      current = target + (change + temp) * e;
+      if (Math.abs(current - target) < 1e-6 && Math.abs(vel) < 1e-5) { current = target; vel = 0; }
+    }
+    const r0 = performance.now(); want(); render(current); overlays(current); const rd = performance.now() - r0; stats.rSum += rd; stats.rN++; if (rd > stats.rMax) stats.rMax = rd;
+    if (current !== target || vel !== 0) requestAnimationFrame(tick); else running = false;
+  }
+  function kick() { if (ready && !running) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', () => { if (ready && resize()) kick(); });
+
+  /* ================= boot ================= */
+  (async () => {
+    const need0 = await loadBase([A]);
+    if (A.blobs.filter(Boolean).length < Math.max(3, need0 * 0.25)) {      // the opening footage could not be fetched
+      document.querySelector('#loader .bar').style.display = 'none';
+      loadtxt.textContent = "Couldn't load the footage. Check your connection.";
+      const btn = document.createElement('button'); btn.textContent = 'Try again'; btn.onclick = () => location.reload();
+      loadtxt.after(btn); btn.focus({ preventScroll: true });
+      return;
+    }
+    resize();
+    current = target = progress();
+    // decode the first frames of whatever is on screen before revealing the page
+    want();
+    const need = () => (!activeA(current) || A.bmps.size > 0) && (!activeB(current) || B.bmps.size > 0);
+    for (let n = 0; n < 200 && !need(); n++) await new Promise(r => setTimeout(r, 25));
+    ready = true;
+    running = true; last = performance.now(); requestAnimationFrame(tick);
+    document.getElementById('loader').classList.add('done');
+    addEventListener('load', () => { if (resize()) kick(); });
+    loadRest();
+  })();
+})();
+</script>
+</body>
+</html>

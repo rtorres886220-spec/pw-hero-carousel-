@@ -1,3 +1,12 @@
+## Round 32: three scroll films added to the carousel (branch claude/scroll-films-cards)
+- Added behind Sidekick, back of the stack: Ink, Fireworks After Dark, Ink — Scroll-Scrubbed (`WORK_PROJECTS` in src/data/studioData.ts). Each has what the other cards have: 1376x768 poster, case-study drawer copy, 6-act full-page sheet (Osmolality's frames format), and its own showcase page.
+- Showcase pages copied from the Claude artifacts into `public/assets/showcase/{ink,fireworks-after-dark,ink-scroll-scrubbed}/` (with all frames; about 115 MB). Google Fonts links in ink and fireworks replaced by self-hosted woff2 in `public/assets/showcase/fonts/` (Bodoni Moda, Figtree; OFL) — no external requests left (checked in Chromium: 0 non-localhost requests).
+- New `scripts/showcase/capture-films.cjs`; `build-tiles.py` now handles the films and posters, and keeps pages with no new captures as is (manifest diff for the six existing pages: none).
+- PROVEN (bun 1.4.4): typecheck OK; lint OK; test 41 pass 0 fail; test:e2e 25 pass 0 fail exit 0 (includes "every project card opens its own case study", now 9 cards). dist 126 MB, 1091 files, none over 25 MiB.
+- Visually checked 1440x900 and 390x844: new cards in the stack, Ink drawer vs Sidekick drawer; 0 page or console errors.
+- UNPROVEN: Cloudflare Pages deploy of the bigger build; Safari/Firefox; real phones.
+- Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md). Next: owner review, then PR to main if wanted.
+
 ## Round 31: PR #29 CI fix (commit 368a425)
 - Cause: round 30 removed geist-mono via npm, so bun.lock still listed it; CI `bun install --frozen-lockfile` failed (job logs 154148069332, 154147459940: "lockfile had changes, but lockfile is frozen"). Cloudflare Pages build also failed on the same commit.
 - PROVEN locally (bun 1.4.4): bun install --frozen-lockfile exit 0; bun run typecheck OK; lint OK; test 41/0; test:e2e 25/0 exit 0.

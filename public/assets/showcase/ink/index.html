@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ink</title>
+<style>
+/* self-hosted (was Google Fonts), same as the other showcase pages */
+@font-face{font-family:"Bodoni Moda";font-style:normal;font-weight:400 600;font-display:swap;src:url(../fonts/BodoniModa-variable-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-style:normal;font-weight:400 500;font-display:swap;src:url(../fonts/Figtree-variable.woff2) format("woff2")}
+:root{color-scheme:light;--paper:#e2dee3;--ink:#121019;--soft:#4a4651}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper)}
+body{color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+#scrub{position:relative;height:700vh}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+
+/* text over the film: no panels, just a soft glow so it reads over the ink */
+.t{position:absolute;margin:0;opacity:0;will-change:opacity,transform;text-shadow:0 0 22px rgba(232,228,234,.95),0 0 6px rgba(232,228,234,.85)}
+p.t{left:max(5vw,24px);top:50%;width:min(11em,26vw);font:500 clamp(22px,2.4vw,36px)/1.18 "Bodoni Moda",Didot,Georgia,serif;text-wrap:balance}
+header.t{inset:0;display:grid;place-content:center;text-align:center;opacity:1}
+h1{margin:0;font:600 clamp(120px,24vw,340px)/.85 "Bodoni Moda",Didot,Georgia,serif;letter-spacing:.02em}
+header p{margin:22px 0 0;color:var(--soft)}
+
+#hint{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));width:1px;height:48px;background:linear-gradient(rgba(18,16,25,0),rgba(18,16,25,.45));overflow:hidden}
+#hint::after{content:"";position:absolute;left:0;top:-24px;width:1px;height:24px;background:var(--ink);animation:fall 2.2s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes fall{to{top:48px}}
+
+#fade{display:none}
+@media (orientation:portrait){
+  /* on an upright phone the ink fills the screen: text sits low, over a gentle fade */
+  #fade{display:block;position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(rgba(226,222,227,0),rgba(226,222,227,.9) 62%)}
+  p.t{top:auto;bottom:max(15vh,90px);left:24px;right:24px;width:auto;font-size:clamp(26px,7vw,34px)}
+}
+@media (prefers-reduced-motion:reduce){#hint::after{animation:none;top:24px}}
+</style>
+</head>
+<body>
+<section id="scrub" aria-label="Ink: a short film that plays as you scroll">
+  <div id="stage">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div id="fade"></div>
+    <header class="t" data-a="0" data-b=".06">
+      <h1>INK</h1>
+      <p>Two drops in still water. Scroll to watch.</p>
+    </header>
+    <p class="t" data-a=".05" data-b=".13">A drop of blue and a drop of orange fall side by side.</p>
+    <p class="t" data-a=".13" data-b=".21">The blue is heavier. It rolls into a cloud and pulls the orange with it.</p>
+    <p class="t" data-a=".21" data-b=".31">Where the two colours touch, a thin seam of green appears.</p>
+    <p class="t" data-a=".33" data-b=".5">The cloud opens up and spreads, slower now.</p>
+    <p class="t" data-a=".52" data-b=".72">Fine threads trail down from the surface.</p>
+    <p class="t" data-a=".74" data-b=".9">The orange fades to a haze. The blue keeps falling.</p>
+    <p class="t" data-a=".92" data-b="1">Scroll up to play it backwards.</p>
+    <div id="hint"></div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const sec=$('scrub'),cv=$('c'),cx=cv.getContext('2d'),hint=$('hint');
+const N=805,CHUNKS=9;          // 805 frames per crop, in 9 files ordered rough-to-fine
+const packs={};                // 'land' | 'port' -> {imgs, ready}
+const lines=[...document.querySelectorAll('.t')].map(el=>({el,a:+el.dataset.a,b:+el.dataset.b,o:-1}));
+let kind='',top0=0,span=1,shown=-1,shownPack=null,dirty=true;
+
+function bytes(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+
+function add(p,i,b64){
+  const img=new Image(),ok=()=>{p.ready[i]=1;dirty=true};
+  img.src=URL.createObjectURL(new Blob([bytes(b64)],{type:'image/webp'}));
+  p.imgs[i]=img;
+  img.decode().then(ok,()=>{if(img.complete){if(img.naturalWidth)ok()}else img.addEventListener('load',ok,{once:true})});
+}
+
+function load(k){
+  if(packs[k])return;
+  const p=packs[k]={imgs:new Array(N),ready:new Uint8Array(N)};
+  const get=c=>fetch(`f/${k[0]}${c}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  (async()=>{
+    // the rough file first and alone, so a picture appears fast; then two at a time, in order
+    const q=[get(0)];
+    for(let c=0;c<CHUNKS;c++){
+      let rows=[];
+      try{rows=await q[c]}catch(e){}
+      for(let n=c+1;n<=c+2&&n<CHUNKS;n++)q[n]??=get(n);
+      for(const [i,b] of rows)add(p,i,b);
+    }
+  })();
+}
+
+function layout(){
+  top0=sec.getBoundingClientRect().top+scrollY;
+  span=Math.max(1,sec.offsetHeight-innerHeight);
+  // draw at screen sharpness, capped: the frames are 1280px, more pixels only cost time
+  const d=Math.min(devicePixelRatio||1,2,1920/Math.max(cv.clientWidth,cv.clientHeight,1));
+  const w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;dirty=true}
+  const k=innerHeight>innerWidth*1.1?'port':'land';
+  if(k!==kind){kind=k;dirty=true;load(k)}
+}
+
+function nearest(p,i){
+  for(let d=0;d<N;d++){if(i-d>=0&&p.ready[i-d])return i-d;if(i+d<N&&p.ready[i+d])return i+d}
+  return -1;
+}
+
+function draw(t){
+  // prefer the crop for this screen; while it loads, borrow the other one
+  for(const p of [packs[kind],packs[kind==='port'?'land':'port']]){
+    if(!p)continue;
+    const i=nearest(p,Math.round(t*(N-1)));
+    if(i<0)continue;
+    if(i===shown&&p===shownPack&&!dirty)return;
+    const img=p.imgs[i],W=cv.width,H=cv.height,s=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*s,h=img.naturalHeight*s;
+    cx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+    shown=i;shownPack=p;dirty=false;
+    return;
+  }
+}
+
+function fade(t,a,b){
+  const f=(b-a)*.3,up=a<=0?1:(t-a)/f,down=b>=1?1:(b-t)/f;
+  return Math.max(0,Math.min(1,up,down));
+}
+
+function frame(){
+  const t=Math.min(1,Math.max(0,(scrollY-top0)/span));   // no extra easing: the browser already smooths scrolling
+  draw(t);
+  for(const l of lines){
+    const o=Math.round(fade(t,l.a,l.b)*100)/100;
+    if(o===l.o)continue;
+    l.o=o;l.el.style.opacity=o;l.el.style.transform=`translateY(${(1-o)*14}px)`;
+    if(l.el.tagName==='HEADER')hint.style.opacity=o;
+  }
+  requestAnimationFrame(frame);
+}
+
+new ResizeObserver(layout).observe(cv);
+addEventListener('resize',layout);     // the phone's address bar changes the height without resizing the canvas
+layout();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

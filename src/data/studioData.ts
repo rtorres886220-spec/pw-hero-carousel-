@@ -1,4 +1,4 @@
-export const DAYLIGHT_BG = '#e9d8bf';
+export const DAYLIGHT_BG = '#f5f0e8';
 export const DARKROOM_BG = '#000000';
 export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 

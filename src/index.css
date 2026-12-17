@@ -3,7 +3,7 @@
 @import "@fontsource-variable/mona-sans/wdth.css";
 
 @theme {
-  --color-daylight: #e9d8bf;
+  --color-daylight: #f5f0e8;
   --color-ink: #111111;
   --color-darkroom: #000000;
   --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -229,31 +229,31 @@ html {
   }
 }
 
-/* Warm sunlit sand & oat-cream paper backdrop layers */
+/* Sunlit warm-white paper backdrop layers */
 .backdrop-paper-keylight {
   background: radial-gradient(
     ellipse 68% 66% at 66% 44%,
-    #f7efe2 0%,
-    #efe2ce 46%,
-    #e7d5bc 82%,
-    #dcc7aa 100%
+    #fdfbf7 0%,
+    #f7f3ec 46%,
+    #efe9df 82%,
+    #e6dfd3 100%
   );
 }
 
 .backdrop-daylight-shaft {
   background: linear-gradient(
     226deg,
-    rgba(255, 247, 230, 0.56) 0%,
-    rgba(250, 238, 216, 0.32) 32%,
-    rgba(232, 214, 188, 0.14) 58%,
-    rgba(205, 182, 150, 0.24) 84%,
-    rgba(188, 162, 128, 0.32) 100%
+    rgba(255, 253, 249, 0.56) 0%,
+    rgba(252, 248, 241, 0.32) 32%,
+    rgba(238, 232, 222, 0.14) 58%,
+    rgba(214, 206, 194, 0.24) 84%,
+    rgba(196, 187, 174, 0.32) 100%
   );
 }
 
 /* Seamless 256x256 pre-tiled fine warm oat-linen paper grain */
 .backdrop-paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.14 0 0 0 0.89 0 0.14 0 0 0.82 0 0 0.14 0 0.72 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.14 0 0 0 0.90 0 0.14 0 0 0.88 0 0 0.14 0 0.84 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size: 256px 256px;
   background-repeat: repeat;
   mix-blend-mode: multiply;
@@ -272,8 +272,8 @@ html {
 .darkroom-keylight {
   background: radial-gradient(
     ellipse 64% 56% at 50% 48%,
-    rgba(233, 216, 191, 0.065) 0%,
-    rgba(233, 216, 191, 0.02) 44%,
+    rgba(245, 240, 232, 0.065) 0%,
+    rgba(245, 240, 232, 0.02) 44%,
     rgba(0, 0, 0, 0) 76%
   );
 }
@@ -448,19 +448,19 @@ html {
   }
 }
 
-/* Polished champagne metal on the display type: chrome-style horizon line */
+/* Polished pale-silver metal on the display type: chrome-style horizon line */
 .gloss-type {
   display: inline-block;
   color: transparent;
   background: linear-gradient(
     180deg,
-    #fffbf3 0%,
-    #f4e7d1 34%,
-    #e2cfb0 52%,
-    #b9a17d 52%,
-    #d6c09d 64%,
-    #f5e9d5 86%,
-    #e6d4b6 100%
+    #ffffff 0%,
+    #f7f4ef 34%,
+    #e8e3db 52%,
+    #bdb6ab 52%,
+    #dbd5cc 64%,
+    #f8f5f0 86%,
+    #ebe6de 100%
   );
   -webkit-background-clip: text;
   background-clip: text;

@@ -1,4 +1,4 @@
-## Round 32: three scroll films added to the carousel (branch claude/scroll-films-cards)
+## Round 34: three scroll films added to the carousel (branch claude/scroll-films-cards)
 - Added behind Sidekick, back of the stack: Ink, Fireworks After Dark, Ink — Scroll-Scrubbed (`WORK_PROJECTS` in src/data/studioData.ts). Each has what the other cards have: 1376x768 poster, case-study drawer copy, 6-act full-page sheet (Osmolality's frames format), and its own showcase page.
 - Showcase pages copied from the Claude artifacts into `public/assets/showcase/{ink,fireworks-after-dark,ink-scroll-scrubbed}/` (with all frames; about 115 MB). Google Fonts links in ink and fireworks replaced by self-hosted woff2 in `public/assets/showcase/fonts/` (Bodoni Moda, Figtree; OFL) — no external requests left (checked in Chromium: 0 non-localhost requests).
 - New `scripts/showcase/capture-films.cjs`; `build-tiles.py` now handles the films and posters, and keeps pages with no new captures as is (manifest diff for the six existing pages: none).
@@ -8,6 +8,16 @@
 - PR opened: https://github.com/rtorres886220-spec/pw-hero-carousel-/pull/31 (not merged).
 - UNPROVEN: the preview URL not opened from here (pages.dev not on this session's network allowlist); Safari/Firefox; real phones.
 - Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md). Next: owner reviews the preview and merges PR 31 if happy.
+
+## Round 33: Contact label matches header text (commit 8141f9a)
+- PROVEN: StudioHeader.tsx contactFontPx = linkFontPx; contactScale = linkFontPx/12 x 1.15. Measured (scratchpad hdr.cjs): Contact label = link size at 1920/1440/1024/820/390/320 (17.84/17/13.96/12.46/13/13px); pill 45/43/35/32/33/33px tall; 0 overlaps, 0 x-overflow, 0 page errors. bun typecheck OK, lint exit 0, test 41/0, test:e2e 25/0. Crop: scratchpad shots/h3-zoom.png.
+- Locks: not loaded.
+
+## Round 32: bigger header (commit ba9fdb3)
+- PROVEN: src/components/StudioHeader.tsx: nav links 13->17px, contact label 12->15.5px + pill 1.3x, PromptWorks mark 28->36px tall; phone mark 24->30px, contact pill 1.15x, phone text floor 13px. bun typecheck OK, lint exit 0, test 41/0, test:e2e 25/0.
+- PROVEN (scratchpad hdr.cjs, 1920/1440/1024/820/390/320 widths, home + prices): 0 overlaps, 0 x-overflow, 0 page errors; header height 1440x900 72px. Before/after crops: scratchpad shots/h0-hdr-1440.png, h1-hdr-1440.png.
+- Note: at 1024 and below links still shrink with headerScale (14px at 1024, 12.5px at 820).
+- Locks: not loaded.
 
 ## Round 31: PR #29 CI fix (commit 368a425)
 - Cause: round 30 removed geist-mono via npm, so bun.lock still listed it; CI `bun install --frozen-lockfile` failed (job logs 154148069332, 154147459940: "lockfile had changes, but lockfile is frozen"). Cloudflare Pages build also failed on the same commit.

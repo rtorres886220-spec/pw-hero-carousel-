@@ -1,3 +1,11 @@
+## Audit of rounds 27-29 (dd32a70..a08dd41)
+- PROVEN: tsc OK; oxlint --deny-warnings OK; npm test 41 pass 0 fail; npm run test:e2e 25 pass 0 fail (exit 0); npm run build OK (488 modules).
+- PROVEN (scratchpad audit.cjs, 1440x900): 0 page errors, 0 console errors, 0 4xx/5xx; only geist-latin-wght + mona-sans-latin-wdth woff2 load; every text node computes to Geist or Mona Sans on home, nav preview, contact, case study, prices; root/body bg rgb(245,240,232) = #f5f0e8; theme-color #f5f0e8; no #e9d8bf / rgba(233,216,191) left in src or index.html.
+- Visually reviewed: home, scroll into darkroom, nav preview, contact form, case study drawer, prices. No defects found.
+- Leftovers (not errors): @fontsource-variable/geist-mono still in package.json, unused; --font-mono token now aliases Geist; watermark rgba(95,80,62,0.20), window shadows #625b52/#575049 and headline cast shadow rgb(92 62 34) still warm brown.
+- UNPROVEN: CliffordTorus no-float-render-target fallback (FALLBACK_TINT) never rendered; SwiftShader supports float targets.
+- Locks: not loaded.
+
 ## Round 29: whiter hero and prices text (commit ec51aed)
 - PROVEN: daylight token #e9d8bf -> #f5f0e8 (src/index.css:6, src/data/studioData.ts:1, index.html theme-color); hero keylight/shaft/grain and .gloss-type neutralised to warm white / pale silver. tsc OK, lint OK, npm test 41 pass 0 fail. Screenshots 1440x900 + 390x844: 0 page errors, 0 clipped, 0 px overflow (scratchpad shots/w2-*).
 - UNPROVEN: e2e not rerun; contact form, case study drawer, nav preview not visually reviewed in new tone.

@@ -12,6 +12,7 @@ import {
 } from '../data/studioData';
 import { useReducedMotionRef } from '../hooks/useReducedMotionRef';
 import { useWordmarkFit } from '../hooks/useWordmarkFit';
+import { useIdentityScenePlacement } from '../hooks/useIdentityScenePlacement';
 import {
   clampProgress,
   computeDepthStackCaptionTop,
@@ -47,6 +48,7 @@ import {
   subscribeScrollFrames,
 } from '../utils/smoothScroll';
 import CaseStudyDrawer from './CaseStudyDrawer';
+import IdentityScene from './IdentityScene';
 import FieldNotesCarousel, {
   type DepthStackController,
 } from './FieldNotesCarousel';
@@ -261,6 +263,9 @@ export default function StudioHero({
   const wordmarkTextRef = useRef<HTMLParagraphElement | null>(null);
   const baselineProbeRef = useRef<HTMLSpanElement | null>(null);
   const wordmarkCapHeightRef = useRef<number>(0);
+  const laptopPieceRef = useRef<HTMLDivElement | null>(null);
+  const devicesPieceRef = useRef<HTMLDivElement | null>(null);
+  const lastSceneOpacityRef = useRef<string>('');
 
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const scrimRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -862,6 +867,15 @@ export default function StudioHero({
       }
       lastChromeHiddenRef.current = typoHidden;
 
+      // The identity scene on the wall leaves with the hero text, so the
+      // rising stack never passes over it.
+      const sceneOpacity = typoHidden ? '0' : typoOpacity.toFixed(3);
+      if (sceneOpacity !== lastSceneOpacityRef.current) {
+        lastSceneOpacityRef.current = sceneOpacity;
+        if (laptopPieceRef.current) laptopPieceRef.current.style.opacity = sceneOpacity;
+        if (devicesPieceRef.current) devicesPieceRef.current.style.opacity = sceneOpacity;
+      }
+
       // Front card's name under the settled stack: fades in once the stack has
       // landed, and dips out between cards so the name swaps while hidden.
       const captionEl = stackCaptionRef.current;
@@ -1105,6 +1119,18 @@ export default function StudioHero({
     onCapHeightChange: handleCapHeightChange,
   });
 
+  useIdentityScenePlacement({
+    laptopRef: laptopPieceRef,
+    devicesRef: devicesPieceRef,
+    typoGridRef,
+    topBlockRef: topBlockWrapperRef,
+    conversionBlockRef,
+    headerRef,
+    stageScale: viewportMetrics.stageScale,
+    conversionScale: viewportMetrics.conversionScale,
+    isPhoneLayout: viewportMetrics.isPhoneLayout,
+  });
+
   useEffect(() => {
     const syncViewportMetrics = (viewW: number, viewH: number) => {
       const next = computeHeroViewportMetrics(viewW, viewH);
@@ -1339,7 +1365,13 @@ export default function StudioHero({
       <div className="sticky top-0 w-full h-dvh overflow-hidden flex flex-col justify-between [contain:layout_paint]">
         {/* The room and every layer over it below are their own compositor
             layers: scroll only moves, scales and fades them, never repaints. */}
-        <SunlitStudioBackdrop containerRef={backdropContainerRef} layered />
+        <SunlitStudioBackdrop
+          containerRef={backdropContainerRef}
+          layered
+          windowShadows={false}
+        >
+          <IdentityScene laptopRef={laptopPieceRef} devicesRef={devicesPieceRef} />
+        </SunlitStudioBackdrop>
 
         {/* Dusk dim: neutral black, a touch deeper at the edges (geometry and
             gradient are set by the frame loop) */}

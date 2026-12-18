@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 
 interface SunlitStudioBackdropProps {
   containerRef?: RefObject<HTMLDivElement | null>;
@@ -7,6 +7,13 @@ interface SunlitStudioBackdropProps {
    * compositor layer so that scale never repaints the room.
    */
   layered?: boolean;
+  /**
+   * The two French-window shadow layers. The home hero turns them off (its
+   * wall carries the identity scene instead).
+   */
+  windowShadows?: boolean;
+  /** Extra wall layers, painted over the paper. */
+  children?: ReactNode;
 }
 
 const LOGICAL_W = 1440;
@@ -228,13 +235,16 @@ function getNearWindowBitmap(): HTMLCanvasElement | null {
 export default function SunlitStudioBackdrop({
   containerRef,
   layered = false,
+  windowShadows = true,
+  children,
 }: SunlitStudioBackdropProps) {
   const farCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const nearCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useLayoutEffect(() => {
+    // Bitmaps are built (and blurred) only when a window layer is shown.
     const farEl = farCanvasRef.current;
-    const farBmp = getFarWindowBitmap();
+    const farBmp = farEl ? getFarWindowBitmap() : null;
     if (farEl && farBmp) {
       const ctx = farEl.getContext('2d');
       ctx?.clearRect(0, 0, FAR_W, FAR_H);
@@ -242,13 +252,13 @@ export default function SunlitStudioBackdrop({
     }
 
     const nearEl = nearCanvasRef.current;
-    const nearBmp = getNearWindowBitmap();
+    const nearBmp = nearEl ? getNearWindowBitmap() : null;
     if (nearEl && nearBmp) {
       const ctx = nearEl.getContext('2d');
       ctx?.clearRect(0, 0, NEAR_W, NEAR_H);
       ctx?.drawImage(nearBmp, 0, 0);
     }
-  }, []);
+  }, [windowShadows]);
 
   return (
     <div
@@ -263,23 +273,29 @@ export default function SunlitStudioBackdrop({
       <div className="backdrop-daylight-shaft absolute inset-0" />
       <div className="backdrop-paper-grain absolute inset-0" />
 
-      {/* Window Shadow Layer 1 (Far): Heavily pre-blurred, larger, lower opacity */}
-      <canvas
-        ref={farCanvasRef}
-        data-window-layer="far"
-        width={FAR_W}
-        height={FAR_H}
-        className="window-shadow-far sun-layer fixed -inset-[64px] w-[calc(100vw+128px)] h-[calc(100dvh+128px)] pointer-events-none z-0 mix-blend-multiply opacity-[0.16] block"
-      />
+      {windowShadows && (
+        <>
+          {/* Window Shadow Layer 1 (Far): Heavily pre-blurred, larger, lower opacity */}
+          <canvas
+            ref={farCanvasRef}
+            data-window-layer="far"
+            width={FAR_W}
+            height={FAR_H}
+            className="window-shadow-far sun-layer fixed -inset-[64px] w-[calc(100vw+128px)] h-[calc(100dvh+128px)] pointer-events-none z-0 mix-blend-multiply opacity-[0.16] block"
+          />
 
-      {/* Window Shadow Layer 2 (Near): Less pre-blurred, slightly smaller, stronger */}
-      <canvas
-        ref={nearCanvasRef}
-        data-window-layer="near"
-        width={NEAR_W}
-        height={NEAR_H}
-        className="window-shadow-near sun-layer fixed -inset-[64px] w-[calc(100vw+128px)] h-[calc(100dvh+128px)] pointer-events-none z-0 mix-blend-multiply opacity-[0.24] block"
-      />
+          {/* Window Shadow Layer 2 (Near): Less pre-blurred, slightly smaller, stronger */}
+          <canvas
+            ref={nearCanvasRef}
+            data-window-layer="near"
+            width={NEAR_W}
+            height={NEAR_H}
+            className="window-shadow-near sun-layer fixed -inset-[64px] w-[calc(100vw+128px)] h-[calc(100dvh+128px)] pointer-events-none z-0 mix-blend-multiply opacity-[0.24] block"
+          />
+        </>
+      )}
+
+      {children}
     </div>
   );
 }

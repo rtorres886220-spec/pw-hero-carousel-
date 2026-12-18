@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 *.tsbuildinfo
+
+# hero-scene renders (scripts/hero-scene/render.cjs)
+scripts/hero-scene/out/

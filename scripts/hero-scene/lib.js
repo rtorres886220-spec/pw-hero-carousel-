@@ -145,7 +145,7 @@ export function envelope({ w = 110, open = 0 }) {
   }
   return g;
 }
-function screenTex({ w, h, kind = 'mono', island = true, landscape = false, rr = 0.12, bzf = 0.035 }) {
+export function screenTex({ w, h, kind = 'mono', island = true, landscape = false, rr = 0.12, bzf = 0.035 }) {
   return surface({ w, h, paper: '#f2f1ee', rough: 0.08, foilRough: 0.12, draw: (c, W, H, layer) => {
     if (layer === 'ink') {
       if (kind === 'mono') drawMono(c, W * 0.5, H * 0.47, Math.min(W, H) * 0.26, Math.min(W, H) * 0.012);
@@ -187,7 +187,7 @@ function screenTex({ w, h, kind = 'mono', island = true, landscape = false, rr =
     }
   } });
 }
-function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+export function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 function roundedRectShape(w, h, r) {
   const s = new THREE.Shape(); const x = -w / 2, y = -h / 2;
@@ -216,7 +216,7 @@ export function capSlab({ w, h, d, r, bevel, faceMat, sideMat, backMat }) {
 }
 export let SCREEN_GLOW = 0.55;
 export function setScreenGlow(v) { SCREEN_GLOW = v; }
-function screenMat(tex) {
+export function screenMat(tex) {
   return new THREE.MeshPhysicalMaterial({ color: '#cfcfcf', roughness: 1, metalness: 1, ...tex, bumpScale: 0, clearcoat: 1, clearcoatRoughness: 0.03,
     emissive: '#ffffff', emissiveMap: tex.map, emissiveIntensity: SCREEN_GLOW });
 }
@@ -558,8 +558,8 @@ export function concertina({ panels, pw = 90, ph = 130, theta = 32, t = 1.1, sta
 }
 
 // ---------- responsive brand-guidelines site: one system, three breakpoints ----------
-const INK = '#1a1918', MID = '#5f5d5a', SAND = '#d8d2c6', PAGE = '#f7f3ec', TILE = '#efe9df';
-function txt(c, s, x, y, size, { w = 400, fam = 'Geist', col = INK, ls = 0, align = 'left' } = {}) {
+export const INK = '#1a1918', MID = '#5f5d5a', SAND = '#d8d2c6', PAGE = '#f7f3ec', TILE = '#efe9df';
+export function txt(c, s, x, y, size, { w = 400, fam = 'Geist', col = INK, ls = 0, align = 'left' } = {}) {
   c.save(); c.fillStyle = col; c.font = `${w} ${Math.round(size)}px "${fam}"`; c.letterSpacing = `${ls}px`; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); c.restore();
 }
 function darkTile(c, x, y, w, h, r) {
@@ -574,16 +574,26 @@ function swatches(c, x, y, w, h, gap, labels, ls) {
     if (k === TILE) { c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = 2; roundRect(c, xx, y, sw, h, Math.min(sw, h) * 0.08); c.stroke(); }
     if (labels) txt(c, names[i], xx, y + h + labels * 1.5, labels, { col: MID, w: 500, ls }); });
 }
-function bars(c, x, y, ws, h, step) { c.fillStyle = 'rgba(60,58,55,0.28)'; ws.forEach((w, i) => { roundRect(c, x, y + i * step, w, h, h / 2); c.fill(); }); }
-function pill(c, x, y, w, h, label, size) { c.fillStyle = INK; roundRect(c, x, y, w, h, h / 2); c.fill(); txt(c, label, x + w / 2, y + h * 0.5 + size * 0.36, size, { col: '#f7f3ec', w: 500, align: 'center' }); }
-function burger(c, x, y, w, lw) { c.fillStyle = INK; roundRect(c, x, y, w, lw, lw / 2); c.fill(); roundRect(c, x + w * 0.35, y + lw * 3.2, w * 0.65, lw, lw / 2); c.fill(); }
+export function bars(c, x, y, ws, h, step) { c.fillStyle = 'rgba(60,58,55,0.28)'; ws.forEach((w, i) => { roundRect(c, x, y + i * step, w, h, h / 2); c.fill(); }); }
+export function pill(c, x, y, w, h, label, size) { c.fillStyle = INK; roundRect(c, x, y, w, h, h / 2); c.fill(); txt(c, label, x + w / 2, y + h * 0.5 + size * 0.36, size, { col: '#f7f3ec', w: 500, align: 'center' }); }
+export function burger(c, x, y, w, lw) { c.fillStyle = INK; roundRect(c, x, y, w, lw, lw / 2); c.fill(); roundRect(c, x + w * 0.35, y + lw * 3.2, w * 0.65, lw, lw / 2); c.fill(); }
+// Other scene sets (tiers.js) add their own screen layouts here; draw(c, X, Y, cw, ch)
+// paints inside the screen, with X/Y mapping 0..1 across it.
+const SITES = {};
+const PHONE_SITES = new Set(['sitePhone']);
+export function registerSite(kind, draw, { phone = false } = {}) {
+  SITES[kind] = draw;
+  if (phone) PHONE_SITES.add(kind);
+}
 function drawSite(c, W, H, kind, bz) {
   const x0 = bz, y0 = bz, cw = W - 2 * bz, ch = H - 2 * bz;
-  c.save(); roundRect(c, x0, y0, cw, ch, Math.min(W, H) * (kind === 'sitePhone' ? 0.1 : 0.02)); c.clip();
+  c.save(); roundRect(c, x0, y0, cw, ch, Math.min(W, H) * (PHONE_SITES.has(kind) ? 0.1 : 0.02)); c.clip();
   c.fillStyle = PAGE; c.fillRect(0, 0, W, H);
   const X = (f) => x0 + cw * f, Y = (f) => y0 + ch * f;
   c.strokeStyle = INK;
-  if (kind === 'siteDesk') {
+  if (SITES[kind]) {
+    SITES[kind](c, X, Y, cw, ch);
+  } else if (kind === 'siteDesk') {
     drawSignature(c, X(0.115), Y(0.085), ch * 0.06, 6);
     { c.save(); c.font = `450 ${Math.round(ch * 0.027)}px "Geist"`; let nx = X(0.42); for (const t of ['Identity', 'Typography', 'Colour', 'Usage']) { txt(c, t, nx, Y(0.098), ch * 0.027, { col: MID, w: 450 }); nx += c.measureText(t).width + cw * 0.035; } c.restore(); }
     pill(c, X(0.83), Y(0.06), cw * 0.11, ch * 0.058, 'Contact', ch * 0.025);
@@ -623,7 +633,7 @@ function drawSite(c, W, H, kind, bz) {
     bars(c, X(0.08), Y(0.72), [cw * 0.7, cw * 0.56, cw * 0.62], ch * 0.008, ch * 0.022);
     pill(c, X(0.08), Y(0.83), cw * 0.84, ch * 0.05, 'View guidelines', cw * 0.045);
   }
-  if (kind === 'sitePhone') { c.fillStyle = 'rgba(25,25,25,1)'; const iw = W * 0.26, ih = W * 0.07; roundRect(c, W / 2 - iw / 2, H * 0.03, iw, ih, ih / 2); c.fill(); }
+  if (PHONE_SITES.has(kind)) { c.fillStyle = 'rgba(25,25,25,1)'; const iw = W * 0.26, ih = W * 0.07; roundRect(c, W / 2 - iw / 2, H * 0.03, iw, ih, ih / 2); c.fill(); }
   // glass: a soft diagonal sheen from the sun side (upper right)
   const g = c.createLinearGradient(W * 0.62, 0, W * 0.3, H);
   g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.38, 'rgba(255,255,255,0.0)'); g.addColorStop(0.46, 'rgba(255,255,255,0.13)'); g.addColorStop(0.6, 'rgba(255,255,255,0.05)'); g.addColorStop(1, 'rgba(255,255,255,0)');

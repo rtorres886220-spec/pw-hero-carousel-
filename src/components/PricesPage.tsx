@@ -7,11 +7,40 @@ import {
 import { PrismaticActionButton } from './PrismaticContactButton';
 import StudioHeader from './StudioHeader';
 import PricesBackdrop from './PricesBackdrop';
+import { SteelHeadingLayers } from './PerspectiveHeadline3D';
+import TierScene from './TierScene';
 
 interface PricesPageProps {
   onBackHome: () => void;
   onNavSelect: (key: NavActionKey) => void;
   isModalOpen: boolean;
+}
+
+// The home headline's satin-black steel and type (PerspectiveHeadline3D):
+// one line from 640px wide, "STUDIO" over "PRICES" on phones.
+const TITLE_TYPE_CLASS =
+  'display-hero-mona hero-3d-type leading-[0.82] tracking-[-0.04em] uppercase whitespace-nowrap';
+
+function TitleWords() {
+  return (
+    <>
+      <span className="block sm:inline">STUDIO</span>{' '}
+      <span className="block sm:inline">PRICES</span>
+    </>
+  );
+}
+
+// Geist 200 figures; the $ at half size with its top on the figures' cap line
+function PriceFigure({ display, numeric }: { display: string; numeric: boolean }) {
+  if (numeric && display.startsWith('$')) {
+    return (
+      <p className="price-figure">
+        <span className="price-currency">$</span>
+        {display.slice(1)}
+      </p>
+    );
+  }
+  return <p className="price-figure price-figure--word">{display}</p>;
 }
 
 export default function PricesPage({
@@ -25,45 +54,34 @@ export default function PricesPage({
     <section
       id="prices-page"
       aria-label="PromptWorks Studio Pricing"
-      className="relative w-full min-h-dvh bg-darkroom text-daylight font-sans flex flex-col justify-between overflow-hidden"
+      className="prices-page relative w-full min-h-dvh font-sans flex flex-col overflow-hidden"
     >
       <PricesBackdrop />
 
       <StudioHeader
         activeView="prices"
-        tone="darkroom"
+        tone="daylight"
         onHomeClick={onBackHome}
         onNavSelect={onNavSelect}
         paused={isModalOpen}
       />
 
-      <div className="relative z-10 flex-1 w-full px-5 md:px-10 lg:px-[64px] pt-6 md:pt-8 pb-6 flex flex-col justify-between gap-10 md:gap-12">
-        {/* Asymmetric Hero-Matched Header Split */}
+      <div className="relative z-10 flex-1 w-full px-5 md:px-10 lg:px-[64px] pt-6 md:pt-7 pb-5 flex flex-col gap-8 md:gap-9">
+        {/* Steel title; copy and the way home on the right */}
         <m.div
           initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
-          className="w-full flex flex-col sm:flex-row sm:items-stretch justify-between gap-6"
+          className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-5 lg:gap-10"
         >
-          <h1 className="display-hero-mona text-[clamp(2.35rem,5.2vw,5.5rem)] leading-[0.9] tracking-[-0.04em] -ml-[0.03em] uppercase text-daylight select-none">
-            <span className="flex items-center">
-              <span className="gloss-type">STUDIO</span>
-              {/* Hairline running on from the title */}
-              <span
-                aria-hidden="true"
-                className="hidden sm:block ml-6 h-px w-[clamp(96px,21vw,420px)] bg-gradient-to-r from-daylight/55 via-daylight/25 to-daylight/0"
-              />
-            </span>
-            <span className="block">
-              <span className="invisible select-none" aria-hidden="true">
-                S
-              </span>
-              <span className="gloss-type">PRICES</span>
-            </span>
-          </h1>
+          <div className="hero-3d prices-title -ml-[0.03em] select-none">
+            <SteelHeadingLayers typeClass={TITLE_TYPE_CLASS}>
+              <TitleWords />
+            </SteelHeadingLayers>
+          </div>
 
-          <div className="flex flex-col justify-between sm:items-end gap-3">
-            <p className="max-w-[300px] font-sans text-[10.5px] leading-[1.5] font-light tracking-[0.02em] text-daylight sm:text-right [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
+          <div className="flex flex-col lg:items-end gap-3 lg:pb-[8px] shrink-0">
+            <p className="prices-ink-2 max-w-[300px] font-sans text-[11.5px] leading-[1.55] font-light tracking-[0.02em] lg:text-right">
               Three ways to work with us, from a focused one-page website to a
               fully custom digital experience.
             </p>
@@ -71,19 +89,15 @@ export default function PricesPage({
             <button
               type="button"
               onClick={onBackHome}
-              className="self-start sm:self-end min-h-[40px] px-2 -mx-2 inline-flex items-center font-sans text-[11px] font-light tracking-[0.05em] uppercase text-daylight/90 hover:text-daylight transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-daylight/40"
+              className="prices-ink-2 self-start lg:self-end min-h-[36px] px-2 -mx-2 inline-flex items-center font-sans text-[11px] font-light tracking-[0.05em] uppercase hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[rgb(22_21_20/0.4)]"
             >
               ← Back to home
             </button>
           </div>
         </m.div>
 
-        {/* Three Architectural Editorial Pricing Columns */}
-        <div
-          role="list"
-          aria-label="Project pricing tiers"
-          className="w-full grid grid-cols-1 md:grid-cols-3 items-stretch gap-4 md:gap-5 lg:gap-6"
-        >
+        {/* Three open columns split by hairlines, each topped by its scene */}
+        <div role="list" aria-label="Project pricing tiers" className="prices-tiers">
           {PRICING_TIERS.map((tier, index) => (
             <m.article
               key={tier.id}
@@ -91,63 +105,52 @@ export default function PricesPage({
               initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: 0.44,
-                delay: prefersReducedMotion ? 0 : 0.06 + index * 0.05,
+                duration: 0.5,
+                delay: prefersReducedMotion ? 0 : 0.06 + index * 0.06,
                 ease: EDITORIAL_EASE,
               }}
-              className={`glass-panel flex flex-col justify-between p-6 md:p-7 lg:p-9 cursor-default ${
-                tier.featured ? 'glass-panel--featured' : ''
-              }`}
+              className={`prices-tier ${tier.featured ? 'prices-tier--featured' : ''}`}
             >
-              <div>
-                <div className="font-sans text-[11px] font-light tracking-[0.05em] uppercase text-daylight/90">
-                  <span>{tier.title}</span>
-                </div>
+              <TierScene tierId={tier.id} />
 
-                <div className="mt-7 md:mt-9">
-                  <p
-                    className={`gloss-type display-hero-mona text-[clamp(2.4rem,8vw,3.25rem)] md:text-[clamp(1.75rem,3.1vw,3.35rem)] leading-[0.92] tracking-[-0.035em] -ml-[0.025em] uppercase text-daylight whitespace-nowrap ${
-                      tier.priceIsNumeric ? 'tabular-nums' : ''
-                    }`}
-                  >
-                    {tier.priceDisplay}
-                  </p>
-                  <p className="mt-3 font-sans text-[11px] font-light tracking-[0.04em] uppercase text-daylight/90">
-                    {tier.priceNote}
-                  </p>
-                </div>
+              <p className="font-sans text-[11px] font-normal tracking-[0.18em] uppercase">
+                {tier.title}
+              </p>
 
-                <p className="mt-6 text-[13.5px] font-light leading-[1.6] text-daylight/92 max-w-[34ch]">
-                  {tier.description}
+              <div className="mt-6 lg:mt-7">
+                <PriceFigure display={tier.priceDisplay} numeric={tier.priceIsNumeric} />
+                <p className="prices-ink-2 mt-4 font-sans text-[10.5px] font-light tracking-[0.16em] uppercase">
+                  {tier.priceNote}
                 </p>
               </div>
 
-              <div>
-                <ul className="mt-8 pt-2 border-t border-daylight/15 divide-y divide-daylight/10">
-                  {tier.deliverables.map((item) => (
-                    <li
-                      key={item}
-                      className="py-2.5 text-[12.5px] font-light tracking-[0.01em] text-daylight/92"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+              <span aria-hidden="true" className="prices-rule mt-6 mb-5" />
 
-                <div className="mt-7">
-                  <PrismaticActionButton
-                    label={tier.ctaLabel}
-                    icon="arrow-right"
-                    onClick={() => onNavSelect('CONTACT')}
-                    tone="darkroom"
-                  />
-                </div>
+              <p className="text-[13.5px] font-light leading-[1.65] max-w-[36ch]">
+                {tier.description}
+              </p>
+
+              <ul className="prices-list">
+                {tier.deliverables.map((item) => (
+                  <li key={item} className="text-[12.5px] font-light">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-auto pt-7">
+                <PrismaticActionButton
+                  label={tier.ctaLabel}
+                  icon="arrow-right"
+                  onClick={() => onNavSelect('CONTACT')}
+                  tone="daylight"
+                />
               </div>
             </m.article>
           ))}
         </div>
 
-        {/* Quiet inquiry footer band */}
+        {/* Quiet inquiry footer */}
         <m.footer
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -156,11 +159,11 @@ export default function PricesPage({
             delay: prefersReducedMotion ? 0 : 0.2,
             ease: EDITORIAL_EASE,
           }}
-          className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-sans text-[11px] font-light tracking-[0.03em] uppercase text-daylight/90"
+          className="mt-auto w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-sans text-[11px] font-light tracking-[0.03em] uppercase"
         >
-          <div className="flex flex-col gap-1 [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
+          <div className="flex flex-col gap-1">
             <span>Not sure which approach is right for you?</span>
-            <span className="normal-case">
+            <span className="prices-ink-2 normal-case">
               Tell us a little about your project. We&apos;ll help you find the
               right starting point.
             </span>
@@ -168,7 +171,7 @@ export default function PricesPage({
           <button
             type="button"
             onClick={() => onNavSelect('CONTACT')}
-            className="min-h-[36px] inline-flex items-center text-daylight tracking-[0.02em] whitespace-nowrap underline underline-offset-4 decoration-daylight/30 hover:decoration-daylight transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-daylight/40"
+            className="min-h-[36px] inline-flex items-center tracking-[0.02em] whitespace-nowrap underline underline-offset-4 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[rgb(22_21_20/0.4)]"
           >
             Contact the studio →
           </button>

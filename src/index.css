@@ -397,73 +397,177 @@ html {
   -webkit-text-fill-color: transparent;
 }
 
-/* Prices tiers: frosted glass. The frost blurs only what is behind the panel;
-   the edge, the highlights and the text stay sharp. No noise texture. */
-.glass-panel {
-  position: relative;
-  isolation: isolate;
-  border-radius: 18px;
+/* ---------------------------------------------------------------------------
+   Prices page: the home hero's warm daylight wall with the 4D torus as faint
+   graphite lines (PricesBackdrop); "STUDIO PRICES" in the hero headline's
+   satin steel (.hero-3d layers, see PerspectiveHeadline3D); Geist 200 price
+   figures; three open columns split by hairlines, no boxes, each topped by
+   its tier scene (TierScene). No grain, no blur.
+   --------------------------------------------------------------------------- */
+.prices-page {
+  --ink: #161514;
+  --ink-2: rgb(22 21 20 / 0.62);
+  --rule: rgb(22 21 20 / 0.14);
+  --price-size: clamp(3.6rem, 18vw, 5.6rem);
+  --tier-pad: clamp(24px, 3vw, 48px);
+  color: var(--ink);
+  background: #efe9df;
+}
+
+.prices-ink-2 {
+  color: var(--ink-2);
+}
+
+/* the hero wall's own light: soft key from the upper right */
+.prices-wall {
   background:
-    linear-gradient(180deg, rgba(255, 246, 232, 0.02) 0%, rgba(255, 246, 232, 0.004) 30%, rgba(255, 246, 232, 0) 55%),
-    rgba(12, 11, 10, 0.02);
-  -webkit-backdrop-filter: blur(2px) saturate(115%);
-  backdrop-filter: blur(2px) saturate(115%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 243, 226, 0.26),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-    0 28px 56px -32px rgba(0, 0, 0, 0.6);
+    linear-gradient(226deg, rgba(255, 253, 249, 0.56) 0%, rgba(252, 248, 241, 0.32) 32%, rgba(238, 232, 222, 0.14) 58%, rgba(214, 206, 194, 0.24) 84%, rgba(196, 187, 174, 0.32) 100%),
+    radial-gradient(ellipse 68% 66% at 66% 44%, #fdfbf7 0%, #f7f3ec 46%, #efe9df 82%, #e6dfd3 100%);
 }
 
-/* Bevelled edge: bright where the scene's light hits the top-left corner */
-.glass-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(160deg, rgba(255, 240, 218, 0.62) 0%, rgba(255, 240, 218, 0.14) 26%, rgba(255, 240, 218, 0.05) 62%, rgba(255, 240, 218, 0.2) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
+/* the torus's navy glow on black, turned into graphite lines on the wall */
+.prices-torus {
+  filter: brightness(2.2) invert(1) grayscale(1) sepia(0.22);
+  mix-blend-mode: multiply;
+  opacity: 0.3;
 }
 
-.glass-panel--featured {
-  background:
-    linear-gradient(180deg, rgba(255, 246, 232, 0.035) 0%, rgba(255, 246, 232, 0.008) 30%, rgba(255, 246, 232, 0) 55%),
-    rgba(16, 15, 13, 0.02);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 243, 226, 0.4),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-    0 28px 56px -32px rgba(0, 0, 0, 0.6);
+.prices-title {
+  font-size: clamp(3.4rem, 15.6vw, 4.6rem);
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-panel,
-  .glass-panel--featured {
-    background-color: rgba(12, 11, 10, 0.3);
+@media (min-width: 640px) {
+  .prices-title {
+    font-size: 10vw;
   }
 }
 
-/* Polished pale-silver metal on the display type: chrome-style horizon line */
-.gloss-type {
+@media (min-width: 1024px) {
+  .prices-title {
+    font-size: clamp(3rem, 7vw, 8.2rem);
+  }
+}
+
+/* spare height on tall screens splits around the tiers instead of
+   collecting as one dead band above the footer */
+.prices-tiers {
+  margin-block: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
+  container-type: inline-size;
+}
+
+.prices-tier {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 900px) {
+  .prices-page {
+    --price-size: clamp(4rem, 6.1vw, 6.6rem);
+  }
+
+  .prices-tiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .prices-tier {
+    padding: 2px var(--tier-pad) 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  .prices-tier:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .prices-tier:last-child {
+    padding-right: 0;
+  }
+}
+
+/* Tier scene: 400 x 252 render window. One width in all three columns (the
+   middle one is the narrowest), so the three ledges sit at one height. */
+.tier-scene {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 400 / 252;
+  margin: 0 0 26px;
+  /* the ledge's front corner sits 18.4 of 400 units in (340 wide, plus
+     perspective on its front edge): pull it onto the text edge */
+  transform: translateX(-4.6%);
+}
+
+@media (min-width: 900px) {
+  .tier-scene {
+    width: calc(100cqw / 3 - 2 * var(--tier-pad));
+  }
+}
+
+.tier-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+
+.price-figure {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 200;
+  font-size: var(--price-size);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums proportional-nums;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.price-figure--word {
+  letter-spacing: -0.04em;
+}
+
+/* $ cut to half size, its top on the figures' cap line, one step heavier so
+   its stroke matches the big figures' stroke */
+.price-currency {
   display: inline-block;
-  color: transparent;
-  background: linear-gradient(
-    180deg,
-    #ffffff 0%,
-    #f7f4ef 34%,
-    #e8e3db 52%,
-    #bdb6ab 52%,
-    #dbd5cc 64%,
-    #f8f5f0 86%,
-    #ebe6de 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-size: 0.46em;
+  font-weight: 300;
+  vertical-align: 0.8em;
+  margin-right: 0.08em;
+  letter-spacing: 0;
+}
+
+.prices-rule {
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--ink);
+  opacity: 0.45;
+}
+
+.prices-tier--featured .prices-rule {
+  width: 72px;
+  opacity: 0.9;
+}
+
+.prices-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.prices-list li {
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.prices-list li:last-child {
+  border-bottom: 1px solid var(--rule);
 }
 
 /* ---------------------------------------------------------------------------

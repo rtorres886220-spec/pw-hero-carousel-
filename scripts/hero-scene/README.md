@@ -15,6 +15,13 @@ shadows. The camera is shift-lens, so the wall plane maps 1 unit to 1 CSS px of 
 `lib.js` also holds the other models and helpers from the concept round (cards,
 letterhead, ribbon and so on). Only the two scenes in `scenes.js` are used.
 
+The same renderer also makes the prices page's three tier scenes (`src/assets/tiers/tier-*.webp`,
+shown by `src/components/TierScene.tsx`): `tier-scenes.js` places them, and `tiers.js` holds
+their objects (page and section panels, a monitor, a torus knot on a puck) and their screen
+layouts, which it adds to `lib.js` with `registerSite`. All three use one ledge, camera and
+render window (`FRAME`), so the ledges line up across the columns. The client site on their
+screens is a made-up bakery, "Hearth": placeholder content, not a real client.
+
 ## Re-render
 
 ```bash
@@ -33,7 +40,18 @@ node scripts/hero-scene/render.cjs laptop,devices 512 3
 python3 scripts/hero-scene/encode.py
 ```
 
+For the prices tier scenes, render and encode their group instead:
+
+```bash
+node scripts/hero-scene/render.cjs launch,full,custom 384 3
+```
+
+```bash
+python3 scripts/hero-scene/encode.py tiers
+```
+
 Run the server from the repo root (it serves the fonts from `node_modules`), and keep it
 running in its own terminal while rendering. Rendered PNGs go to `scripts/hero-scene/out/`,
 which is gitignored. If a crop changes in `encode.py`, change the matching image box in
-`src/utils/identityScene.ts` too.
+`src/utils/identityScene.ts` too. If a tier scene's ledge changes width, change the `.tier-scene`
+offset in `src/index.css`, which lines the ledge's front corner up with the tier text.

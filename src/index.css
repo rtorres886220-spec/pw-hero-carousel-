@@ -398,80 +398,38 @@ html {
 }
 
 /* ---------------------------------------------------------------------------
-   Prices page. Type: the hero headline's dimensional build (extrude, rim,
-   face; see PerspectiveHeadline3D) lit for a black room: a satin nickel face
-   with a cool key light from the top left, sides falling off to black. No
-   grain, no blur on the type.
+   Prices page: the home hero's warm daylight wall with the 4D torus as faint
+   graphite lines (PricesBackdrop); "STUDIO PRICES" in the hero headline's
+   satin steel (.hero-3d layers, see PerspectiveHeadline3D); Geist 200 price
+   figures; three open columns split by hairlines, no boxes, each topped by
+   its tier scene (TierScene). No grain, no blur.
    --------------------------------------------------------------------------- */
-.night-steel {
-  position: relative;
-  display: inline-block;
+.prices-page {
+  --ink: #161514;
+  --ink-2: rgb(22 21 20 / 0.62);
+  --rule: rgb(22 21 20 / 0.14);
+  --price-size: clamp(3.6rem, 18vw, 5.6rem);
+  --tier-pad: clamp(24px, 3vw, 48px);
+  color: var(--ink);
+  background: #efe9df;
 }
 
-.night-steel-type {
-  font-weight: 320;
-  font-variation-settings: 'wght' 320, 'wdth' 110;
-  letter-spacing: -0.04em;
-  line-height: 0.84;
-  margin: 0;
+.prices-ink-2 {
+  color: var(--ink-2);
 }
 
-.night-steel-layer,
-.night-steel-face {
-  margin: 0;
-  font: inherit;
-  letter-spacing: inherit;
-  line-height: inherit;
-}
-
-.night-steel-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  user-select: none;
-}
-
-.night-steel-extrude {
-  z-index: 0;
-  color: rgb(10 11 13);
-  text-shadow:
-    0.0016em 0.0019em 0 rgb(112 113 118),
-    0.0032em 0.0038em 0 rgb(92 93 99),
-    0.0048em 0.0057em 0 rgb(76 77 83),
-    0.0064em 0.0076em 0 rgb(64 65 71),
-    0.0080em 0.0095em 0 rgb(54 55 61),
-    0.0096em 0.0114em 0 rgb(46 47 53),
-    0.0112em 0.0133em 0 rgb(39 40 46),
-    0.0128em 0.0152em 0 rgb(33 34 40),
-    0.0144em 0.0171em 0 rgb(28 29 34),
-    0.0160em 0.0190em 0 rgb(23 24 29),
-    0.0176em 0.0209em 0 rgb(19 20 24),
-    0.0192em 0.0228em 0 rgb(15 16 20),
-    0.0208em 0.0247em 0 rgb(12 13 16),
-    0.0224em 0.0266em 0 rgb(9 10 12),
-    0.0240em 0.0285em 0 rgb(6 7 9);
-}
-
-.night-steel-rim {
-  z-index: 1;
-  color: rgb(255 249 240 / 0.62);
-  transform: translate(-0.0065em, -0.0075em);
-}
-
-.night-steel-face {
-  position: relative;
-  z-index: 2;
-  display: block;
-  color: #d9d5ce;
+/* the hero wall's own light: soft key from the upper right */
+.prices-wall {
   background:
-    linear-gradient(104deg, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0.22) 40%, rgb(255 255 255 / 0) 49%),
-    linear-gradient(180deg, #f3f0eb 0%, #dedad3 22%, #bab5ae 46%, #8b8781 70%, #75716c 84%, #9a968f 100%);
-  /* last layer repeats once per line so each line is lit on its own */
-  background-size: 100% 100%, 100% 0.84em;
-  background-repeat: no-repeat, repeat-y;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+    linear-gradient(226deg, rgba(255, 253, 249, 0.56) 0%, rgba(252, 248, 241, 0.32) 32%, rgba(238, 232, 222, 0.14) 58%, rgba(214, 206, 194, 0.24) 84%, rgba(196, 187, 174, 0.32) 100%),
+    radial-gradient(ellipse 68% 66% at 66% 44%, #fdfbf7 0%, #f7f3ec 46%, #efe9df 82%, #e6dfd3 100%);
+}
+
+/* the torus's navy glow on black, turned into graphite lines on the wall */
+.prices-torus {
+  filter: brightness(2.2) invert(1) grayscale(1) sepia(0.22);
+  mix-blend-mode: multiply;
+  opacity: 0.3;
 }
 
 .prices-title {
@@ -480,190 +438,136 @@ html {
 
 @media (min-width: 640px) {
   .prices-title {
-    font-size: clamp(3rem, 7.3vw, 8.6rem);
-    white-space: nowrap;
+    font-size: 10vw;
   }
-}
-
-/* Price figures: same steel; the dollar sign sits small at cap height */
-.price-figure {
-  font-size: clamp(3.6rem, 17vw, 4.6rem);
-  white-space: nowrap;
 }
 
 @media (min-width: 1024px) {
-  .price-figure {
-    font-size: clamp(3.2rem, 5.6vw, 6.6rem);
+  .prices-title {
+    font-size: clamp(3rem, 7vw, 8.2rem);
   }
+}
+
+/* spare height on tall screens splits around the tiers instead of
+   collecting as one dead band above the footer */
+.prices-tiers {
+  margin-block: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
+  container-type: inline-size;
+}
+
+.prices-tier {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 900px) {
+  .prices-page {
+    --price-size: clamp(4rem, 6.1vw, 6.6rem);
+  }
+
+  .prices-tiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .prices-tier {
+    padding: 2px var(--tier-pad) 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  .prices-tier:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .prices-tier:last-child {
+    padding-right: 0;
+  }
+}
+
+/* Tier scene: 400 x 252 render window. One width in all three columns (the
+   middle one is the narrowest), so the three ledges sit at one height. */
+.tier-scene {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 400 / 252;
+  margin: 0 0 26px;
+  /* the ledge's front corner sits 18.4 of 400 units in (340 wide, plus
+     perspective on its front edge): pull it onto the text edge */
+  transform: translateX(-4.6%);
+}
+
+@media (min-width: 900px) {
+  .tier-scene {
+    width: calc(100cqw / 3 - 2 * var(--tier-pad));
+  }
+}
+
+.tier-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+
+.price-figure {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 200;
+  font-size: var(--price-size);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums proportional-nums;
+  white-space: nowrap;
+  color: var(--ink);
 }
 
 .price-figure--word {
-  font-size: clamp(2.6rem, 12vw, 3.4rem);
+  letter-spacing: -0.04em;
 }
 
-@media (min-width: 1024px) {
-  .price-figure--word {
-    font-size: clamp(2.1rem, 3.6vw, 4.2rem);
-  }
-}
-
+/* $ cut to half size, its top on the figures' cap line, one step heavier so
+   its stroke matches the big figures' stroke */
 .price-currency {
   display: inline-block;
-  font-size: 0.42em;
-  vertical-align: 0.97em;
+  font-size: 0.46em;
+  font-weight: 300;
+  vertical-align: 0.8em;
   margin-right: 0.08em;
   letter-spacing: 0;
 }
 
-/* The ledger: one machined glass plate, a row per tier, rows split by an
-   engraved line (dark cut, lit lower lip). Frost blurs only what is behind. */
-.price-ledger {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  border-radius: 6px;
-  background:
-    linear-gradient(180deg, rgb(255 246 232 / 0.03) 0%, rgb(255 246 232 / 0.008) 40%, rgb(255 246 232 / 0) 100%),
-    rgb(8 8 9 / 0.06);
-  -webkit-backdrop-filter: blur(2.5px) saturate(115%);
-  backdrop-filter: blur(2.5px) saturate(115%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 243 226 / 0.3),
-    inset 0 -1px 0 rgb(0 0 0 / 0.5),
-    0 40px 80px -40px rgb(0 0 0 / 0.8);
-}
-
-.price-ledger::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(100deg, rgb(255 240 218 / 0.55) 0%, rgb(255 240 218 / 0.12) 22%, rgb(255 240 218 / 0.05) 60%, rgb(255 240 218 / 0.18) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-.price-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    'figure'
-    'desc'
-    'list'
-    'cta';
-  row-gap: 18px;
-  padding: 26px 22px 28px;
-}
-
-.price-row + .price-row::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2px;
-  background:
-    linear-gradient(90deg, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.9)) top / 100% 1px no-repeat,
-    linear-gradient(90deg, rgb(255 240 218 / 0.34) 0%, rgb(255 240 218 / 0.1) 30%, rgb(255 240 218 / 0.06) 70%, rgb(255 240 218 / 0.16) 100%) bottom / 100% 1px no-repeat;
-}
-
-/* Featured tier: the plate is lit a little brighter across its row */
-.price-row--featured {
-  background: linear-gradient(90deg, rgb(255 246 232 / 0.055) 0%, rgb(255 246 232 / 0.02) 45%, rgb(255 246 232 / 0.035) 100%);
-}
-
-.price-row--featured::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 18%;
-  bottom: 18%;
-  width: 1px;
-  background: linear-gradient(180deg, rgb(255 246 232 / 0), rgb(255 246 232 / 0.85) 50%, rgb(255 246 232 / 0));
-}
-
-.price-row-figure {
-  grid-area: figure;
-}
-
-.price-row-desc {
-  grid-area: desc;
-  margin: 0;
-}
-
-.price-row-list {
-  grid-area: list;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.price-row-list li {
-  position: relative;
-  padding: 5px 0 5px 18px;
-  line-height: 1.5;
-  border-top: 1px solid rgb(245 240 232 / 0.08);
-}
-
-.price-row-list li:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.price-row-list li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: calc(5px + 0.75em - 0.5px);
-  width: 9px;
+.prices-rule {
+  display: block;
+  width: 40px;
   height: 1px;
-  background: rgb(245 240 232 / 0.45);
+  background: var(--ink);
+  opacity: 0.45;
 }
 
-.price-row-list li:first-child::before {
-  top: calc(0.75em - 0.5px);
+.prices-tier--featured .prices-rule {
+  width: 72px;
+  opacity: 0.9;
 }
 
-.price-row-cta {
-  grid-area: cta;
+.prices-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
 }
 
-@media (min-width: 768px) {
-  .price-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    grid-template-areas:
-      'figure desc'
-      'figure list'
-      'cta    list';
-    column-gap: 40px;
-    padding: 28px 32px 30px;
-  }
+.prices-list li {
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
 }
 
-@media (min-width: 1024px) {
-  .price-row {
-    grid-template-columns:
-      minmax(0, 0.9fr)
-      minmax(0, 1.08fr)
-      minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-    grid-template-areas:
-      'figure desc list'
-      'figure cta  list';
-    column-gap: clamp(24px, 3.2vw, 56px);
-    row-gap: 14px;
-    padding: 24px clamp(24px, 2.6vw, 40px) 24px;
-  }
-
-  .price-row-cta {
-    align-self: end;
-  }
+.prices-list li:last-child {
+  border-bottom: 1px solid var(--rule);
 }
 
 /* ---------------------------------------------------------------------------

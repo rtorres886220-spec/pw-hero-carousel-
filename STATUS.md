@@ -1,14 +1,20 @@
-## Round 36: Prices page title, price numbers and tier layout redesigned (branch claude/zen-carson-3g0xdc, not merged)
-- Owner: next to the upgraded hero, the prices page's tier boxes and price numbers looked bad and "STUDIO PRICES" looked like a toy; fonts and the 4D torus backdrop stay. Screenshots were shown for review before any merge.
-- Title: one line ("STUDIO" / "PRICES" stack on phones) in "night steel", the hero headline's layered build (extrude, rim, face) lit for black: satin nickel face, cool top-left rim, sides falling to black. No grain, no blur. Replaces the chrome `.gloss-type` (hard line at 52%) and the stepped second line.
-- Tiers: one glass plate with a row per tier (name, price, note | description, button | feature list), cut lines between rows; the featured tier's row is lit slightly brighter. Replaces the three `.glass-panel` cards. The plate is nearly clear, so more of the torus shows.
-- Prices: the same steel, a small raised `$`, tabular figures; "BY QUOTE" on two lines.
-- Files: `src/components/PricesPage.tsx`, `src/index.css` (prices block; `.glass-panel`, `.gloss-type` removed, used nowhere else). Wording unchanged.
-- PROVEN (npm, local): `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 48 pass 0 fail; `npm run test:e2e -- --trace off` 26 pass 0 fail exit 0.
-- PROVEN (Playwright, Chromium, 1920x1080, 1440x900, 1280x720, 1024x768, 768x1024, 390x844, 360x740): no element spills past the plate, no sideways scroll; whole page fits one screen at 1024-1920 (scroll height = viewport at 1440x900 and 1920x1080).
-- UNPROVEN: Safari and Firefox (backdrop-filter, background-clip text); real phones; how the torus looks behind the plate on a real GPU (shots used SwiftShader); bun install/CI on this commit (local runs used npm).
+## Round 36: Prices page on the daylight wall, with a 3D scene per tier (branch claude/zen-carson-3g0xdc, not merged)
+- Owner rejected the first Round 36 build (night-steel title and one glass price ledger, commit 5a5c40a) as cheap and plastic, then Bodoni price figures and a Bodoni title in screenshot rounds. Approved from screenshots: the hero's daylight wall, the hero headline's satin steel for the title, Geist 200 figures, three open columns, and a 3D scene above each tier ("Build with scenes").
+- Wall: the hero wall's gradients; the 4D torus is kept, turned into faint graphite lines (inverted, toned, multiplied) at opacity 0.3 so the scenes stay clear (`PricesBackdrop.tsx`, `.prices-wall`, `.prices-torus`).
+- Title: "STUDIO PRICES" in the home headline's four steel layers, now shared as `SteelHeadingLayers` in `PerspectiveHeadline3D.tsx` (hero markup unchanged); one line from 640px, stacked on phones.
+- Prices: Geist 200, `$` at 0.46em on the cap line, "By Quote" in the same face and size. Tiers: three columns split by hairlines, no boxes; header and buttons in their daylight tone.
+- Tier scenes (`TierScene.tsx`, `src/assets/tiers/`): pre-rendered with the hero's identity-scene renderer, one ledge, camera and window for all three. Launch Special: a standing one-page site and a phone. Full Website: a laptop with the home page pulled apart into five floating sections. Fully Custom: a dashboard monitor, an app phone and a white torus knot. Same width in every column so the ledges line up; ledge front corner on the text edge.
+- Renderer (`scripts/hero-scene/`): `lib.js` gets a `registerSite` hook and exports its drawing helpers; new `tiers.js` and `tier-scenes.js`; `encode.py` takes `hero|tiers`; README covers both.
+- Removed: the night-steel and ledger markup and CSS from 5a5c40a. Wording unchanged.
+- PROVEN (npm, local): `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 48 pass 0 fail; `npm run test:e2e` 26 pass 0 fail, exit 0.
+- PROVEN: `bun install --frozen-lockfile` (bun 1.4.4) succeeds with this commit's `package.json` and `bun.lock`, both unchanged.
+- PROVEN (renders): the repo renderer reproduces the approved prototype's three tier renders exactly (max pixel difference 0). After the `lib.js` change, re-rendering the hero scene gives the committed `src/assets/hero/*.webp` byte for byte (4 files).
+- PROVEN (Playwright, Chromium with SwiftShader, 360x780, 390x844, 768x1024, 1024x768, 1280x800, 1440x900, 1920x1080): no sideways scroll; at 900px and wider the three scenes have the same width and top; every scene stays inside its column; all images load; no console errors. Scroll height: 1052 at 1024x768, 1076 at 1280x800, 1118 at 1440x900, 1197 at 1920x1080. The page now scrolls on laptops; the buttons sit below the first screen.
+- PROVEN (build output): the tier images are about 16 + 31 + 22 kB at 1.5x and 37 + 64 + 50 kB at 3x.
+- UNPROVEN: Safari and Firefox (`background-clip: text` steel, `cqw` units, CSS filter and multiply over the WebGL torus); real phones and GPUs (all shots used SwiftShader); CI on this commit; cost of the filtered full-screen torus on low-end phones.
+- FAKE: the "Hearth" bakery on the tier screens is a made-up placeholder client (noted in `scripts/hero-scene/tiers.js` and its README).
 - Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md).
-- Next: owner approves or asks for changes; then open a PR.
+- Next: owner checks it on real screens; open a PR when asked.
 
 ## Round 35: identity scene replaces the window shadows on the home hero (branch claude/amazing-fermat-bfvftm)
 - Built from the approved "Devices" concept (with ledges). Two pieces on the hero wall: a laptop with a PW box on a short white ledge (right of "WEB", above "DESIGN &"), and a tablet, phone, card and pen on a second ledge that runs off the right edge (right of "LAUNCH SPECIAL $150", above the offer text). All three screens show one brand-guidelines page laid out for desktop, tablet and phone. The French-window shadow layers are gone from the hero only; the case-study drawer keeps them.

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 /**
  * Hero headline as dimensional satin-black steel letters standing off the
  * sunlit wall. Four stacked copies of the same text:
@@ -39,6 +41,34 @@ interface PerspectiveHeadline3DProps {
   fontSizePx: number;
 }
 
+/**
+ * The four steel layers around one piece of text, the face being the real
+ * <h1>. Also used for the prices page title.
+ */
+export function SteelHeadingLayers({
+  typeClass,
+  children,
+}: {
+  typeClass: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="hero-3d-stage">
+      <div aria-hidden="true" className={`hero-3d-layer hero-3d-extrude ${typeClass}`}>
+        {children}
+      </div>
+      <div aria-hidden="true" className={`hero-3d-layer hero-3d-rim ${typeClass}`}>
+        {children}
+      </div>
+      <h1 className={`hero-3d-face ${typeClass}`}>{children}</h1>
+      {/* Last layer: the sun-driven cast shadow (e2e reads its first shadow) */}
+      <div aria-hidden="true" className={`hero-3d-layer hero-3d-cast ${typeClass}`}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function PerspectiveHeadline3D({
   fontSizePx,
 }: PerspectiveHeadline3DProps) {
@@ -47,30 +77,9 @@ export default function PerspectiveHeadline3D({
       className="hero-3d shrink-0 -ml-[0.03em]"
       style={{ fontSize: `${fontSizePx}px` }}
     >
-      <div className="hero-3d-stage">
-        <div
-          aria-hidden="true"
-          className={`hero-3d-layer hero-3d-extrude ${HEADLINE_TYPE_CLASS}`}
-        >
-          <HeroHeadlineMarkup />
-        </div>
-        <div
-          aria-hidden="true"
-          className={`hero-3d-layer hero-3d-rim ${HEADLINE_TYPE_CLASS}`}
-        >
-          <HeroHeadlineMarkup />
-        </div>
-        <h1 className={`hero-3d-face ${HEADLINE_TYPE_CLASS}`}>
-          <HeroHeadlineMarkup />
-        </h1>
-        {/* Last layer: the sun-driven cast shadow (e2e reads its first shadow) */}
-        <div
-          aria-hidden="true"
-          className={`hero-3d-layer hero-3d-cast ${HEADLINE_TYPE_CLASS}`}
-        >
-          <HeroHeadlineMarkup />
-        </div>
-      </div>
+      <SteelHeadingLayers typeClass={HEADLINE_TYPE_CLASS}>
+        <HeroHeadlineMarkup />
+      </SteelHeadingLayers>
     </div>
   );
 }

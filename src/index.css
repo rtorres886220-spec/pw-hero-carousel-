@@ -4,11 +4,11 @@
 
 @theme {
   --color-daylight: #f5f0e8;
-  --color-ink: #111111;
+  /* the steel headline's face colour; every ink tone on the daylight wall */
+  --color-ink: #161514;
   --color-darkroom: #000000;
   --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Mona Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 :root {
@@ -48,8 +48,10 @@ html {
 }
 
 /* Type system: two faces only.
-   Display (headlines, prices, wordmark): Mona Sans, thin 250, width 110%.
-   Everything else (body, labels, nav, buttons): Geist (--font-sans). */
+   Display (headlines, titles, wordmark): Mona Sans, thin 250, width 110%;
+   the big headlines are Mona Sans 320 in satin steel (.hero-3d).
+   Everything else (body, labels, nav, buttons): Geist (--font-sans), and
+   price figures in Geist 200 (.price-figure, .hero-price). */
 .display-hero-mona {
   font-family: var(--font-display);
   font-weight: 250;
@@ -57,53 +59,15 @@ html {
   font-variation-settings: 'wght' 250, 'wdth' 110;
 }
 
-@keyframes prism-orbit {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-/* Scroll-linked single-light-source window layers (near moves 1.3x far, down-left) */
-.window-shadow-far {
-  transform: translate3d(
-    calc(var(--sun-x) * 7.6923),
-    calc(var(--sun-y) * 7.6923),
-    0
-  );
-  /* --dusk (hero -> darkroom): the sun drops, so the window light climbs the
-     wall and lengthens a little. Separate properties keep the sun parallax in
-     `transform` on its own. */
-  translate: 0 calc(var(--dusk, 0) * -28px);
-  scale: calc(1 + var(--dusk, 0) * 0.03) calc(1 + var(--dusk, 0) * 0.12);
-  will-change: transform;
-}
-
-.window-shadow-near {
-  transform: translate3d(
-    calc(var(--sun-x) * 10),
-    calc(var(--sun-y) * 10),
-    0
-  );
-  /* --dusk (hero -> darkroom): the sun drops, so the window light climbs the
-     wall and lengthens a little. Separate properties keep the sun parallax in
-     `transform` on its own. */
-  translate: 0 calc(var(--dusk, 0) * -40px);
-  scale: calc(1 + var(--dusk, 0) * 0.04) calc(1 + var(--dusk, 0) * 0.16);
-  will-change: transform;
-}
-
 /* Unified portfolio card shadow shifted down-left with --sun-x / --sun-y.
-   Warm tint matches the 3D headline's shadow so the cards read as prints
-   lit by the same window, not grey boxes pasted on the wall. */
-/* --stack-shadow-rgb is set on the darkroom stack only (brown -> black as the
-   room goes dark); hero strip cards keep the warm default. */
+   Same neutral grey as the 3D headline's cast shadow (.hero-3d-cast), so the
+   cards and the headline read as lit by one light on one wall. */
+/* --stack-shadow-rgb is set on the darkroom stack only (grey -> black as the
+   room goes dark); hero strip cards and the drawer sheet keep the default. */
 .portfolio-card-shadow {
   box-shadow:
-    var(--sun-x, 0px) calc(-1px + var(--sun-y, 0px)) 10px rgb(var(--stack-shadow-rgb, 70 45 20) / 0.16),
-    calc(var(--sun-x, 0px) * 2.5) calc(10px + var(--sun-y, 0px) * 2.5) 28px -6px rgb(var(--stack-shadow-rgb, 70 45 20) / 0.3);
+    var(--sun-x, 0px) calc(-1px + var(--sun-y, 0px)) 10px rgb(var(--stack-shadow-rgb, 74 71 67) / 0.16),
+    calc(var(--sun-x, 0px) * 2.5) calc(10px + var(--sun-y, 0px) * 2.5) 28px -6px rgb(var(--stack-shadow-rgb, 74 71 67) / 0.3);
 }
 
 /* Softened card corners. Percentages scale with the card, so the corner stays
@@ -220,12 +184,6 @@ html {
     --sun-x: 0px;
     --sun-y: 0px;
   }
-
-
-  .window-shadow-far,
-  .window-shadow-near {
-    will-change: auto;
-  }
 }
 
 /* Sunlit warm-white paper backdrop layers */
@@ -257,6 +215,24 @@ html {
   background-repeat: repeat;
   mix-blend-mode: multiply;
   opacity: 0.16;
+}
+
+/* Popups (nav previews, contact window): a sheet of the wall's own paper in
+   the same light, brighter toward the window (upper right) and settling
+   toward the lower left, with a hairline edge and the headline's neutral
+   grey cast beneath it. */
+.paper-sheet {
+  background: radial-gradient(
+    ellipse 130% 110% at 78% 12%,
+    #fdfbf7 0%,
+    #f8f5ef 46%,
+    #f2ede5 100%
+  );
+  border: 1px solid rgb(22 21 20 / 0.14);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 2px 6px rgb(32 31 29 / 0.08),
+    0 30px 70px -28px rgb(32 31 29 / 0.5);
 }
 
 .darkroom-vignette {
@@ -515,15 +491,21 @@ html {
   pointer-events: none;
 }
 
-.price-figure {
+/* Price figures: Geist 200, tight, lining proportional figures. The hero's
+   $150 (.hero-price, sized by the hero layout) uses the same cut. */
+.price-figure,
+.hero-price {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 200;
-  font-size: var(--price-size);
-  line-height: 0.9;
   letter-spacing: -0.05em;
   font-variant-numeric: lining-nums proportional-nums;
   white-space: nowrap;
+}
+
+.price-figure {
+  font-size: var(--price-size);
+  line-height: 0.9;
   color: var(--ink);
 }
 

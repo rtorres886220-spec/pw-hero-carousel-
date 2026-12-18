@@ -1,3 +1,56 @@
+## Round 38: full audit: one ink, popups on the wall's paper, hero text clear of the stack on short screens, smoother scrolling (branch claude/epic-fermat-x4a1k0)
+- Owner asked for a full audit of every page, section and popup: tones to the latest version, the carousel stays black, popups on the newest tones, fonts up to date, outdated inconsistencies fixed, and the best responsiveness and smoothest scrolling on desktop and mobile without losing quality; then a PR once verified.
+- Tones:
+  - Ink: `--color-ink` #111111 -> #161514, the steel headline's face colour and the prices page's `--ink`, so all text, rules and buttons share one ink.
+  - Popups (Studio, Services, Gallery, Contact): new `.paper-sheet` (src/index.css), a sheet of the hero wall's paper (the wall's keylight gradient at panel scale, a hairline in the prices rule tone, a soft neutral shadow) instead of flat daylight with `shadow-2xl`.
+  - Case-study drawer: French-window shadows removed; it now uses the hero wall (keylight, daylight shaft, grain). This reverses Round 35's "the drawer keeps its window shadows", per this request. The window canvas code is deleted from `SunlitStudioBackdrop.tsx` (about 230 lines).
+  - Stack and card floor shadow: warm brown (70 45 20) -> the wall's neutral grey (74 71 67), matching Round 30's headline shadow.
+  - Browser UI colour (`theme-color`): follows the page now: black in the darkroom (it stayed cream over the black page before), daylight while the drawer is open (`setOverlaySurface` in src/utils/scroll.ts).
+  - VidioAi poster: rows 662-767 (a light strip from the next section of the captured page) painted with the hero's flat dark rgb(15,15,15); WebP q95, 46,608 bytes (was 37,606); unchanged rows match the old file within 6/255 (PSNR 55 dB).
+  - Error screen: on the wall's keylight, title in the Mona Sans display style. Darkroom stays #000.
+- Type:
+  - Hero "$150": Mona Sans 250 -> Geist 200 with a Geist 300 "$" on the cap line, the price face the owner approved on the prices page (shared `.price-figure, .hero-price` rule). PROVEN (price-check.cjs, 21 sizes, base vs final build): price box height identical at all 21; the devices piece beside it grows where "$150" got narrower (1024x768 and 1024x1366 +0.9%, 834x1194 +3.3%, 820x1180 +3.4%, 768x1024 +4.3%, 414x896 +0.3%), is identical at 12 sizes, and is hidden in both builds at 844x390, 667x375 and 320x568.
+  - Removed dead code: `--font-serif`, `@keyframes prism-orbit`, `.window-shadow-*` rules, the `--dusk` variable and `computeDuskTransition`'s `dusk` field.
+- Responsiveness:
+  - Short, wide screens (phones held sideways, small windows): the hero headline, offer and wordmark were hidden or half faded at rest, because the headline sat on the stack's rising rear cards and the clearance fade hid it. The text row now rises toward the header just enough to clear the stack and the strip by 14px, and scales down only where there is no room left (600-640px wide at 260-360px tall). Sizes with room are untouched. New pure math in src/utils/carouselMath.ts: `computeDepthStackRestBoxes`, `computeHeroTextStackLift`, `nextHeroTextFit`, `scaleHeroTextMetrics`; StudioHero measures the row, refits on resize, font loads and row size changes, and invalidates the frame key when the text moves.
+  - Case-study drawer at 320px wide: the header no longer forces a sideways scroll (tighter gap below 360px, "[ESC]" hidden).
+- Scrolling:
+  - Darkroom deck: it asked "is the darkroom settled?" once per card per frame, and each answer read `window.scrollY` after the frame's style writes, forcing a style recalc each time. Now it asks once per frame, answered from the frame's own scroll value.
+  - Sun hook: no writes to the removed window layers; native scroll position is taken from the scroll event, not read in the frame.
+- PROVEN (npm, local, final code): `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 53 pass 0 fail (4 new: resting stack outline matches the entry transform, lift, fit, fitted metrics); `npm run test:e2e` 26 pass 0 fail, exit 0.
+- PROVEN (Playwright, Chromium with SwiftShader, production builds: base = ca4482c, final = this commit; scratchpad scripts audit.cjs, sweep.cjs, landgrid.cjs, scrollbar.cjs):
+  - audit.cjs, 37 states (desktop and phone: hero, darkroom, closing, drawer, all popups, prices): every colour change is the ink token or the popup sheet; the only font change is the hero "$150"; html/body stay rgb(0,0,0) through the darkroom; only Geist Variable and Mona Sans Variable load; 0 page or console errors.
+  - sweep.cjs, 90 states (18 sizes x home, contact, drawer, prices, errors): 0 issues (base: 1, the 320x568 drawer scrolling sideways).
+  - landgrid.cjs, 80 short sizes (600-844 wide x 260-430 tall): hero text fully shown at 80/80 (base: 34/80; 25 hidden, 21 partly faded). Text boxes and type sizes identical to base at 1440x900, 1024x620 and 844x390.
+  - scrollbar.cjs, classic 15px scrollbar shown: text fully shown at 700x400, 667x375, 640x360, 812x430 and 1440x900 (base: hidden at the first three, 0.54 at 812x430).
+- PROVEN (perf.cjs, CDP metrics, single runs, base vs final in the same session; desktop CPU x4, phone CPU x6, software GPU):
+  - Desktop home scroll down: style recalcs 2683 -> 1164, forced layout 566.9 -> 179.5 ms, frames over 50 ms 76 -> 54. Scroll up: recalcs 1019 -> 468, forced layout 231.6 -> 89.6 ms.
+  - Drawer scroll: desktop frames over 20 ms 110 -> 0, p95 66.7 -> 16.7 ms, long animation frames 16 -> 0; phone frames over 20 ms 51 -> 0, CPU task time 13001 -> 7673 ms.
+  - Phone home scroll down: frames over 20 ms 40 -> 18, 0 long animation frames.
+  - Desktop home p50 stays 33.3 ms in both builds (software GPU bound). Prices page unchanged (WebGL torus under SwiftShader).
+- UNPROVEN: Safari and Firefox; real phones and GPUs (all numbers use SwiftShader); the owner's eye on the popup sheet, the drawer without window shadows and the "$150" face in the hero.
+- Not changed on purpose: the prices torus and the closing rings (approved; the rings already pause during scroll); `measureTextCardGap`'s per-frame cost on phones.
+- Not fixed (pre-existing): at 568x320 (iPhone SE first generation held sideways) the hero uses the stacked phone layout, so the offer runs below the screen. The phone layout is chosen by width in several places (CSS deck width included); left for an owner call.
+- FAKE: none.
+- Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md). Kept the e2e locks (card sizes, hero hierarchy).
+- PR: https://github.com/rtorres886220-spec/pw-hero-carousel-/pull/34 into `main` (also carries Round 37's commit ca4482c).
+- PROVEN (commit 1a9566d): Cloudflare Pages check "Deploy successful!"; previews https://aee4ef7a.pw-hero-carousel.pages.dev and https://claude-epic-fermat-x4a1k0.pw-hero-carousel.pages.dev.
+- UNPROVEN: GitHub Actions `CI` / `check` for 1a9566d was still running when this was written.
+- BLOCKED: opening the pages.dev previews from this session (the network policy does not allow that host); open them from any browser or phone.
+- Next: owner reviews the preview on a laptop and a phone (popups, drawer, "$150", a phone held sideways), then merges PR #34 or asks for changes.
+
+## Round 37: wall removed from the four hero strip side cards, with gaps between them (branch claude/epic-fermat-x4a1k0)
+- Owner asked for the wall behind the four side cards (PromptWorks Studio, Terra Studio, Aura Studio, OC Detailing) to go, so each shows only the website. Approved from preview screenshots, with gaps between cards ("Apply with gap").
+- Images: the wall was part of the four images. `public/assets/work/{promptworks-flagship,terra-studio,aura-studio,oc-detailing}.webp` are now cropped to the website panel and fitted to 16:9 by a 2-3% horizontal squeeze (a strict 16:9 crop clipped the "AURA STUDIO" and "OC DETAILING" edges). New sizes: 1769x995, 1769x995, 1040x585, 1047x589. The PromptWorks and Terra images are also the case-study drawer images, which now show only the website too.
+- Gaps: `computeHeroWingCardTransform` (src/utils/carouselMath.ts) takes the strip's card count. In the 5-card strip the +/-1 cards move half the centre gap inward (`HERO_WING_GAP_RATIO` = 2.25% of card width), so every gap matches: 6px at 1440x900, 5px at 1024x768, 8px at 1920x1080. Card size and the strip's outer edges are unchanged. 3-card strips (phones, tablets) are unchanged. StudioHero passes the count at both call sites.
+- First try widened the strip and shrank the cards 2%; the e2e lock "hero strip cards keep their approved size at rest" (owner's call 2026-12-12) failed, so it was replaced by the version above.
+- PROVEN (npm, local): `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 49 pass 0 fail (1 new: equal gaps in the 5-card strip; the old flush test now covers the 3-card strip); `npm run test:e2e` 26 pass 0 fail, exit 0.
+- PROVEN (Playwright, Chromium, dev server): card face rects at rest at 1440x900, 1920x1080, 1280x720, 1024x768 and 390x844: all bottoms equal, strip inside its 14px margin, neighbour gaps as above. Screenshots at rest, mid-scroll (cards part as before) and the case-study drawer checked by eye.
+- UNPROVEN: Safari and Firefox; real phones; the owner's own screens.
+- Left as is: window-light streaks painted on the PromptWorks and Aura websites themselves (part of the site image, not the wall).
+- Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md). Touched no lock; kept the e2e card-size lock.
+- Next: owner checks the strip on real screens.
+
 ## Round 36: Prices page on the daylight wall, with a 3D scene per tier (branch claude/zen-carson-3g0xdc, not merged)
 - Owner rejected the first Round 36 build (night-steel title and one glass price ledger, commit 5a5c40a) as cheap and plastic, then Bodoni price figures and a Bodoni title in screenshot rounds. Approved from screenshots: the hero's daylight wall, the hero headline's satin steel for the title, Geist 200 figures, three open columns, and a 3D scene above each tier ("Build with scenes").
 - Wall: the hero wall's gradients; the 4D torus is kept, turned into faint graphite lines (inverted, toned, multiplied) at opacity 0.3 so the scenes stay clear (`PricesBackdrop.tsx`, `.prices-wall`, `.prices-torus`).

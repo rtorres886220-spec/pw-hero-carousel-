@@ -2,10 +2,15 @@ import { memo, useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { SHOWCASE_PAGES } from '../data/showcasePages';
-import { EDITORIAL_EASE, type PortfolioProject } from '../data/studioData';
+import {
+  DAYLIGHT_BG,
+  EDITORIAL_EASE,
+  type PortfolioProject,
+} from '../data/studioData';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { formatIndexFraction } from '../utils/carouselMath';
 import { hasModifierKey } from '../utils/keyboard';
+import { setOverlaySurface } from '../utils/scroll';
 import { PrismaticActionLink } from './PrismaticContactButton';
 import ShowcaseSheet from './caseStudy/ShowcaseSheet';
 import PromptWorksSignature from './PromptWorksSignature';
@@ -35,7 +40,15 @@ function CaseStudyDrawer({
   const prefersReducedMotion = Boolean(useReducedMotion());
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  useDialogA11y(Boolean(selectedProject), dialogRef, onClose);
+  const isOpen = Boolean(selectedProject);
+  useDialogA11y(isOpen, dialogRef, onClose);
+
+  // The drawer is daylight even when it opens over the darkroom.
+  useEffect(() => {
+    if (!isOpen) return;
+    setOverlaySurface(DAYLIGHT_BG);
+    return () => setOverlaySurface(null);
+  }, [isOpen]);
 
   const rawIndex = selectedProject
     ? projects.findIndex((p) => p.id === selectedProject.id)
@@ -174,13 +187,15 @@ function CaseStudyDrawer({
 
           <div className="relative z-10 min-h-dvh w-full px-5 md:px-10 lg:px-[64px] py-3 flex flex-col justify-between gap-6 md:gap-8">
             {/* Single-Row Top Bar: the studio's name sits on the right, as in the site header */}
-            <header className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-4 md:gap-8">
+            {/* Under 360px wide the key hint goes and the gaps close up, so the
+                three items fit (no Esc key on those phones anyway). */}
+            <header className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-4 max-[359px]:gap-2 md:gap-8">
               <button
                 type="button"
                 onClick={onClose}
                 className="justify-self-start min-h-[40px] px-2 -ml-2 inline-flex items-center font-sans text-[11px] font-light tracking-[0.05em] uppercase text-ink hover:opacity-55 transition-opacity cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/40"
               >
-                Close [ESC]
+                Close<span className="max-[359px]:hidden">&nbsp;[ESC]</span>
               </button>
 
               <span className="font-sans text-[11px] font-light tracking-[0.06em] uppercase text-ink/75 tabular-nums whitespace-nowrap">

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DARKROOM_BG,
   DAYLIGHT_BG,
@@ -17,8 +17,10 @@ import {
   clampProgress,
   computeDepthStackCaptionTop,
   computeDepthStackEntryTransform,
+  computeDepthStackRestBoxes,
   computeDuskTransition,
   computeHeroStageLayout,
+  computeHeroTextStackLift,
   computeHeroViewportMetrics,
   computeHeroWingCardTransform,
   computeInitialTrackHeightVh,
@@ -30,7 +32,9 @@ import {
   mapCardIndexToScrollY,
   mapDarkroomStepToScrollY,
   mapScrollYToTimeline,
+  nextHeroTextFit,
   resolveDarkroomSnapStep,
+  scaleHeroTextMetrics,
   stepLerpProgress,
   type HeroViewportMetrics,
   type UnifiedScrollMetrics,
@@ -190,6 +194,11 @@ function measureTextCardGap(
 
 /** Below this clearance (px) the hero text is fully faded. */
 const TEXT_CONTACT_PX = 2;
+/**
+ * Clear wall (px) kept at rest between the hero text and a stack card under
+ * it: past the 12px under which textClearanceOpacity starts the text faded.
+ */
+const TEXT_REST_CLEAR_PX = TEXT_CONTACT_PX + 12;
 /** The text starts fading once a card is this close (px), or at rest if nearer. */
 const TEXT_FADE_SPAN_PX = 64;
 
@@ -226,6 +235,13 @@ export default function StudioHero({
   const [viewportMetrics, setViewportMetrics] = useState<HeroViewportMetrics>(
     () => computeHeroViewportMetrics(initialWidth, initialHeight)
   );
+  // Short, wide screens: the headline + offer row shrinks (rarely) when even
+  // lifted to the header it would sit on the stack's rising rear cards.
+  const [heroTextFit, setHeroTextFit] = useState(1);
+  const textMetrics = useMemo(
+    () => scaleHeroTextMetrics(viewportMetrics, heroTextFit),
+    [viewportMetrics, heroTextFit]
+  );
   // Mirrors the per-frame header visibility so StudioHeader alone owns `chrome-paused`
   const [headerPaused, setHeaderPaused] = useState<boolean>(false);
   const [headerTone, setHeaderTone] = useState<StudioHeaderTone>('daylight');
@@ -258,6 +274,15 @@ export default function StudioHero({
   const closingControllerRef = useRef<ClosingContactController | null>(null);
   const lastHandoffRef = useRef<boolean>(false);
   const topBlockWrapperRef = useRef<HTMLDivElement | null>(null);
+  /** Headline + offer row inside the top block */
+  const textRowRef = useRef<HTMLDivElement | null>(null);
+  /** The text row's scale and the layout inputs it was fitted to */
+  const heroTextFitRef = useRef({ fit: 1, inputs: '' });
+  /** Px the text row last rose to clear the stack (kept while fonts catch up) */
+  const textLiftRef = useRef(0);
+  const topBlockHeightRef = useRef('');
+  /** Bumped each time a batch of web fonts finishes loading */
+  const fontGenerationRef = useRef(0);
   const conversionBlockRef = useRef<HTMLDivElement | null>(null);
   const wordmarkContainerRef = useRef<HTMLDivElement | null>(null);
   const wordmarkTextRef = useRef<HTMLParagraphElement | null>(null);
@@ -316,6 +341,8 @@ export default function StudioHero({
 
   const scrollYRef = useRef<number>(0);
   const targetScrollYRef = useRef<number>(0);
+  /** Scroll value of the frame painting the deck right now; null between frames. */
+  const frameScrollYRef = useRef<number | null>(null);
   const scrollTRef = useRef<number>(0);
   const tiltXRef = useRef<number>(0);
   const tiltYRef = useRef<number>(0);
@@ -340,8 +367,10 @@ export default function StudioHero({
   }, []);
 
   const getIsDarkroomSettled = useCallback((): boolean => {
+    // While a frame paints the deck, answer from that frame's scroll value:
+    // reading window.scrollY after the frame's style writes forces a recalc.
     const timeline = mapScrollYToTimeline(
-      getScrollY(),
+      frameScrollYRef.current ?? getScrollY(),
       sectionTopRef.current,
       scrollMetricsRef.current,
       FIELD_NOTE_CARDS.length
@@ -363,13 +392,102 @@ export default function StudioHero({
     if (topBlockWrapperRef.current) {
       const compactCardH = baseLayout.fullH * baseLayout.scale0;
       const carouselTop = viewH / 2 + baseLayout.y0 - compactCardH / 2;
-      const currentScale = computeHeroViewportMetrics(viewW, viewH).stageScale;
+      const metrics = computeHeroViewportMetrics(viewW, viewH);
+      const currentScale = metrics.stageScale;
       const minTopBay = Math.max(64, Math.round(120 * currentScale));
       const availableSpace = Math.max(
         minTopBay,
         carouselTop - headerBottomRef.current
       );
-      topBlockWrapperRef.current.style.height = `${availableSpace.toFixed(1)}px`;
+
+      // Side-by-side layouts: the text row is centred in the wall above the
+      // strip, but the stack's rear cards rise into that wall. On short, wide
+      // screens the row would sit on them or the strip (and fade out), so it
+      // rises toward the header just enough to clear them, and if even that
+      // is not enough it shrinks a little. Sizes with room to spare are left
+      // as they are.
+      let lift = 0;
+      // A shrink is worked out from full size for one set of layout inputs;
+      // when any of them changes it starts again from full size.
+      const fontsReady =
+        typeof document === 'undefined' ||
+        !document.fonts ||
+        document.fonts.status === 'loaded';
+      const fitInputs = `${viewW}|${viewH}|${headerBottomRef.current}|${wordmarkCapHeightRef.current.toFixed(1)}|${fontGenerationRef.current}`;
+      if (heroTextFitRef.current.inputs !== fitInputs) {
+        if (heroTextFitRef.current.fit !== 1) setHeroTextFit(1);
+        heroTextFitRef.current = { fit: 1, inputs: fitInputs };
+      }
+      const rowEl = textRowRef.current;
+      const h1 = rowEl?.querySelector('h1');
+      const offerEl = conversionBlockRef.current;
+      if (!metrics.isPhoneLayout && rowEl && h1 && offerEl) {
+        const expectedPx = scaleHeroTextMetrics(
+          metrics,
+          heroTextFitRef.current.fit
+        ).headlineFontPx;
+        // Until React renders this viewport's type sizes, the row measures
+        // the old ones: keep the last lift and wait for the row to resize.
+        if (Number(rowEl.dataset.headlinePx) !== expectedPx) {
+          lift = textLiftRef.current;
+        } else {
+          const rowRect = rowEl.getBoundingClientRect();
+          // The stage's centre: the wrapper's side padding is symmetric, and
+          // unlike innerWidth it leaves out a classic scrollbar
+          const bayRect = topBlockWrapperRef.current.getBoundingClientRect();
+          const stageCenterX = (bayRect.left + bayRect.right) / 2;
+          const columns = [h1, offerEl].map((el) => {
+            const r = el.getBoundingClientRect();
+            return {
+              left: r.left,
+              right: r.right,
+              bottomInset: rowRect.bottom - r.bottom,
+            };
+          });
+          const rowHeight = rowEl.offsetHeight;
+          const fit = computeHeroTextStackLift(
+            {
+              bayTop: headerBottomRef.current,
+              bayHeight: availableSpace,
+              rowHeight,
+              columns,
+            },
+            [
+              ...computeDepthStackRestBoxes(
+                viewW,
+                viewH,
+                baseLayout,
+                FRONT_CARD_INDEX,
+                stageCenterX
+              ),
+              // The strip's cards, edge to edge across the wall
+              { top: carouselTop, left: 0, right: viewW },
+            ],
+            TEXT_REST_CLEAR_PX,
+            Math.max(4, Math.round(10 * currentScale))
+          );
+          lift = fit.lift;
+          // Fallback-font sizes would shrink it for nothing: lift only until
+          // the real fonts are in.
+          const nextFit = fontsReady
+            ? nextHeroTextFit(heroTextFitRef.current.fit, rowHeight, fit.shortfall)
+            : heroTextFitRef.current.fit;
+          if (nextFit !== heroTextFitRef.current.fit) {
+            heroTextFitRef.current = { fit: nextFit, inputs: fitInputs };
+            setHeroTextFit(nextFit);
+          }
+        }
+      }
+      textLiftRef.current = lift;
+      // The row is centred in the wrapper: trimming its bottom by twice the
+      // lift raises the row by the lift.
+      const height = `${(availableSpace - 2 * lift).toFixed(1)}px`;
+      if (height !== topBlockHeightRef.current) {
+        topBlockHeightRef.current = height;
+        topBlockWrapperRef.current.style.height = height;
+        // The text moved: the next frame must measure its clearance again
+        lastTimelineKeyRef.current = '';
+      }
     }
   }, []);
 
@@ -511,7 +629,7 @@ export default function StudioHero({
       }
 
       // Dusk: the room dims in neutral tones (a little more at the edges)
-      // while the camera eases in and the window light drifts.
+      // while the camera eases in.
       const stackCx = viewW * 0.5;
       const stackCy =
         viewH * 0.5 +
@@ -526,7 +644,6 @@ export default function StudioHero({
           backdropEl.style.transformOrigin = `${stackCx.toFixed(1)}px ${stackCy.toFixed(1)}px`;
           backdropEl.style.transform =
             dusk.roomScale === 1 ? '' : `scale(${dusk.roomScale.toFixed(4)})`;
-          backdropEl.style.setProperty('--dusk', dusk.dusk.toFixed(4));
         }
         const dimEl = duskIrisRef.current;
         if (dimEl) {
@@ -559,13 +676,14 @@ export default function StudioHero({
         }
       }
 
-      // Darkroom floor. The stack's sun shadow turns from warm brown to black
-      // as the room goes dark (8 steps, so the cards repaint only 8 times),
-      // and the front card's floor reflection fades in as the stack lands.
+      // Darkroom floor. The stack's sun shadow turns from the wall's neutral
+      // grey to black as the room goes dark (8 steps, so the cards repaint
+      // only 8 times), and the front card's floor reflection fades in as the
+      // stack lands.
       const stackLayerEl = depthStackLayerRef.current;
       if (stackLayerEl) {
         const shadowMix = Math.round(dusk.blackOpacity * 8) / 8;
-        const shadowRgb = `${Math.round(70 * (1 - shadowMix))} ${Math.round(45 * (1 - shadowMix))} ${Math.round(20 * (1 - shadowMix))}`;
+        const shadowRgb = `${Math.round(74 * (1 - shadowMix))} ${Math.round(71 * (1 - shadowMix))} ${Math.round(67 * (1 - shadowMix))}`;
         const landedT = Math.min(1, Math.max(0, (timeline.heroT - 0.86) / 0.14));
         // At rest in the hero the centre card reflects like its neighbours;
         // that fades out as the strip parts, then back in once it lands.
@@ -717,7 +835,8 @@ export default function StudioHero({
           slotOffset,
           layout.fullW,
           phases.eFly,
-          reducedMotion
+          reducedMotion,
+          isThreeCardStrip ? 3 : 5
         );
         t.opacity *= slotWeight;
         // Cull flanking cards positioned completely outside the horizontal viewport
@@ -921,17 +1040,23 @@ export default function StudioHero({
       // Drive embedded 3D depth-stack cards directly 1:1 on the same animation frame
       const deckController = deckControllerRef.current;
       if (deckController) {
-        if (timeline.isInDarkroom) {
-          deckController.setExternalProgress(timeline.cardProgress);
-          lastInDarkroomRef.current = true;
-        } else if (lastInDarkroomRef.current) {
-          deckController.setExternalProgress(FRONT_CARD_INDEX);
-          lastInDarkroomRef.current = false;
-        } else if (
-          timeline.heroT > 0.04 &&
-          Math.abs(deckController.getTargetProgress() - FRONT_CARD_INDEX) > 0.01
-        ) {
-          deckController.jumpTo(FRONT_CARD_INDEX);
+        frameScrollYRef.current = scrollYRef.current;
+        try {
+          if (timeline.isInDarkroom) {
+            deckController.setExternalProgress(timeline.cardProgress);
+            lastInDarkroomRef.current = true;
+          } else if (lastInDarkroomRef.current) {
+            deckController.setExternalProgress(FRONT_CARD_INDEX);
+            lastInDarkroomRef.current = false;
+          } else if (
+            timeline.heroT > 0.04 &&
+            Math.abs(deckController.getTargetProgress() - FRONT_CARD_INDEX) >
+              0.01
+          ) {
+            deckController.jumpTo(FRONT_CARD_INDEX);
+          }
+        } finally {
+          frameScrollYRef.current = null;
         }
       }
 
@@ -1296,6 +1421,25 @@ export default function StudioHero({
     if (headerRef.current) {
       headerObserver?.observe(headerRef.current);
     }
+    // The text row changes size when React applies new type sizes or the
+    // fonts arrive: fit it to the stack again (its wrapper's height, which
+    // the fit sets, does not resize the row itself).
+    const textRowObserver =
+      typeof ResizeObserver !== 'undefined' && textRowRef.current
+        ? new ResizeObserver(() => {
+            applyStaticStageDimensions();
+            wakeLoop();
+          })
+        : null;
+    if (textRowRef.current) {
+      textRowObserver?.observe(textRowRef.current);
+    }
+    const handleFontsLoaded = () => {
+      fontGenerationRef.current += 1;
+      applyStaticStageDimensions();
+      wakeLoop();
+    };
+    document.fonts?.addEventListener?.('loadingdone', handleFontsLoaded);
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('wheel', handleWheel, { passive: true });
@@ -1320,6 +1464,8 @@ export default function StudioHero({
 
     return () => {
       headerObserver?.disconnect();
+      textRowObserver?.disconnect();
+      document.fonts?.removeEventListener?.('loadingdone', handleFontsLoaded);
       unsubscribeFrames();
       clearDarkroomSnapTimer();
       window.removeEventListener('scroll', handleScroll);
@@ -1365,11 +1511,7 @@ export default function StudioHero({
       <div className="sticky top-0 w-full h-dvh overflow-hidden flex flex-col justify-between [contain:layout_paint]">
         {/* The room and every layer over it below are their own compositor
             layers: scroll only moves, scales and fades them, never repaints. */}
-        <SunlitStudioBackdrop
-          containerRef={backdropContainerRef}
-          layered
-          windowShadows={false}
-        >
+        <SunlitStudioBackdrop containerRef={backdropContainerRef} layered>
           <IdentityScene laptopRef={laptopPieceRef} devicesRef={devicesPieceRef} />
         </SunlitStudioBackdrop>
 
@@ -1464,63 +1606,72 @@ export default function StudioHero({
           <div
             ref={topBlockWrapperRef}
             className={`w-full flex ${
-              viewportMetrics.isPhoneLayout ? 'items-stretch' : 'items-center'
+              textMetrics.isPhoneLayout ? 'items-stretch' : 'items-center'
             }`}
           >
             <div
+              ref={textRowRef}
+              data-headline-px={textMetrics.headlineFontPx}
               className={`w-full flex ${
-                viewportMetrics.isPhoneLayout
+                textMetrics.isPhoneLayout
                   ? 'flex-col items-start justify-evenly'
                   : 'flex-row items-end justify-between'
               }`}
               style={
-                viewportMetrics.isPhoneLayout
+                textMetrics.isPhoneLayout
                   ? // Phones: spread the headline and offer through the wall
                     // between the header and the stack (whose rear cards rise
                     // ~1/4 card above the strip) instead of a centred cluster.
                     { rowGap: '20px', paddingBottom: '28px' }
                   : {
-                      columnGap: `${Math.max(8, Math.round(24 * viewportMetrics.stageScale))}px`,
+                      columnGap: `${Math.max(8, Math.round(24 * textMetrics.stageScale))}px`,
                     }
               }
             >
-              <PerspectiveHeadline3D fontSizePx={viewportMetrics.headlineFontPx} />
+              <PerspectiveHeadline3D fontSizePx={textMetrics.headlineFontPx} />
 
               <div
                 ref={conversionBlockRef}
                 className={`min-w-0 ${
-                  viewportMetrics.isPhoneLayout ? 'flex-none' : 'flex-1'
+                  textMetrics.isPhoneLayout ? 'flex-none' : 'flex-1'
                 } flex flex-col items-start text-left pointer-events-auto`}
                 style={
-                  viewportMetrics.isPhoneLayout
+                  textMetrics.isPhoneLayout
                     ? { maxWidth: '100%' }
                     : {
-                        maxWidth: `${Math.round(486 * viewportMetrics.conversionScale)}px`,
-                        marginRight: `${Math.round(28 * viewportMetrics.stageScale)}px`,
-                        paddingBottom: `${Math.round(7 * viewportMetrics.stageScale)}px`,
+                        maxWidth: `${Math.round(486 * textMetrics.conversionScale)}px`,
+                        marginRight: `${Math.round(28 * textMetrics.stageScale)}px`,
+                        paddingBottom: `${Math.round(7 * textMetrics.stageScale)}px`,
                       }
                 }
               >
                 <p
                   className="font-sans font-light tracking-[0.07em] uppercase text-ink/85 whitespace-nowrap"
-                  style={{ fontSize: `${viewportMetrics.eyebrowFontPx}px` }}
+                  style={{ fontSize: `${textMetrics.eyebrowFontPx}px` }}
                 >
                   {tier1Package.title.toUpperCase()}
                 </p>
                 <p
-                  className="display-hero-mona leading-[0.94] tracking-[-0.035em] -ml-[0.03em] text-ink tabular-nums whitespace-nowrap select-none"
+                  className="hero-price leading-[0.94] text-ink select-none"
                   style={{
-                    fontSize: `${viewportMetrics.priceFontPx}px`,
-                    marginTop: `${Math.max(2, Math.round(6 * viewportMetrics.stageScale))}px`,
+                    fontSize: `${textMetrics.priceFontPx}px`,
+                    marginTop: `${Math.max(2, Math.round(6 * textMetrics.stageScale))}px`,
                   }}
                 >
-                  {tier1Package.priceDisplay}
+                  {tier1Package.priceDisplay.startsWith('$') ? (
+                    <>
+                      <span className="price-currency">$</span>
+                      {tier1Package.priceDisplay.slice(1)}
+                    </>
+                  ) : (
+                    tier1Package.priceDisplay
+                  )}
                 </p>
                 <p
                   className="font-light leading-[1.5] text-ink/85"
                   style={{
-                    fontSize: `${viewportMetrics.bodyFontPx}px`,
-                    marginTop: `${Math.max(3, Math.round(10 * viewportMetrics.stageScale))}px`,
+                    fontSize: `${textMetrics.bodyFontPx}px`,
+                    marginTop: `${Math.max(3, Math.round(10 * textMetrics.stageScale))}px`,
                   }}
                 >
                   Bespoke web design &amp; development, launched fast. Built to
@@ -1529,27 +1680,27 @@ export default function StudioHero({
                 <div
                   className="flex flex-wrap items-center"
                   style={{
-                    marginTop: `${Math.max(5, Math.round(16 * viewportMetrics.stageScale))}px`,
-                    columnGap: `${Math.max(5, Math.round(14 * viewportMetrics.ctaScale))}px`,
-                    rowGap: `${Math.max(4, Math.round(8 * viewportMetrics.conversionScale))}px`,
+                    marginTop: `${Math.max(5, Math.round(16 * textMetrics.stageScale))}px`,
+                    columnGap: `${Math.max(5, Math.round(14 * textMetrics.ctaScale))}px`,
+                    rowGap: `${Math.max(4, Math.round(8 * textMetrics.conversionScale))}px`,
                   }}
                 >
                   <PrismaticActionButton
                     label="Book Launch Special"
                     onClick={() => onNavSelect('PRICES')}
                     icon="arrow-right"
-                    uiScale={viewportMetrics.ctaScale}
-                    labelFontPx={viewportMetrics.ctaFontPx}
+                    uiScale={textMetrics.ctaScale}
+                    labelFontPx={textMetrics.ctaFontPx}
                   />
                   <button
                     type="button"
                     onClick={() => onNavSelect('PRICES')}
                     className="relative py-1 font-sans font-light tracking-[0.03em] text-ink/80 hover:text-ink underline underline-offset-4 decoration-ink/35 hover:decoration-ink whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/45 after:content-[''] after:absolute after:-inset-y-2 after:-inset-x-1"
                     style={{
-                      fontSize: `${viewportMetrics.ctaFontPx}px`,
+                      fontSize: `${textMetrics.ctaFontPx}px`,
                       minHeight: `${Math.max(
-                        viewportMetrics.isPhoneLayout ? 44 : 24,
-                        Math.round(40 * viewportMetrics.ctaScale)
+                        textMetrics.isPhoneLayout ? 44 : 24,
+                        Math.round(40 * textMetrics.ctaScale)
                       )}px`,
                     }}
                   >
@@ -1612,7 +1763,8 @@ export default function StudioHero({
                   offset,
                   initialCardWidth,
                   0,
-                  false
+                  false,
+                  viewportMetrics.heroWingCount
                 );
 
                 if (slot.kind === 'plate') {

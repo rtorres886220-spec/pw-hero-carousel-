@@ -33,12 +33,12 @@ interface CardDomCache {
   front: string;
 }
 
-// Warm sun-cast shadow (same tint as the 3D headline's) so the stack sits in
-// the sunlit room; the hairline ring keeps the edge readable in the darkroom.
+// Sun-cast shadow in the 3D headline's neutral grey so the stack sits in the
+// daylight room; the hairline ring keeps the edge readable in the darkroom.
 // The hero turns the tint to black as the room goes dark (--stack-shadow-rgb):
-// brown at this alpha over black reads as an amber glow, not a shadow.
+// grey at this alpha over black would read as a glow, not a shadow.
 const CARD_SHADOW =
-  'var(--sun-x, 0px) calc(-1px + var(--sun-y, 0px)) 10px rgb(var(--stack-shadow-rgb, 70 45 20) / 0.2), calc(var(--sun-x, 0px) * 2.5) calc(10px + var(--sun-y, 0px) * 2.5) 28px -6px rgb(var(--stack-shadow-rgb, 70 45 20) / 0.34), 0 0 0 1px rgba(255, 255, 255, 0.11)';
+  'var(--sun-x, 0px) calc(-1px + var(--sun-y, 0px)) 10px rgb(var(--stack-shadow-rgb, 74 71 67) / 0.2), calc(var(--sun-x, 0px) * 2.5) calc(10px + var(--sun-y, 0px) * 2.5) 28px -6px rgb(var(--stack-shadow-rgb, 74 71 67) / 0.34), 0 0 0 1px rgba(255, 255, 255, 0.11)';
 
 interface FieldNotesCarouselProps {
   isActive?: boolean;
@@ -99,6 +99,11 @@ function FieldNotesCarousel({
   }, []);
 
   const onRenderFrame = useCallback((progress: number) => {
+    const interactive = isActiveRef.current;
+    // Keyboard and screen-reader access only once the stack is in view;
+    // from the hero the cards would be focusable while hidden. Asked once
+    // per frame, and only if a card is shown.
+    let settled: boolean | null = null;
     for (let i = 0; i < FIELD_NOTE_CARDS.length; i += 1) {
       const cardEl = cardRefs.current[i];
       const scrimEl = scrimRefs.current[i];
@@ -143,10 +148,9 @@ function FieldNotesCarousel({
         continue;
       }
 
-      const interactive = isActiveRef.current;
-      // Keyboard and screen-reader access only once the stack is in view;
-      // from the hero the cards would be focusable while hidden.
-      const settled = getIsDarkroomSettledRef.current?.() ?? true;
+      if (settled === null) {
+        settled = getIsDarkroomSettledRef.current?.() ?? true;
+      }
       // Quantize exit blur to 0.5px steps and skip once card is nearly transparent
       const quantizedBlur =
         t.blurPx > 0.25 && t.opacity > 0.02

@@ -373,8 +373,6 @@ interface DuskTransitionState {
   roomScale: number;
   /** 0..1 strength of the dusk dim (DUSK_DIM_CENTER / DUSK_DIM_EDGE at 1). */
   dim: number;
-  /** 0..1 setting-sun amount: the window light drifts up and lengthens. */
-  dusk: number;
   /** Room brightness kept at the stack (1 = untouched, 0 = black). */
   centerLevel: number;
   /** Room brightness kept at the screen edges. */
@@ -388,8 +386,8 @@ interface DuskTransitionState {
 /**
  * Hero -> darkroom background. Reserved on purpose: the room dims in neutral
  * tones, a touch faster at the edges than at the stack (never brighter than
- * the room itself), while the camera eases in slightly and the window light
- * drifts like a lowering sun. Solid black only finishes the last stretch.
+ * the room itself), while the camera eases in slightly. Solid black only
+ * finishes the last stretch.
  *
  * `tExpand` is the hero phase (0 hero, 1 darkroom).
  */
@@ -403,7 +401,6 @@ export function computeDuskTransition(
     return {
       roomScale: 1,
       dim: 0,
-      dusk: 0,
       centerLevel: 1,
       edgeLevel: 1,
       blackOpacity: e,
@@ -415,7 +412,6 @@ export function computeDuskTransition(
   return {
     roomScale: 1 + 0.06 * smoothstep(0, 1, e),
     dim,
-    dusk: smoothstep(0, 0.8, e),
     centerLevel: 1 - DUSK_DIM_CENTER * dim,
     edgeLevel: 1 - DUSK_DIM_EDGE * dim,
     blackOpacity: smoothstep(0.6, 0.98, e),
@@ -460,6 +456,17 @@ export interface HeroViewportMetrics {
 
 /** Narrowest hero strip card (display px) before the strip drops to 3 cards. */
 export const HERO_MIN_FIT_CARD_W = 170;
+
+/**
+ * Clear wall around the centre stack's front card, as a share of the card
+ * width: it is drawn at 91% of its slot (see computeDepthStackEntryTransform).
+ * In the 5-card strip the +/-1 cards move halfway into that gap, so the gap
+ * by the centre and the gap between the +/-1 and +/-2 cards match, with the
+ * cards at their approved size and the strip's outer edges where they were.
+ */
+export const HERO_CENTRE_GAP_RATIO = (1 - 0.91) / 2;
+/** Clear wall between any two neighbouring cards in the 5-card hero strip. */
+export const HERO_WING_GAP_RATIO = HERO_CENTRE_GAP_RATIO / 2;
 
 /** Below this width the hero stacks and the header wraps to two rows. */
 export const PHONE_LAYOUT_MAX_WIDTH = 600;
@@ -654,12 +661,19 @@ export function computeHeroWingCardTransform(
   offset: number,
   cardWidth: number,
   eFly: number,
-  reducedMotion: boolean
+  reducedMotion: boolean,
+  heroWingCount: 3 | 5 = 5
 ): HeroFlyCardState {
   const absOffset = Math.abs(offset);
   const sign = offset === 0 ? 0 : Math.sign(offset);
   const stepWidth = Math.max(1, cardWidth - 0.5);
-  const baseX = offset * stepWidth;
+  // 5-card strip: the +/-1 cards close half the centre gap, leaving equal
+  // gaps on both sides of them (3-card strips have only the centre gap)
+  const inward =
+    heroWingCount === 5
+      ? HERO_WING_GAP_RATIO * cardWidth * Math.max(0, 1 - Math.abs(absOffset - 1))
+      : 0;
+  const baseX = sign * (absOffset * stepWidth - inward);
   const baseScrim = absOffset < 0.01 ? 0 : Math.min(0.46, absOffset * 0.16);
   const zIndex = Math.max(1, Math.round((8 - absOffset) * 10));
 
@@ -765,6 +779,145 @@ export function computeDepthStackSettledFrame(
   return { targetY, targetScale };
 }
 
+/**
+ * Deck width in px: the deck's CSS width, clamp(280px, 50vw, 560px), or the
+ * full content width (viewport minus 20px margins) on phone layouts.
+ */
+function depthStackDeckWidth(viewportWidth: number): number {
+  return viewportWidth < PHONE_LAYOUT_MAX_WIDTH
+    ? viewportWidth - 40
+    : Math.min(560, Math.max(280, viewportWidth * 0.5));
+}
+
+/** A depth-stack card's box on screen. */
+export interface StackCardBox {
+  top: number;
+  left: number;
+  right: number;
+}
+
+/**
+ * Screen boxes of the depth stack's cards at rest (page not yet scrolled),
+ * front card first: the front card stands on the strip's bottom edge in the
+ * centre bay and `rearCount` cards rise behind it (only those still drawn).
+ * Same framing as computeDepthStackEntryTransform at eStackSettle 0, where
+ * the deck's perspective compensation cancels out on screen. `centerX` is
+ * the stage's centre (half the viewport less any classic scrollbar).
+ */
+export function computeDepthStackRestBoxes(
+  viewportWidth: number,
+  viewportHeight: number,
+  layout: Pick<HeroStageLayout, 'fullW' | 'scale0' | 'y0'>,
+  rearCount: number,
+  centerX = viewportWidth / 2
+): StackCardBox[] {
+  const deckW = depthStackDeckWidth(viewportWidth);
+  const deckH = (deckW * 9) / 16;
+  const visualScale = (layout.fullW * layout.scale0 * 0.91) / deckW;
+  // The front card's bottom edge: the strip's, as the entry transform frames it
+  const stripBottom =
+    viewportHeight / 2 + layout.y0 + ((layout.fullW * 9) / 16) * layout.scale0 / 2;
+  const frontTop = stripBottom - deckH * visualScale;
+  const boxes: StackCardBox[] = [];
+  for (let d = 0; d <= rearCount; d += 1) {
+    const card = computeCardTransform(0, d);
+    // Same cut-off as the hero's text clearance check
+    if (!card.visible || card.opacity <= 0.02) break;
+    // Cards scale from their top edge (origin-top), centred in the deck
+    const halfW = (deckW * card.scale * visualScale) / 2;
+    boxes.push({
+      top: frontTop + card.translateY * visualScale,
+      left: centerX - halfW,
+      right: centerX + halfW,
+    });
+  }
+  return boxes;
+}
+
+/** The hero's headline + offer row, as laid out in its bay. */
+export interface HeroTextRowMeasure {
+  /** Top of the bay the row is centred in (the header's bottom edge). */
+  bayTop: number;
+  bayHeight: number;
+  rowHeight: number;
+  /** Each column's horizontal extent and its bottom's rise above the row's bottom. */
+  columns: readonly { left: number; right: number; bottomInset: number }[];
+}
+
+/**
+ * How far the hero text row must rise above its centred spot so every
+ * column clears the resting stack card below it by `clearancePx`, never
+ * closer than `minHeaderGapPx` to the header. `shortfall` is what is still
+ * missing once the row is as high as it may go (0 when it clears).
+ */
+export function computeHeroTextStackLift(
+  row: HeroTextRowMeasure,
+  stack: readonly StackCardBox[],
+  clearancePx: number,
+  minHeaderGapPx: number
+): { lift: number; shortfall: number } {
+  const centredBottom = row.bayTop + row.bayHeight / 2 + row.rowHeight / 2;
+  let maxBottom = Infinity;
+  for (const col of row.columns) {
+    for (const card of stack) {
+      if (Math.min(col.right, card.right) - Math.max(col.left, card.left) <= 0) {
+        continue;
+      }
+      maxBottom = Math.min(maxBottom, card.top - clearancePx + col.bottomInset);
+    }
+  }
+  const needed = Math.max(0, centredBottom - maxBottom);
+  if (needed === 0) return { lift: 0, shortfall: 0 };
+  const maxLift = Math.max(
+    0,
+    centredBottom - row.rowHeight - (row.bayTop + minHeaderGapPx)
+  );
+  const lift = Math.min(needed, maxLift);
+  return { lift, shortfall: needed - lift };
+}
+
+/** Smallest share the hero text is ever scaled to so it clears the stack. */
+export const HERO_TEXT_MIN_FIT = 0.72;
+
+/**
+ * The hero metrics with the headline + offer row scaled by `fit` (type,
+ * spacing and buttons alike); the header, margins and wordmark keep theirs.
+ */
+export function scaleHeroTextMetrics(
+  metrics: HeroViewportMetrics,
+  fit: number
+): HeroViewportMetrics {
+  if (fit === 1) return metrics;
+  const s = (v: number) => Math.round(v * fit * 1000) / 1000;
+  return {
+    ...metrics,
+    stageScale: s(metrics.stageScale),
+    conversionScale: s(metrics.conversionScale),
+    ctaScale: s(metrics.ctaScale),
+    headlineFontPx: s(metrics.headlineFontPx),
+    priceFontPx: s(metrics.priceFontPx),
+    eyebrowFontPx: s(metrics.eyebrowFontPx),
+    bodyFontPx: s(metrics.bodyFontPx),
+    ctaFontPx: s(metrics.ctaFontPx),
+  };
+}
+
+/**
+ * Next scale for the hero text row when it still runs `shortfall` px into the
+ * stack's clearance at its highest spot: shrinking the row by that much
+ * frees the same room (it stays centred, so it gains half above and half
+ * below). Only ever shrinks; reset to 1 when the viewport changes.
+ */
+export function nextHeroTextFit(
+  currentFit: number,
+  rowHeight: number,
+  shortfall: number
+): number {
+  if (shortfall <= 0.5 || rowHeight <= 0) return currentFit;
+  const next = (currentFit * (rowHeight - shortfall - 1)) / rowHeight;
+  return Math.max(HERO_TEXT_MIN_FIT, Math.round(next * 1000) / 1000);
+}
+
 /** Gap between the settled front card and the project name under it. */
 const DEPTH_STACK_CAPTION_GAP_PX = 26;
 
@@ -779,10 +932,7 @@ export function computeDepthStackCaptionTop(
   bandTop: number,
   bandBottom: number
 ): number {
-  const deckW =
-    viewportWidth < PHONE_LAYOUT_MAX_WIDTH
-      ? viewportWidth - 40
-      : Math.min(560, Math.max(280, viewportWidth * 0.5));
+  const deckW = depthStackDeckWidth(viewportWidth);
   const deckH = (deckW * 9) / 16;
   const { targetY, targetScale } = computeDepthStackSettledFrame(
     viewportHeight,
@@ -804,12 +954,7 @@ export function computeDepthStackEntryTransform(
   fit?: { viewportHeight: number; bandTop: number; bandBottom: number }
 ): DepthStackEntryState {
   const perspectivePx = 1400;
-  // Matches the deck's CSS width: clamp(280px, 50vw, 560px), or the full
-  // content width (viewport minus 20px margins) on phone layouts.
-  const deckW =
-    viewportWidth < PHONE_LAYOUT_MAX_WIDTH
-      ? viewportWidth - 40
-      : Math.min(560, Math.max(280, viewportWidth * 0.5));
+  const deckW = depthStackDeckWidth(viewportWidth);
   const deckH = (deckW * 9) / 16;
   const heroDisplaySize = heroFullW * heroCurrentScale;
   const heroDisplayH = ((heroFullW * 9) / 16) * heroCurrentScale;

@@ -16,7 +16,8 @@
 - UNPROVEN: Safari and Firefox (`background-clip: text` steel, `cqw` units, CSS filter and multiply over the WebGL torus); real phones and GPUs (all shots used SwiftShader); cost of the filtered full-screen torus on low-end phones.
 - FAKE: the "Hearth" bakery on the tier screens is a made-up placeholder client (noted in `scripts/hero-scene/tiers.js` and its README).
 - Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md).
-- Next: owner checks it on real screens; open a PR when asked.
+- PR: https://github.com/rtorres886220-spec/pw-hero-carousel-/pull/33 (opened from the Claude Code UI), into `main`.
+- Next: owner checks the preview on real screens (Safari and a phone), then merges PR #33 or asks for changes.
 
 ## Round 35: identity scene replaces the window shadows on the home hero (branch claude/amazing-fermat-bfvftm)
 - Built from the approved "Devices" concept (with ledges). Two pieces on the hero wall: a laptop with a PW box on a short white ledge (right of "WEB", above "DESIGN &"), and a tablet, phone, card and pen on a second ledge that runs off the right edge (right of "LAUNCH SPECIAL $150", above the offer text). All three screens show one brand-guidelines page laid out for desktop, tablet and phone. The French-window shadow layers are gone from the hero only; the case-study drawer keeps them.

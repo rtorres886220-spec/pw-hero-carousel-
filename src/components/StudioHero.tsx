@@ -717,7 +717,8 @@ export default function StudioHero({
           slotOffset,
           layout.fullW,
           phases.eFly,
-          reducedMotion
+          reducedMotion,
+          isThreeCardStrip ? 3 : 5
         );
         t.opacity *= slotWeight;
         // Cull flanking cards positioned completely outside the horizontal viewport
@@ -1612,7 +1613,8 @@ export default function StudioHero({
                   offset,
                   initialCardWidth,
                   0,
-                  false
+                  false,
+                  viewportMetrics.heroWingCount
                 );
 
                 if (slot.kind === 'plate') {

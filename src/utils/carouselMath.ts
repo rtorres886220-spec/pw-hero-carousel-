@@ -461,6 +461,17 @@ export interface HeroViewportMetrics {
 /** Narrowest hero strip card (display px) before the strip drops to 3 cards. */
 export const HERO_MIN_FIT_CARD_W = 170;
 
+/**
+ * Clear wall around the centre stack's front card, as a share of the card
+ * width: it is drawn at 91% of its slot (see computeDepthStackEntryTransform).
+ * In the 5-card strip the +/-1 cards move halfway into that gap, so the gap
+ * by the centre and the gap between the +/-1 and +/-2 cards match, with the
+ * cards at their approved size and the strip's outer edges where they were.
+ */
+export const HERO_CENTRE_GAP_RATIO = (1 - 0.91) / 2;
+/** Clear wall between any two neighbouring cards in the 5-card hero strip. */
+export const HERO_WING_GAP_RATIO = HERO_CENTRE_GAP_RATIO / 2;
+
 /** Below this width the hero stacks and the header wraps to two rows. */
 export const PHONE_LAYOUT_MAX_WIDTH = 600;
 /** Smallest header/nav text size, so links stay readable on small screens. */
@@ -654,12 +665,19 @@ export function computeHeroWingCardTransform(
   offset: number,
   cardWidth: number,
   eFly: number,
-  reducedMotion: boolean
+  reducedMotion: boolean,
+  heroWingCount: 3 | 5 = 5
 ): HeroFlyCardState {
   const absOffset = Math.abs(offset);
   const sign = offset === 0 ? 0 : Math.sign(offset);
   const stepWidth = Math.max(1, cardWidth - 0.5);
-  const baseX = offset * stepWidth;
+  // 5-card strip: the +/-1 cards close half the centre gap, leaving equal
+  // gaps on both sides of them (3-card strips have only the centre gap)
+  const inward =
+    heroWingCount === 5
+      ? HERO_WING_GAP_RATIO * cardWidth * Math.max(0, 1 - Math.abs(absOffset - 1))
+      : 0;
+  const baseX = sign * (absOffset * stepWidth - inward);
   const baseScrim = absOffset < 0.01 ? 0 : Math.min(0.46, absOffset * 0.16);
   const zIndex = Math.max(1, Math.round((8 - absOffset) * 10));
 

@@ -28,6 +28,7 @@ import {
   resolveDarkroomSnapStep,
   isHeroWingSlotShown,
   HERO_MIN_FIT_CARD_W,
+  HERO_WING_GAP_RATIO,
   mapCardIndexToScrollY,
   mapScrollYToTimeline,
   normalizeWheelDelta,
@@ -246,15 +247,15 @@ test('unified native scroll timeline maps the hero transition and every card con
   assert.ok(Math.abs(halfway.endT - 0.5) < 1e-9);
 });
 
-test('computeHeroWingCardTransform places flanking square cards flush edge-to-edge at rest', () => {
-  const right = computeHeroWingCardTransform(1, 400, 0, false);
+test('computeHeroWingCardTransform places the 3-card strip flush with its slots at rest', () => {
+  const right = computeHeroWingCardTransform(1, 400, 0, false, 3);
   assert.equal(right.visible, true);
   assert.equal(right.translateX, 399.5);
   assert.equal(right.scale, 1);
   assert.equal(right.opacity, 1);
   assert.ok(right.scrimAlpha > 0);
 
-  const left = computeHeroWingCardTransform(-1, 400, 0, false);
+  const left = computeHeroWingCardTransform(-1, 400, 0, false, 3);
   assert.equal(left.visible, true);
   assert.equal(left.translateX, -399.5);
   assert.equal(left.scale, 1);
@@ -262,6 +263,26 @@ test('computeHeroWingCardTransform places flanking square cards flush edge-to-ed
   const parted = computeHeroWingCardTransform(1, 400, 1, false);
   assert.equal(parted.visible, false);
   assert.equal(parted.pointerEvents, 'none');
+});
+
+test('computeHeroWingCardTransform keeps equal gaps between every pair of cards in the 5-card strip', () => {
+  const W = 400;
+  const gap = HERO_WING_GAP_RATIO * W;
+  // The centre stack's front card is 91% of its slot, centred on 0
+  const centreRight = (W * 0.91) / 2;
+  const one = computeHeroWingCardTransform(1, W, 0, false, 5);
+  const two = computeHeroWingCardTransform(2, W, 0, false, 5);
+  const oneLeft = one.translateX - W / 2;
+  const oneRight = one.translateX + W / 2;
+  const twoLeft = two.translateX - W / 2;
+  assert.ok(gap > 8, `gap only ${gap}`);
+  assert.ok(Math.abs(oneLeft - centreRight - gap) < 0.6, `centre gap ${oneLeft - centreRight}`);
+  assert.ok(Math.abs(twoLeft - oneRight - gap) < 0.6, `wing gap ${twoLeft - oneRight}`);
+  // Outer cards stay put, so the strip keeps its width and card size
+  assert.equal(two.translateX, 2 * (W - 0.5));
+  assert.equal(computeHeroWingCardTransform(-1, W, 0, false, 5).translateX, -one.translateX);
+  // 3-card strips are unchanged
+  assert.equal(computeHeroWingCardTransform(1, W, 0, false, 3).translateX, W - 0.5);
 });
 
 test('computeDepthStackEntryTransform settles cleanly to full scale at targetY', () => {

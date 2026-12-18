@@ -1,3 +1,15 @@
+## Round 37: wall removed from the four hero strip side cards, with gaps between them (branch claude/epic-fermat-x4a1k0)
+- Owner asked for the wall behind the four side cards (PromptWorks Studio, Terra Studio, Aura Studio, OC Detailing) to go, so each shows only the website. Approved from preview screenshots, with gaps between cards ("Apply with gap").
+- Images: the wall was part of the four images. `public/assets/work/{promptworks-flagship,terra-studio,aura-studio,oc-detailing}.webp` are now cropped to the website panel and fitted to 16:9 by a 2-3% horizontal squeeze (a strict 16:9 crop clipped the "AURA STUDIO" and "OC DETAILING" edges). New sizes: 1769x995, 1769x995, 1040x585, 1047x589. The PromptWorks and Terra images are also the case-study drawer images, which now show only the website too.
+- Gaps: `computeHeroWingCardTransform` (src/utils/carouselMath.ts) takes the strip's card count. In the 5-card strip the +/-1 cards move half the centre gap inward (`HERO_WING_GAP_RATIO` = 2.25% of card width), so every gap matches: 6px at 1440x900, 5px at 1024x768, 8px at 1920x1080. Card size and the strip's outer edges are unchanged. 3-card strips (phones, tablets) are unchanged. StudioHero passes the count at both call sites.
+- First try widened the strip and shrank the cards 2%; the e2e lock "hero strip cards keep their approved size at rest" (owner's call 2026-12-12) failed, so it was replaced by the version above.
+- PROVEN (npm, local): `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 49 pass 0 fail (1 new: equal gaps in the 5-card strip; the old flush test now covers the 3-card strip); `npm run test:e2e` 26 pass 0 fail, exit 0.
+- PROVEN (Playwright, Chromium, dev server): card face rects at rest at 1440x900, 1920x1080, 1280x720, 1024x768 and 390x844: all bottoms equal, strip inside its 14px margin, neighbour gaps as above. Screenshots at rest, mid-scroll (cards part as before) and the case-study drawer checked by eye.
+- UNPROVEN: Safari and Firefox; real phones; the owner's own screens.
+- Left as is: window-light streaks painted on the PromptWorks and Aura websites themselves (part of the site image, not the wall).
+- Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md). Touched no lock; kept the e2e card-size lock.
+- Next: owner checks the strip on real screens.
+
 ## Round 36: Prices page on the daylight wall, with a 3D scene per tier (branch claude/zen-carson-3g0xdc, not merged)
 - Owner rejected the first Round 36 build (night-steel title and one glass price ledger, commit 5a5c40a) as cheap and plastic, then Bodoni price figures and a Bodoni title in screenshot rounds. Approved from screenshots: the hero's daylight wall, the hero headline's satin steel for the title, Geist 200 figures, three open columns, and a 3D scene above each tier ("Build with scenes").
 - Wall: the hero wall's gradients; the 4D torus is kept, turned into faint graphite lines (inverted, toned, multiplied) at opacity 0.3 so the scenes stay clear (`PricesBackdrop.tsx`, `.prices-wall`, `.prices-torus`).

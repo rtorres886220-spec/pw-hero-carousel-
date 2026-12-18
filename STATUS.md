@@ -1,3 +1,15 @@
+## Round 36: Prices page title, price numbers and tier layout redesigned (branch claude/zen-carson-3g0xdc, not merged)
+- Owner: next to the upgraded hero, the prices page's tier boxes and price numbers looked bad and "STUDIO PRICES" looked like a toy; fonts and the 4D torus backdrop stay. Screenshots were shown for review before any merge.
+- Title: one line ("STUDIO" / "PRICES" stack on phones) in "night steel", the hero headline's layered build (extrude, rim, face) lit for black: satin nickel face, cool top-left rim, sides falling to black. No grain, no blur. Replaces the chrome `.gloss-type` (hard line at 52%) and the stepped second line.
+- Tiers: one glass plate with a row per tier (name, price, note | description, button | feature list), cut lines between rows; the featured tier's row is lit slightly brighter. Replaces the three `.glass-panel` cards. The plate is nearly clear, so more of the torus shows.
+- Prices: the same steel, a small raised `$`, tabular figures; "BY QUOTE" on two lines.
+- Files: `src/components/PricesPage.tsx`, `src/index.css` (prices block; `.glass-panel`, `.gloss-type` removed, used nowhere else). Wording unchanged.
+- PROVEN (npm, local): `npm run typecheck` exit 0; `npm run lint` exit 0; `npm test` 48 pass 0 fail; `npm run test:e2e -- --trace off` 26 pass 0 fail exit 0.
+- PROVEN (Playwright, Chromium, 1920x1080, 1440x900, 1280x720, 1024x768, 768x1024, 390x844, 360x740): no element spills past the plate, no sideways scroll; whole page fits one screen at 1024-1920 (scroll height = viewport at 1440x900 and 1920x1080).
+- UNPROVEN: Safari and Firefox (backdrop-filter, background-clip text); real phones; how the torus looks behind the plate on a real GPU (shots used SwiftShader); bun install/CI on this commit (local runs used npm).
+- Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md).
+- Next: owner approves or asks for changes; then open a PR.
+
 ## Round 35: identity scene replaces the window shadows on the home hero (branch claude/amazing-fermat-bfvftm)
 - Built from the approved "Devices" concept (with ledges). Two pieces on the hero wall: a laptop with a PW box on a short white ledge (right of "WEB", above "DESIGN &"), and a tablet, phone, card and pen on a second ledge that runs off the right edge (right of "LAUNCH SPECIAL $150", above the offer text). All three screens show one brand-guidelines page laid out for desktop, tablet and phone. The French-window shadow layers are gone from the hero only; the case-study drawer keeps them.
 - How it fits every size: `src/utils/identityScene.ts` (pure placement math) + `src/hooks/useIdentityScenePlacement.ts` (measures the header, headline lines and offer at rest, re-runs on resize, layout and font changes). Each piece keeps its approved spot and distances at 1440x900, scales with the type, keeps at least 20px clear beside and 16px under the text at smaller sizes, and hides below 0.4x. Phones show only the devices piece (beside $150). On scroll the scene fades out with the hero text, so the rising card stack never passes over it.

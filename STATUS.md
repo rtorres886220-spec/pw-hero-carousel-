@@ -11,7 +11,9 @@
 - PROVEN (renders): the repo renderer reproduces the approved prototype's three tier renders exactly (max pixel difference 0). After the `lib.js` change, re-rendering the hero scene gives the committed `src/assets/hero/*.webp` byte for byte (4 files).
 - PROVEN (Playwright, Chromium with SwiftShader, 360x780, 390x844, 768x1024, 1024x768, 1280x800, 1440x900, 1920x1080): no sideways scroll; at 900px and wider the three scenes have the same width and top; every scene stays inside its column; all images load; no console errors. Scroll height: 1052 at 1024x768, 1076 at 1280x800, 1118 at 1440x900, 1197 at 1920x1080. The page now scrolls on laptops; the buttons sit below the first screen.
 - PROVEN (build output): the tier images are about 16 + 31 + 22 kB at 1.5x and 37 + 64 + 50 kB at 3x.
-- UNPROVEN: Safari and Firefox (`background-clip: text` steel, `cqw` units, CSS filter and multiply over the WebGL torus); real phones and GPUs (all shots used SwiftShader); CI on this commit; cost of the filtered full-screen torus on low-end phones.
+- PROVEN (CI, commit 1a7f6b0): GitHub Actions `CI` / `check` success (https://github.com/rtorres886220-spec/pw-hero-carousel-/actions/runs/50243814156); Cloudflare Pages check success. Previews: https://5c039e02.pw-hero-carousel.pages.dev and https://claude-zen-carson-3g0xdc.pw-hero-carousel.pages.dev.
+- BLOCKED: opening the Cloudflare preview from this session (the network policy refuses the pages.dev host); open it from any browser or phone.
+- UNPROVEN: Safari and Firefox (`background-clip: text` steel, `cqw` units, CSS filter and multiply over the WebGL torus); real phones and GPUs (all shots used SwiftShader); cost of the filtered full-screen torus on low-end phones.
 - FAKE: the "Hearth" bakery on the tier screens is a made-up placeholder client (noted in `scripts/hero-scene/tiers.js` and its README).
 - Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md).
 - Next: owner checks it on real screens; open a PR when asked.

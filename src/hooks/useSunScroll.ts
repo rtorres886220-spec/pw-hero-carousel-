@@ -15,11 +15,10 @@ import {
 const ROOT_SUN_STEPS = 16;
 
 /**
- * Drives `--sun` from 0 (top of page) to 1 (bottom of page) via
- * requestAnimationFrame. The window-shadow layers (`.sun-layer`) get the exact
- * value on themselves every frame; `:root` gets it in coarse steps so the page
- * is not restyled on every scroll frame. Freezes `--sun` at 0 when
- * `prefers-reduced-motion: reduce` is active.
+ * Drives `--sun` on `:root` from 0 (top of page) to 1 (bottom of page) via
+ * requestAnimationFrame, in coarse steps so the page is not restyled on every
+ * scroll frame. Freezes `--sun` at 0 when `prefers-reduced-motion: reduce` is
+ * active.
  */
 export function useSunScroll(syncKey?: string): void {
   useEffect(() => {
@@ -32,20 +31,10 @@ export function useSunScroll(syncKey?: string): void {
     let reducedMotion = Boolean(motionQuery?.matches);
     let maxScroll = 0;
     let rafId: number | null = null;
-    let lastSunStr = '';
     let lastRootSunStr = '';
-    // Live collection: backdrops that mount later are picked up on their own.
-    const sunLayers = document.getElementsByClassName('sun-layer');
 
     const writeSun = (value: number) => {
       const clamped = clamp01(value);
-      const nextStr = clamped === 0 ? '0' : clamped === 1 ? '1' : clamped.toFixed(4);
-      if (nextStr !== lastSunStr) {
-        lastSunStr = nextStr;
-        for (let i = 0; i < sunLayers.length; i += 1) {
-          (sunLayers[i] as HTMLElement).style.setProperty('--sun', nextStr);
-        }
-      }
       const rootStr = String(
         Math.round(clamped * ROOT_SUN_STEPS) / ROOT_SUN_STEPS
       );
@@ -67,18 +56,26 @@ export function useSunScroll(syncKey?: string): void {
       writeSun(scrollY / maxScroll);
     };
 
-    const scheduleSync = () => {
+    // Position read in the scroll event, where layout is still clean; read
+    // in the frame after the hero has written its styles it would force a
+    // style and layout pass.
+    let pendingY: number | null = null;
+
+    const scheduleSync = (y: number | null = null) => {
+      pendingY = y;
       if (rafId !== null) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = null;
-        syncAtScrollY(getScrollY());
+        const nextY = pendingY ?? getScrollY();
+        pendingY = null;
+        syncAtScrollY(nextY);
       });
     };
 
     const handleNativeScroll = () => {
       // During a glide the frame subscription below already wrote this value.
       if (isSmoothScrolling()) return;
-      scheduleSync();
+      scheduleSync(window.scrollY);
     };
 
     const handleResize = () => {

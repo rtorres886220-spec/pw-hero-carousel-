@@ -41,7 +41,7 @@ export default function NavPreviewModal({
             exit={{ opacity: 0, y: 10, scale: 0.985 }}
             transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain bg-daylight text-ink p-7 md:p-9 rounded-none shadow-2xl border border-ink/15 focus:outline-none"
+            className="w-full max-w-[480px] max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain paper-sheet text-ink p-7 md:p-9 rounded-none focus:outline-none"
           >
             <div className="flex items-center justify-between pb-3 border-b border-ink/12">
               <span className="font-sans text-[11px] font-light tracking-[0.06em] uppercase text-ink/75">

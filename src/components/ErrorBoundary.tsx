@@ -33,12 +33,12 @@ export default class ErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-dvh w-full bg-daylight text-ink font-sans flex items-center justify-center px-6">
+        <div className="min-h-dvh w-full bg-daylight backdrop-paper-keylight text-ink font-sans flex items-center justify-center px-6">
           <div className="max-w-md w-full text-center space-y-4">
             <div className="flex justify-center text-ink">
               <PromptWorksSignature className="h-[28px] w-auto" />
             </div>
-            <h1 className="text-[22px] font-extralight tracking-[-0.02em]">
+            <h1 className="display-hero-mona text-[23px] leading-[1.25] tracking-[-0.025em]">
               Something interrupted the showcase.
             </h1>
             <p className="text-[14px] font-light leading-[1.6] text-ink/75">

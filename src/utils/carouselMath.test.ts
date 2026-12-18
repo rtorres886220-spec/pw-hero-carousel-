@@ -10,7 +10,12 @@ import {
   clampProgress,
   computeCardTransform,
   computeDepthStackEntryTransform,
+  computeDepthStackRestBoxes,
   computeDepthStackSettledFrame,
+  computeHeroTextStackLift,
+  HERO_TEXT_MIN_FIT,
+  nextHeroTextFit,
+  scaleHeroTextMetrics,
   PHONE_LAYOUT_MAX_WIDTH,
   computeDuskTransition,
   computeHeroStageLayout,
@@ -568,4 +573,124 @@ test('computeDuskTransition dims in neutral tones, never brightens the stack, en
   assert.equal(reduced.roomScale, 1);
   assert.equal(reduced.edgeLevel, 1);
   assert.equal(reduced.blackOpacity, 0.5);
+});
+
+test('computeDepthStackRestBoxes matches the resting stack the entry transform draws', () => {
+  for (const [viewW, viewH, capH] of [
+    [1440, 900, 88],
+    [667, 375, 30],
+    [640, 320, 26],
+  ]) {
+    const layout = computeHeroStageLayout(viewW, viewH, 0, capH);
+    // Reduced motion: the entry transform reports the visual framing directly
+    const entry = computeDepthStackEntryTransform(
+      viewW,
+      layout.fullW,
+      layout.currentScale,
+      layout.currentY,
+      0,
+      true
+    );
+    const deckW = Math.min(560, Math.max(280, viewW * 0.5));
+    const deckH = (deckW * 9) / 16;
+    const boxes = computeDepthStackRestBoxes(viewW, viewH, layout, 8);
+    const [front] = boxes;
+    const frontTop = viewH / 2 + entry.translateY - (deckH * entry.scale) / 2;
+    assert.ok(Math.abs(front.top - frontTop) < 1e-6);
+    assert.ok(Math.abs(front.right - front.left - deckW * entry.scale) < 1e-6);
+    assert.ok(Math.abs((front.left + front.right) / 2 - viewW / 2) < 1e-6);
+    // Front card plus the six rear cards still drawn (the 7th is faded out)
+    assert.equal(boxes.length, 7);
+    for (let i = 1; i < boxes.length; i += 1) {
+      assert.ok(boxes[i].top < boxes[i - 1].top, 'each rear card rises higher');
+      assert.ok(
+        boxes[i].right - boxes[i].left < boxes[i - 1].right - boxes[i - 1].left,
+        'and is narrower'
+      );
+    }
+  }
+  // Fewer cards behind the front: only those are returned
+  const layout = computeHeroStageLayout(1440, 900, 0, 88);
+  assert.equal(computeDepthStackRestBoxes(1440, 900, layout, 2).length, 3);
+});
+
+test('computeHeroTextStackLift lifts only what clears the stack, within the header gap', () => {
+  const stack = [
+    { top: 300, left: 400, right: 600 }, // front card
+    { top: 240, left: 440, right: 560 }, // rear card, higher and narrower
+  ];
+  const row = (bayHeight: number, columns: { left: number; right: number; bottomInset: number }[]) => ({
+    bayTop: 50,
+    bayHeight,
+    rowHeight: 100,
+    columns,
+  });
+  // Bay 50-350, row centred at 150-250: its column over the rear card
+  // (top 240) needs 10px + 14px clearance
+  assert.deepEqual(
+    computeHeroTextStackLift(row(300, [{ left: 100, right: 450, bottomInset: 0 }]), stack, 14, 4),
+    { lift: 24, shortfall: 0 }
+  );
+  // A column that only reaches the front card is clear of the rear one
+  assert.deepEqual(
+    computeHeroTextStackLift(row(300, [{ left: 100, right: 420, bottomInset: 0 }]), stack, 14, 4),
+    { lift: 0, shortfall: 0 }
+  );
+  // A column whose own bottom sits higher in the row needs less
+  assert.deepEqual(
+    computeHeroTextStackLift(row(300, [{ left: 100, right: 450, bottomInset: 20 }]), stack, 14, 4),
+    { lift: 4, shortfall: 0 }
+  );
+  // Nothing below the text: left alone
+  assert.deepEqual(
+    computeHeroTextStackLift(row(300, [{ left: 0, right: 200, bottomInset: 0 }]), stack, 14, 4),
+    { lift: 0, shortfall: 0 }
+  );
+  // Short bay (50-260, row centred at 105-205) over a card at 160: the row
+  // needs to rise 59px but can rise only 51 (to 54-154, 4px under the
+  // header), 8px short
+  const tight = computeHeroTextStackLift(
+    row(210, [{ left: 100, right: 450, bottomInset: 0 }]),
+    [{ top: 160, left: 440, right: 560 }],
+    14,
+    4
+  );
+  assert.equal(tight.lift, 51);
+  assert.equal(tight.shortfall, 8);
+});
+
+test('nextHeroTextFit shrinks the text row by its shortfall, never below the floor', () => {
+  assert.equal(nextHeroTextFit(1, 100, 0), 1);
+  assert.equal(nextHeroTextFit(1, 100, 0.4), 1);
+  assert.equal(nextHeroTextFit(1, 100, 9), 0.9);
+  assert.equal(nextHeroTextFit(0.9, 90, 9), 0.8);
+  assert.equal(nextHeroTextFit(1, 100, 80), HERO_TEXT_MIN_FIT);
+});
+
+test('scaleHeroTextMetrics scales the headline and offer only', () => {
+  const metrics = computeHeroViewportMetrics(640, 340);
+  assert.equal(scaleHeroTextMetrics(metrics, 1), metrics);
+  const fitted = scaleHeroTextMetrics(metrics, 0.9);
+  for (const key of [
+    'headlineFontPx',
+    'priceFontPx',
+    'eyebrowFontPx',
+    'bodyFontPx',
+    'ctaFontPx',
+    'ctaScale',
+    'stageScale',
+    'conversionScale',
+  ] as const) {
+    assert.ok(Math.abs(fitted[key] - metrics[key] * 0.9) < 0.001, key);
+  }
+  for (const key of [
+    'marginX',
+    'headerScale',
+    'watermarkFontPx',
+    'watermarkCapHeightPx',
+    'heroWingCount',
+    'isPhoneLayout',
+  ] as const) {
+    assert.equal(fitted[key], metrics[key], key);
+  }
 });

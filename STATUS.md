@@ -33,7 +33,11 @@
 - Not fixed (pre-existing): at 568x320 (iPhone SE first generation held sideways) the hero uses the stacked phone layout, so the offer runs below the screen. The phone layout is chosen by width in several places (CSS deck width included); left for an owner call.
 - FAKE: none.
 - Locks: not loaded (no DECISIONS.md / DESIGN_SPEC.md). Kept the e2e locks (card sizes, hero hierarchy).
-- Next: owner reviews the PR preview on a laptop and a phone (popups, drawer, "$150", a phone held sideways), then merges or asks for changes.
+- PR: https://github.com/rtorres886220-spec/pw-hero-carousel-/pull/34 into `main` (also carries Round 37's commit ca4482c).
+- PROVEN (commit 1a9566d): Cloudflare Pages check "Deploy successful!"; previews https://aee4ef7a.pw-hero-carousel.pages.dev and https://claude-epic-fermat-x4a1k0.pw-hero-carousel.pages.dev.
+- UNPROVEN: GitHub Actions `CI` / `check` for 1a9566d was still running when this was written.
+- BLOCKED: opening the pages.dev previews from this session (the network policy does not allow that host); open them from any browser or phone.
+- Next: owner reviews the preview on a laptop and a phone (popups, drawer, "$150", a phone held sideways), then merges PR #34 or asks for changes.
 
 ## Round 37: wall removed from the four hero strip side cards, with gaps between them (branch claude/epic-fermat-x4a1k0)
 - Owner asked for the wall behind the four side cards (PromptWorks Studio, Terra Studio, Aura Studio, OC Detailing) to go, so each shows only the website. Approved from preview screenshots, with gaps between cards ("Apply with gap").

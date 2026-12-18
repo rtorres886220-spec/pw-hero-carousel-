@@ -1,0 +1,8 @@
+{
+  "name": "hero-scene-renderer",
+  "private": true,
+  "description": "Offline renderer for the home hero identity scene (not part of the site build).",
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

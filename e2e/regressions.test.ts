@@ -477,50 +477,16 @@ test('every project card in the carousel opens its own case study', async () => 
   await page.context().close();
 });
 
-test('single-light-source --sun drives window parallax, headline/card shadows, reduced-motion freeze, and keeps $150 clear of shadow bars', async () => {
+test('single-light-source --sun drives headline/card shadows and freezes under reduced motion; the hero wall has no window shadow layers', async () => {
   const page = await openPage(DESKTOP);
   await page.evaluate(() => document.fonts?.ready);
   await waitForScrollSettled(page);
 
   const initialCheck = await page.evaluate(() => {
     const rootStyle = getComputedStyle(document.documentElement);
-    const far = document.querySelector<HTMLCanvasElement>('[data-window-layer="far"]')!;
-    const near = document.querySelector<HTMLCanvasElement>('[data-window-layer="near"]')!;
-    const farStyle = getComputedStyle(far);
-    const nearStyle = getComputedStyle(near);
-
-    const priceEl = Array.from(
-      document.querySelectorAll<HTMLElement>('#studio-hero p')
-    ).find((p) => p.textContent?.trim() === '$150')!;
-    const priceRect = priceEl.getBoundingClientRect();
-
-    // Sample canvas alpha across the $150 bounding box to confirm no shadow bar crosses it
-    const sampleMaxAlpha = (canvas: HTMLCanvasElement) => {
-      const rect = canvas.getBoundingClientRect();
-      const ctx = canvas.getContext('2d')!;
-      const x0 = Math.max(0, Math.floor(((priceRect.left - rect.left) / rect.width) * canvas.width));
-      const x1 = Math.min(canvas.width - 1, Math.ceil(((priceRect.right - rect.left) / rect.width) * canvas.width));
-      const y0 = Math.max(0, Math.floor(((priceRect.top - rect.top) / rect.height) * canvas.height));
-      const y1 = Math.min(canvas.height - 1, Math.ceil(((priceRect.bottom - rect.top) / rect.height) * canvas.height));
-      const data = ctx.getImageData(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)).data;
-      let maxA = 0;
-      for (let i = 3; i < data.length; i += 4) {
-        if (data[i] > maxA) maxA = data[i];
-      }
-      return maxA;
-    };
-
     const parseFirstShadowOffset = (shadowStr: string): [number, number] => {
       const match = shadowStr.match(/(-?[\d.]+)px\s+(-?[\d.]+)px/);
       return match ? [parseFloat(match[1]), parseFloat(match[2])] : [0, 0];
-    };
-
-    const parseTranslate = (transformStr: string): [number, number] => {
-      if (!transformStr || transformStr === 'none') return [0, 0];
-      const m = transformStr.match(/matrix\(([^)]+)\)/);
-      if (!m) return [0, 0];
-      const parts = m[1].split(',').map((s) => parseFloat(s.trim()));
-      return [parts[4] || 0, parts[5] || 0];
     };
 
     const headlineLayer8 = document.querySelector<HTMLElement>(
@@ -535,18 +501,7 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
 
     return {
       sun: parseFloat(rootStyle.getPropertyValue('--sun').trim() || '0'),
-      farPosition: farStyle.position,
-      nearPosition: nearStyle.position,
-      farPointerEvents: farStyle.pointerEvents,
-      nearPointerEvents: nearStyle.pointerEvents,
-      farFilter: farStyle.filter,
-      nearFilter: nearStyle.filter,
-      farRect: far.getBoundingClientRect(),
-      nearRect: near.getBoundingClientRect(),
-      farMaxAlphaOverPrice: sampleMaxAlpha(far),
-      nearMaxAlphaOverPrice: sampleMaxAlpha(near),
-      farTranslate: parseTranslate(farStyle.transform),
-      nearTranslate: parseTranslate(nearStyle.transform),
+      heroWindowLayers: document.querySelectorAll('#studio-hero [data-window-layer]').length,
       headlineShadow: parseFirstShadowOffset(getComputedStyle(headlineLayer8).textShadow),
       stripShadow: parseFirstShadowOffset(getComputedStyle(stripCard).boxShadow),
       deckShadow: parseFirstShadowOffset(getComputedStyle(deckCard).boxShadow),
@@ -554,23 +509,8 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
   });
 
   assert.equal(initialCheck.sun, 0);
-  assert.equal(initialCheck.farPosition, 'fixed');
-  assert.equal(initialCheck.nearPosition, 'fixed');
-  assert.equal(initialCheck.farPointerEvents, 'none');
-  assert.equal(initialCheck.nearPointerEvents, 'none');
-  assert.equal(initialCheck.farFilter, 'none');
-  assert.equal(initialCheck.nearFilter, 'none');
-  assert.ok(initialCheck.farRect.width >= DESKTOP.width && initialCheck.farRect.height >= DESKTOP.height);
-  assert.ok(initialCheck.nearRect.width >= DESKTOP.width && initialCheck.nearRect.height >= DESKTOP.height);
-  // $150 sits inside the brightest unshadowed pane (near layer has near-zero alpha over $150)
-  assert.ok(
-    initialCheck.nearMaxAlphaOverPrice <= 12,
-    `expected no near window bar over $150, got alpha=${initialCheck.nearMaxAlphaOverPrice}`
-  );
-  assert.ok(
-    initialCheck.farMaxAlphaOverPrice <= 28,
-    `expected no far window bar over $150, got alpha=${initialCheck.farMaxAlphaOverPrice}`
-  );
+  // The home hero's wall carries the identity scene instead of window shadows
+  assert.equal(initialCheck.heroWindowLayers, 0);
 
   // Scroll to bottom of page -> --sun reaches 1 and all shadows shift down-left
   await page.evaluate(() => {
@@ -586,17 +526,6 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
 
   const scrolledCheck = await page.evaluate(() => {
     const rootStyle = getComputedStyle(document.documentElement);
-    const far = document.querySelector<HTMLCanvasElement>('[data-window-layer="far"]')!;
-    const near = document.querySelector<HTMLCanvasElement>('[data-window-layer="near"]')!;
-
-    const parseTranslate = (transformStr: string): [number, number] => {
-      if (!transformStr || transformStr === 'none') return [0, 0];
-      const m = transformStr.match(/matrix\(([^)]+)\)/);
-      if (!m) return [0, 0];
-      const parts = m[1].split(',').map((s) => parseFloat(s.trim()));
-      return [parts[4] || 0, parts[5] || 0];
-    };
-
     const parseFirstShadowOffset = (shadowStr: string): [number, number] => {
       const match = shadowStr.match(/(-?[\d.]+)px\s+(-?[\d.]+)px/);
       return match ? [parseFloat(match[1]), parseFloat(match[2])] : [0, 0];
@@ -614,8 +543,6 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
 
     return {
       sun: parseFloat(rootStyle.getPropertyValue('--sun').trim() || '0'),
-      farTranslate: parseTranslate(getComputedStyle(far).transform),
-      nearTranslate: parseTranslate(getComputedStyle(near).transform),
       headlineShadow: parseFirstShadowOffset(getComputedStyle(headlineLayer8).textShadow),
       stripShadow: parseFirstShadowOffset(getComputedStyle(stripCard).boxShadow),
       deckShadow: parseFirstShadowOffset(getComputedStyle(deckCard).boxShadow),
@@ -623,13 +550,6 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
   });
 
   assert.ok(scrolledCheck.sun >= 0.99, `expected --sun=1 at bottom, got ${scrolledCheck.sun}`);
-  // Window layers shift down-left (tx < 0, ty > 0) and near moves 1.3x far within 60px
-  assert.ok(scrolledCheck.farTranslate[0] < -20 && scrolledCheck.farTranslate[1] > 20);
-  assert.ok(scrolledCheck.nearTranslate[0] < -30 && scrolledCheck.nearTranslate[1] > 30);
-  const ratioX = scrolledCheck.nearTranslate[0] / scrolledCheck.farTranslate[0];
-  assert.ok(Math.abs(ratioX - 1.3) < 0.02, `expected 1.3x parallax ratio, got ${ratioX}`);
-  const nearDist = Math.hypot(scrolledCheck.nearTranslate[0], scrolledCheck.nearTranslate[1]);
-  assert.ok(nearDist <= 60.1, `near layer travel exceeded 60px: ${nearDist}`);
 
   // Headline and card shadows shift in the same down-left direction, max 6px
   const hlDx = scrolledCheck.headlineShadow[0] - initialCheck.headlineShadow[0];
@@ -667,6 +587,126 @@ test('single-light-source --sun drives window parallax, headline/card shadows, r
   );
   assert.equal(rmSun, 0, 'expected --sun frozen at 0 under prefers-reduced-motion');
   await rmContext.close();
+});
+
+test('the identity scene on the hero wall never touches the hero text, at any screen size, and leaves with it on scroll', async () => {
+  const sizes = [
+    { width: 1440, height: 900, laptop: true },
+    { width: 1920, height: 1080, laptop: true },
+    { width: 1280, height: 720, laptop: true },
+    { width: 1024, height: 768, laptop: true },
+    { width: 768, height: 1024, laptop: true },
+    { width: 390, height: 844, laptop: false },
+    { width: 375, height: 667, laptop: false },
+  ];
+  for (const size of sizes) {
+    const context = await newContext({ viewport: { width: size.width, height: size.height } });
+    const page = await context.newPage();
+    await page.goto(BASE_URL, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts?.ready);
+    await page.waitForFunction(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('[data-identity-piece]')).every(
+        (box) =>
+          box.style.visibility === 'hidden' ||
+          (box.dataset.content !== undefined &&
+            (box.querySelector('img')?.naturalWidth ?? 0) > 0)
+      )
+    );
+    const result = await page.evaluate(() => {
+      type Box = { name: string; left: number; top: number; right: number; bottom: number };
+      const toBox = (name: string, r: DOMRect): Box => ({
+        name,
+        left: r.left,
+        top: r.top,
+        right: r.right,
+        bottom: r.bottom,
+      });
+      const pieces = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-identity-piece]')
+      ).map((box) => {
+        const img = box.querySelector('img')!;
+        const shown = box.style.visibility !== 'hidden';
+        const [left, top, right, bottom] = (box.dataset.content ?? '0,0,0,0')
+          .split(',')
+          .map(Number);
+        return {
+          name: box.dataset.identityPiece!,
+          shown,
+          decorative: img.alt === '' && getComputedStyle(img).pointerEvents === 'none',
+          content: { name: box.dataset.identityPiece!, left, top, right, bottom },
+        };
+      });
+
+      // Every piece of hero text, by its glyphs where the box is wider
+      const hero = document.querySelector('#studio-hero')!;
+      const text: Box[] = [];
+      const header = hero.querySelector('header')!;
+      header
+        .querySelectorAll<HTMLElement>('a, button, svg')
+        .forEach((el, i) => text.push(toBox(`header ${i}`, el.getBoundingClientRect())));
+      const h1 = hero.querySelector('h1')!;
+      // Headline lines: glyph run across, line box down (all caps, and the
+      // text run's own box reaches well above the capitals)
+      Array.from(h1.children).forEach((line, i) => {
+        const range = document.createRange();
+        range.selectNodeContents(line);
+        const run = range.getBoundingClientRect();
+        const box = line.getBoundingClientRect();
+        text.push({
+          name: `headline line ${i + 1}`,
+          left: run.left,
+          right: run.right,
+          top: box.top,
+          bottom: box.bottom,
+        });
+      });
+      const price = Array.from(hero.querySelectorAll('p')).find(
+        (p) => p.textContent?.trim() === '$150'
+      )!;
+      Array.from(price.parentElement!.children).forEach((el, i) =>
+        text.push(toBox(`offer ${i}`, el.getBoundingClientRect()))
+      );
+      const hits: string[] = [];
+      for (const piece of pieces) {
+        if (!piece.shown) continue;
+        const c = piece.content;
+        for (const t of text) {
+          if (t.right <= t.left || t.bottom <= t.top) continue;
+          if (c.left < t.right && c.right > t.left && c.top < t.bottom && c.bottom > t.top) {
+            hits.push(`${piece.name} overlaps ${t.name}`);
+          }
+        }
+      }
+      return { pieces, hits, windowLayers: hero.querySelectorAll('[data-window-layer]').length };
+    });
+
+    const label = `${size.width}x${size.height}`;
+    assert.deepEqual(result.hits, [], `${label}: ${result.hits.join(', ')}`);
+    assert.equal(result.windowLayers, 0, label);
+    const byName = Object.fromEntries(result.pieces.map((p) => [p.name, p]));
+    assert.equal(byName.devices.shown, true, `${label}: devices piece shown`);
+    assert.equal(byName.laptop.shown, size.laptop, `${label}: laptop piece shown`);
+    for (const p of result.pieces) assert.equal(p.decorative, true, `${label}: ${p.name} decorative`);
+
+    if (size.width === 1440) {
+      // Scrolling into the darkroom: the scene fades out with the hero text
+      await page.evaluate(() => window.scrollTo(0, Math.round(window.innerHeight * 0.6)));
+      await waitForScrollSettled(page);
+      const faded = await page.evaluate(() => ({
+        text: parseFloat(
+          (document.querySelector('#studio-hero h1')!.closest('.flex-1') as HTMLElement).style.opacity || '1'
+        ),
+        scene: Array.from(document.querySelectorAll<HTMLElement>('[data-identity-piece]')).map(
+          (box) => parseFloat(box.style.opacity || '1')
+        ),
+      }));
+      for (const o of faded.scene) {
+        assert.ok(Math.abs(o - faded.text) < 0.01, `scene ${o} vs text ${faded.text}`);
+      }
+      assert.ok(faded.text < 0.05, `text should be gone, opacity ${faded.text}`);
+    }
+    await context.close();
+  }
 });
 
 test('hidden stack cards are not keyboard stops while on the hero', async () => {

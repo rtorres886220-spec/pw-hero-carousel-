@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Served from the repo root (see README): fonts come from the site's own packages. -->
+<style>@font-face{font-family:'Mona Sans';src:url(/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2) format('woff2');font-weight:200 900;font-stretch:75% 125%}
+@font-face{font-family:Geist;src:url(/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+body{margin:0;background:#f5f0e8} canvas{width:720px;height:auto;display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as L from './lib.js';
+import { SCENES } from './scenes.js';
+const q = new URLSearchParams(location.search);
+const name = q.get('c'); const passes = +(q.get('p') || 512); const scale = +(q.get('s') || 3);
+L.setSignature(await (await fetch('signature.json')).json());
+await document.fonts.load('20px Geist'); await document.fonts.load('300 20px "Mona Sans"');
+try {
+  const c = SCENES[name];
+  window.__result = await L.renderPlate(c.build, { ...c.opts, passes, scale });
+} catch (e) { window.__error = String(e.stack || e); }
+window.__done = true;
+</script></body></html>

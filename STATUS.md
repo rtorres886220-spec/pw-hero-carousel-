@@ -5,6 +5,7 @@
 - PROVEN (bun 1.4.4): `bun run typecheck` exit 0; `bun run lint` exit 0; `bun run test` 48 pass 0 fail (7 new in src/utils/identityScene.test.ts); `bun run test:e2e` 26 pass 0 fail exit 0. The new e2e test checks 7 sizes (1440, 1920, 1280, 1024, 768x1024, 390, 375): no piece overlaps the header, headline glyphs or offer, no window layers on the hero, both pieces decorative, and at 1440 the scene's opacity matches the text's while scrolling. The old sun test lost its window-parallax asserts (layers removed from the hero) and keeps the headline/card shadow and reduced-motion asserts.
 - PROVEN (scratchpad pixel check, Chromium, 18 sizes from 2560x1440 to 360x740 incl. 844x390 and 1024x1366): screenshot with the scene vs without, inside the text/header/card mask dilated 16px: 0 changed pixels (>2/255) at every size; smallest gap between scene and any text 17px. 0 page or console errors.
 - PROVEN: at 1440x900 both pieces sit where the approved composite had them (best-fit offset 0px laptop, 1 CSS px devices). `scripts/hero-scene/render.cjs` + `encode.py` reproduce the shipped WebP files exactly (max pixel difference 0).
+- PROVEN on GitHub for commit ce43398: CI push run 50199385335 success (job "check"); Cloudflare Pages check success.
 - Note: on a landscape phone (844x390) only the laptop shows; there is no room for the devices piece.
 - UNPROVEN: Safari and Firefox; real phones and tablets; how it reads on the owner's own screens.
 - BLOCKED: real devices not reachable from this environment.
